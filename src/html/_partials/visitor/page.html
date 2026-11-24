@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  @@include('../shared/head.html', { "title": "@@title" })
+  <link rel="stylesheet" href="@@webRoot/assets/css/landing.css">
+</head>
+<body class="landing-page" @@bodySetup data-audience="visitor" data-page="@@page">
+  <div class="border-bottom py-3">
+    <div class="container">
+      <a href="@@webRoot/index.html" class="d-inline-flex align-items-center gap-2 mb-2">
+        <img data-site-logo src="@@webRoot/assets/images/logo-icon.svg" width="28" height="28" alt="">
+        <strong data-site-brand>TBL303</strong>
+      </a>
+      <nav class="d-flex flex-wrap gap-3" aria-label="Ana menü" data-site-links="header"></nav>
+    </div>
+  </div>
+  <main class="container py-5">
+    <h1>@@title</h1>
+    <p>@@description</p>
+    <div data-page-content></div>
+  </main>
+  @@include('../shared/footer.html')
+</body>
+</html>

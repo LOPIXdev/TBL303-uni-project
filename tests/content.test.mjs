@@ -1,0 +1,81 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { SCHEMA_VERSION } from '../src/assets/js/tbl303/demo-content.mjs';
+import { createContentStore, STORAGE_KEY } from '../src/assets/js/tbl303/content-store.mjs';
+import { isContent, isDate, isImagePath, isRoutePath, isSlug } from '../src/assets/js/tbl303/content-schema.mjs';
+
+function memoryStorage() {
+  const values = new Map();
+  return {
+    getItem: key => values.get(key) ?? null,
+    setItem: (key, value) => values.set(key, value),
+    removeItem: key => values.delete(key)
+  };
+}
+
+test('seed has the expected schema, counts and independent records', () => {
+  const store = createContentStore(null);
+  const seed = store.read();
+  assert.equal(seed.schemaVersion, SCHEMA_VERSION);
+  assert.ok(isContent(seed));
+  assert.deepEqual([seed.services.length, seed.projects.length, seed.units.length, seed.announcements.length], [3, 10, 3, 5]);
+  seed.services[0].images[0].alt = 'Yerel değişiklik';
+  assert.notEqual(seed.services[1].images[0].alt, 'Yerel değişiklik');
+  assert.notEqual(store.read().services[0].images[0].alt, 'Yerel değişiklik');
+});
+
+test('update is visible to another reader and reset restores the seed', () => {
+  const storage = memoryStorage();
+  const store = createContentStore(storage);
+  const original = store.read();
+  assert.equal(store.update(draft => { draft.projects[0].title = 'Güncellenen demo proje'; }), true);
+  assert.equal(createContentStore(storage).read().projects[0].title, 'Güncellenen demo proje');
+  assert.equal(store.reset(), true);
+  assert.deepEqual(store.read(), original);
+  assert.equal(storage.getItem(STORAGE_KEY), null);
+});
+
+test('malformed, unsupported and incomplete snapshots fall back to seed', () => {
+  const storage = memoryStorage();
+  const store = createContentStore(storage);
+  const seed = store.read();
+  for (const raw of ['{bozuk', '{}', JSON.stringify({ ...seed, schemaVersion: SCHEMA_VERSION + 1 })]) {
+    storage.setItem(STORAGE_KEY, raw);
+    assert.deepEqual(store.read(), seed);
+  }
+});
+
+test('storage access and writes can fail without blocking seed reads', () => {
+  const fail = () => { throw new Error('Depolamaya erişilemiyor.'); };
+  const store = createContentStore({ getItem: fail, setItem: fail, removeItem: fail });
+  assert.ok(isContent(store.read()));
+  assert.equal(store.update(() => {}), false);
+  assert.equal(store.reset(), false);
+});
+
+test('invalid dates, duplicate IDs and slugs, broken references and unsafe URLs are rejected', () => {
+  const storage = memoryStorage();
+  const store = createContentStore(storage);
+  assert.equal(isDate('2024-02-29'), true);
+  assert.equal(isDate('2026-02-29'), false);
+  assert.equal(isDate('2026-2-01'), false);
+  assert.equal(isSlug('ajan-prototipleme'), true);
+  assert.equal(isSlug('../ajan'), false);
+  assert.equal(isRoutePath('//example.invalid/index.html'), false);
+  assert.equal(isImagePath('assets/images/../gorsel.svg'), false);
+
+  for (const edit of [
+    draft => { draft.announcements[0].date = '2026-02-30'; },
+    draft => { draft.units[0].id = draft.projects[0].id; },
+    draft => { draft.projects[0].slug = draft.services[0].slug; },
+    draft => { draft.projects[0].serviceId = 'missing'; },
+    draft => { draft.projects[0].repoUrl = 'javascript:alert(1)'; },
+    draft => { draft.announcements[4].attachment.bytes = 'dGVzdA=='; },
+    draft => { delete draft.units[0]; },
+    draft => { draft.statistics.periods.reverse(); },
+    draft => { draft.statistics.series[0].values.pop(); }
+  ]) {
+    assert.throws(() => store.update(edit), TypeError);
+    assert.equal(storage.getItem(STORAGE_KEY), null);
+  }
+});

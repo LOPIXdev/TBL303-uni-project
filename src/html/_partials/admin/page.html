@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  @@include('../shared/head.html', { "title": "@@title" })
+</head>
+<body @@bodySetup data-audience="admin" data-page="@@page">
+  @@include('../../../reference/mantis/layouts/loader.html')
+  @@include('./sidebar.html')
+  <header class="pc-header">
+    <div class="header-wrapper align-items-center gap-3">
+      <button type="button" id="sidebar-hide" class="btn btn-outline-secondary d-none d-lg-inline">Menüyü aç / kapat</button>
+      <button type="button" id="mobile-collapse" class="btn btn-outline-secondary d-lg-none">Menüyü aç / kapat</button>
+      <a href="@@webRoot/index.html">Ziyaretçi Alanı</a>
+    </div>
+  </header>
+  <div class="pc-container">
+    <main class="pc-content">
+      <h1>@@title</h1>
+      <p>@@description</p>
+      <div data-page-content></div>
+      @@include('../shared/footer.html')
+    </main>
+  </div>
+  <script src="@@webRoot/assets/js/plugins/popper.min.js"></script>
+  <script src="@@webRoot/assets/js/plugins/simplebar.min.js"></script>
+  <script src="@@webRoot/assets/js/plugins/bootstrap.min.js"></script>
+  <script src="@@webRoot/assets/js/plugins/feather.min.js"></script>
+  <script src="@@webRoot/assets/js/pcoded.js"></script>
+</body>
+</html>

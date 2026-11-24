@@ -97,12 +97,15 @@ const layout = {
   bodySetup: 'data-pc-preset="' + preset_theme + '" data-pc-direction="' + rtltemp + '" data-pc-theme="' + darklayouttemp + '"',
 };
 
+const htmlEntries = ["src/html/**/*.html", "!src/html/_partials/**"];
+const scriptSources = "src/assets/js/**/*.{js,mjs}";
+
 gulp.task("build-html", function () {
   return gulp
-    .src("src/html/**/*.html")
+    .src(htmlEntries)
     .pipe(
       fileinclude({
-        context: layout,
+        context: { ...layout },
         prefix: "@@",
         basepath: "@file",
         indent: true,
@@ -114,15 +117,7 @@ gulp.task("build-html", function () {
 
 //  [ build js ] start
 gulp.task("build-js", function () {
-  var layoutjs = gulp
-    .src("src/assets/js/*.js")
-    .pipe(gulp.dest("dist/assets/js"));
-
-  var pagesjs = gulp
-    .src("src/assets/js/pages/*.js")
-    .pipe(gulp.dest("dist/assets/js/pages"));
-
-  return merge(layoutjs, pagesjs);
+  return gulp.src(scriptSources).pipe(gulp.dest("dist/assets/js"));
 });
 //  [ build js ] end
 
@@ -159,10 +154,10 @@ gulp.task("uglify", function () {
 //  [ minify html ] start
 gulp.task("htmlmin", function () {
   return gulp
-    .src("src/html/**/*.html")
+    .src(htmlEntries)
     .pipe(
       fileinclude({
-        context: layout,
+        context: { ...layout },
         prefix: "@@",
         basepath: "@file",
         indent: true,
@@ -205,7 +200,7 @@ gulp.task("watch", function () {
     .watch("src/assets/scss/**/*.scss", gulp.series("sass"))
     .on("change", browsersync.reload);
   gulp
-    .watch("src/assets/js/**/*.js", gulp.series("build-js"))
+    .watch(scriptSources, gulp.series("build-js"))
     .on("change", browsersync.reload);
   gulp
     .watch("src/html/**/*.html", gulp.series("build-html"))
