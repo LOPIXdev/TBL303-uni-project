@@ -9,16 +9,16 @@ Aşağıdaki tablo istekteki gereksinimleri rota ve sonraki teslimle eşler. Kap
 | Ziyaretçi | Yönetim | Sonraki teslim |
 | --- | --- | --- |
 | `/index.html` | `/admin/anasayfa/index.html` | Tanıtım, hizmet slider’ı ve öne çıkan projeler v0.3.0’da tamamlandı. Düzenleme formu sonraki teslimde. |
-| Tüm sayfalarda üst ve alt menü, `/ziyaretci/iletisim/index.html` | `/admin/site/index.html` | Marka, iletişim ve menü ayarları ile iletişim sayfası |
+| Tüm sayfalarda üst ve alt menü, `/ziyaretci/iletisim/index.html` | `/admin/site/index.html` | Ortak iletişim bilgileri, demo harita ve e-posta taslağı v0.5.0’da tamamlandı. Marka, iletişim ve menü ayarları sonraki teslimde. |
 | `/ziyaretci/hizmetler/index.html`, `/ziyaretci/hizmetler/detay/index.html?slug=ai-agent-sistemleri` | `/admin/hizmetler/index.html` | Ziyaretçi kataloğu ve detaylar v0.2.0’da tamamlandı. Demo düzenleme sonraki teslimde. |
 | `/ziyaretci/projeler/index.html`, `/ziyaretci/projeler/detay/index.html?slug=kampus-rehberi` | `/admin/projeler/index.html` | Ziyaretçi kataloğu ve detaylar v0.2.0’da tamamlandı. Demo düzenleme sonraki teslimde, gerçek portföy kayıtları v0.8.0’da. |
-| `/ziyaretci/birimler/index.html`, `/ziyaretci/birimler/detay/index.html?slug=veri-ve-bilgi` | `/admin/birimler/index.html` | Birim kartları, detayları ve demo düzenleme |
+| `/ziyaretci/birimler/index.html`, `/ziyaretci/birimler/detay/index.html?slug=urun-ve-ar-ge` | `/admin/birimler/index.html` | Katalog, üç birim detayı ve hizmet ilişkileri v0.5.0’da tamamlandı. Düzenleme formu sonraki teslimde. |
 | `/ziyaretci/duyurular/index.html`, `/ziyaretci/duyurular/detay/index.html?slug=demo-platform-acilisi` | `/admin/duyurular/index.html` | Ana sayfa ve arşivde duyuru modalı v0.4.0’da tamamlandı. Doğrudan detay URL’si kullanılabilir. Yönetim formu v0.6.2’de. |
-| `/ziyaretci/hakkimizda/index.html`, `/ziyaretci/misyon-vizyon/index.html` | `/admin/hakkimizda/index.html` | Hakkımızda, misyon ve vizyon içerikleri ile düzenleme formu |
+| `/ziyaretci/hakkimizda/index.html`, `/ziyaretci/misyon-vizyon/index.html` | `/admin/hakkimizda/index.html` | Ayrı kurumsal sayfalar v0.5.0’da tamamlandı. Düzenleme formu sonraki teslimde. |
 | `/ziyaretci/istatistikler/index.html` | `/admin/istatistikler/index.html` | Mevcut ApexCharts ile grafikler ve örnek seri düzenleme |
 | — | `/admin/index.html` | Yönetim özeti ve grafikler. `/dashboard/index.html` aynı iskeleti sunar. |
 
-Bu sürümde ana sayfa, Türkçe ortak menü, hizmet ve proje katalogları, duyuru arşivi, slug detayları ile yönetim kayıt kartları çalışır. Ana sayfadaki istatistik alanı v0.7.0 için ayrılmıştır.
+Faz 2 kapanışında ana sayfa, Türkçe ortak menü, hizmet ve proje katalogları, duyuru arşivi, kurumsal sayfalar ve iletişim taslağı çalışır. Ana sayfadaki istatistik alanı v0.7.0 için ayrılmıştır. [Faz 2 devir notu](handoff/phase-02.md)
 
 ## Veri sözleşmesi
 
@@ -29,7 +29,9 @@ Bu sürümde ana sayfa, Türkçe ortak menü, hizmet ve proje katalogları, duyu
 - `services`, `{ amount, currency }` biçiminde fiyatları taşır. `projects` hizmete `serviceId` ile bağlanır. Katalog kategorisi bu hizmetin adından gelir. Durum değerleri `planned`, `in-progress` ve `completed`. `isDemo` proje etiketini belirler. `repoUrl` alanına doğrulanmış depo adresi girilir, adres yoksa alan `null` kalır.
 - `announcements` gerçek bir `YYYY-MM-DD` tarihi, içerik, kategori, isteğe bağlı `summary` ve ek metadata’sı taşır. Özet alanı olmayan eski kayıtlar ilk paragraftan özetlenir. Ana sayfa en yeni beş kaydı, arşiv tüm kayıtları gösterir. Eşit tarihlerde veri sırası korunur.
 - Duyuru eki `name`, `mimeType`, `sizeBytes` ve isteğe bağlı `path` taşır. PDF, Word ve görsel yolları `assets/attachments/duyurular/` veya `assets/images/tbl303/` altındadır. Dosya uzantısı MIME türüyle eşleşmelidir. Yerel sunucu `HEAD` isteğine başarılı yanıt ve uygun `Content-Type` döndürdüğünde indirme bağlantısı görünür.
-- `units` birimleri, `about` açıklama, misyon ve vizyonu içerir. `statistics` artan `YYYY-MM` dönemlerinden ve aynı uzunluktaki sayısal serilerden oluşur.
+- `units` örnek çalışma birimlerini içerir. `activities` örnek faaliyetleri, `serviceIds` ise hizmet ilişkilerini taşır. Güncel slug değerleri `urun-ve-ar-ge`, `otomasyon-sistemleri` ve `yazilim-ve-entegrasyon`. Eski detay adresleri birim kimliğine göre çözümlenir. `about` açıklama, misyon ve vizyonu içerir.
+- `site.contact` adres, telefon, e-posta, isteğe bağlı `map` ve `feedbackRecipient` bilgilerini taşır. İletişim sayfası ile footer sosyal bağlantıları `site.footer.social` alanından okur. Harita ve doğrudan bağlantı aynı harita sorgusundan üretilir. `feedbackRecipient` yalnız kullanıcı tarafından onaylanmış adres için doldurulur. Form girdileri tarayıcıda bir taslak oluşturur. Eski iletişim ve birim kayıtları okunabilir.
+- `statistics` artan `YYYY-MM` dönemlerinden ve aynı uzunluktaki sayısal serilerden oluşur.
 - `content-schema.mjs` şekli ve sürümü, kayıtların benzersiz ID ve küçük harfli ASCII slug değerlerini, slayt/hizmet ilişkilerini ve tarihleri denetler. Görseller `assets/images/` altından, navigasyon yolları göreli `index.html` adreslerinden, depo bağlantıları kimlik bilgisi içermeyen HTTPS adreslerinden seçilir.
 - `content-store.mjs` içindeki `createContentStore()` bağımsız bir `read()` sonucu verir. `update(draft => { … })` taslağı doğrulayıp bütün olarak kaydeder. Geçersiz taslak hata verir. `reset()` override’ı siler. Yazma ve silme işlemleri depolamaya erişemezse `false` döner. Sürüm 2 ve 3 kayıtlarının eski slayt hedefleri okunurken ilgili sıralı listelere taşınır ve listeler mevcut kayıtlardan en az üç girdiye tamamlanır. Sürüm 2 projeleri demo etiketi kazanır. Bir sonraki başarılı yazma sürüm 4 olarak kaydedilir. Bozuk JSON, sürüm 1 dâhil uyumsuz şema sürümü ve erişim hatası güncel seed’e döner. Hizmet ID’leri korunur. Güncel hizmet slug’ları `ai-agent-sistemleri`, `llm-ve-ai-uygulamalari` ve `otomasyon-ve-veri-isleme`.
 - `render.mjs` veriyi `textContent` ve DOM düğümleriyle render eder. Navigasyon ve görsel URL’leri atanmadan önce doğrulanır. `slug` parametresi HTML olarak işlenmez.

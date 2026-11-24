@@ -1,4 +1,5 @@
 import { SCHEMA_VERSION } from './demo-content.mjs';
+import { isFeedbackRecipient } from './feedback.mjs';
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ROUTE = /^(?:[a-z0-9-]+\/)*index\.html$/;
@@ -39,6 +40,15 @@ const record = fields => value =>
 
 const item = { id: isSlug, slug: isSlug, title: text };
 const describedItem = { ...item, description: text };
+const contactFields = { email: nullable(text), phone: nullable(text), address: nullable(text) };
+const legacyContact = record(contactFields);
+const contactWithMap = record({
+  ...contactFields,
+  map: nullable(record({ label: text, query: text, isDemo: oneOf(true, false) })),
+  feedbackRecipient: nullable(isFeedbackRecipient)
+});
+const legacyUnit = record(describedItem);
+const trackedUnit = record({ ...describedItem, activities: list(text), serviceIds: list(isSlug) });
 const image = record({ path: isImagePath, alt: text });
 const link = record({ label: text, path: isRoutePath });
 const menuGroup = record({ label: text, path: isRoutePath, collection: oneOf('services', 'units') });
@@ -75,7 +85,7 @@ const validateShape = record({
   site: record({
     brand: text,
     wordmark: text,
-    contact: record({ email: nullable(text), phone: nullable(text), address: nullable(text) }),
+    contact: value => legacyContact(value) || contactWithMap(value),
     header: record({ links: list(headerLink) }),
     footer: record({
       text, introduction: text, designer: nullable(text), links: list(link),
@@ -93,7 +103,7 @@ const validateShape = record({
     ...featureItem, serviceId: isSlug, status: oneOf('planned', 'in-progress', 'completed'),
     isDemo: oneOf(true, false), repoUrl: nullable(isHttpsUrl)
   })),
-  units: list(record(describedItem)),
+  units: list(value => legacyUnit(value) || trackedUnit(value)),
   announcements: list(value => announcement(value) || announcementWithSummary(value)),
   about: record({ description: text, mission: text, vision: text }),
   statistics: record({
@@ -113,6 +123,8 @@ export function isContent(value) {
   const { periods, series } = value.statistics;
   return unique(identified.map(item => item.id)) && unique(items.map(item => item.slug)) &&
     value.projects.every(project => value.services.some(service => service.id === project.serviceId)) &&
+    value.units.every(({ serviceIds = [] }) => unique(serviceIds) &&
+      serviceIds.every(id => value.services.some(service => service.id === id))) &&
     unique(slides) && slides.every(id => value.services.some(service => service.id === id)) &&
     unique(featuredProjects) && featuredProjects.every(id => value.projects.some(project => project.id === id)) &&
     periods.every((period, index) => index === 0 || periods[index - 1] < period) &&

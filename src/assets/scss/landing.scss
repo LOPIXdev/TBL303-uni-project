@@ -455,9 +455,46 @@ File: style.css
 [data-page='services'],
 [data-page='serviceDetail'],
 [data-page='projects'],
-[data-page='projectDetail'] {
+[data-page='projectDetail'],
+[data-page='units'],
+[data-page='contact'] {
   .platform-page [data-page-content] { max-width: none; }
   .platform-page .platform-kicker { display: none; }
+}
+
+[data-page='unitDetail'],
+[data-page='about'],
+[data-page='missionVision'] {
+  .platform-page .platform-kicker { display: none; }
+}
+
+.platform-contact-map {
+  display: block;
+  width: 100%;
+  height: clamp(15rem, 35vw, 22rem);
+  border: 1px solid var(--platform-border);
+  border-radius: .65rem;
+  background: var(--platform-canvas);
+}
+
+.platform-feedback-form {
+  button[type='submit'] { justify-self: start; }
+  .form-label { font-weight: 650; }
+  .invalid-feedback { font-size: .875rem; }
+}
+
+.platform-feedback-preview {
+  padding: 1rem;
+  border: 1px solid var(--platform-border);
+  border-radius: .65rem;
+  background: var(--platform-canvas);
+
+  pre {
+    color: var(--platform-ink);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font: inherit;
+  }
 }
 
 .platform-catalog-card {

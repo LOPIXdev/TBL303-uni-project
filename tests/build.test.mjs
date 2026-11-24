@@ -64,6 +64,19 @@ test('announcement archive link and published attachments are available in the b
   }
 });
 
+test('corporate menu destinations and unit details resolve from the build', () => {
+  const { site, units } = createDemoContent();
+  for (const label of ['Hakkımızda', 'Misyon-Vizyon', 'Birimlerimiz', 'İletişim']) {
+    const link = site.header.links.find(entry => entry.label === label);
+    assert.ok(link && existsSync(new URL(link.path, dist)), label);
+  }
+  assert.equal(site.header.links.find(entry => entry.label === 'Birimlerimiz').collection, 'units');
+  for (const unit of units) {
+    assert.ok(existsSync(new URL(`ziyaretci/birimler/detay/index.html?slug=${unit.slug}`, dist)));
+  }
+  assert.ok(existsSync(new URL('assets/js/tbl303/feedback.mjs', dist)));
+});
+
 test('home build contains the Bootstrap carousel shell and resolves ordered featured records', () => {
   const { home, services, projects } = createDemoContent();
   const html = readFileSync(new URL('index.html', dist), 'utf8');

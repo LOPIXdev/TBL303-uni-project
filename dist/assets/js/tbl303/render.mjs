@@ -1,6 +1,7 @@
 import { isAnnouncementAsset, isHttpsUrl, isImagePath, isRoutePath, isSlug } from './content-schema.mjs';
 import { createContentStore } from './content-store.mjs';
 import { announcementSummary, newestAnnouncements } from './announcements.mjs';
+import { createFeedbackDraft, feedbackMailto } from './feedback.mjs';
 
 const siteRoot = new URL('../../../', import.meta.url);
 const content = createContentStore().read();
@@ -16,6 +17,8 @@ const detailCollections = {
   unitDetail: 'units', announcementDetail: 'announcements'
 };
 const contactLabels = { address: 'Açık adres', phone: 'Telefon', email: 'E-posta' };
+const unitCatalog = 'ziyaretci/birimler/index.html';
+const legacyUnitSlugs = { 'urun-tasarimi': 'unit-1', 'veri-ve-bilgi': 'unit-2', 'kalite-ve-test': 'unit-3' };
 const dateFormat = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'long', timeZone: 'UTC' });
 const statusLabels = { planned: 'Planlandı', 'in-progress': 'Geliştirme aşamasında', completed: 'Tamamlandı' };
 const catalogRoutes = {
@@ -41,9 +44,24 @@ function routeLink(label, path, slug) {
 }
 
 function renderContact(list) {
+  const contact = content.site.contact;
   for (const [key, label] of Object.entries(contactLabels)) {
-    list.append(element('dt', label), element('dd', content.site.contact[key] ?? 'Demo · Bilgi eklenmedi'));
+    const value = contact[key] ?? 'Demo · Onaylı bilgi eklenmedi';
+    const prefix = key === 'address' && contact.address && contact.map?.isDemo ? 'Demo konum · ' : '';
+    list.append(element('dt', label), element('dd', prefix + value));
   }
+}
+
+function renderSocial(list) {
+  for (const { label, url } of content.site.footer.social) {
+    if (!isHttpsUrl(url)) continue;
+    const item = element('li');
+    const link = element('a', label);
+    link.href = url;
+    item.append(link);
+    list.append(item);
+  }
+  if (!list.children.length) list.append(element('li', 'Demo · Onaylı sosyal hesap eklenmedi'));
 }
 
 function isCurrentLink(link) {
@@ -100,16 +118,7 @@ function renderSharedLayout() {
   document.querySelector('[data-site-links="footer"]').append(...site.footer.links.map(({ label, path }) => routeLink(label, path)));
 
   for (const list of document.querySelectorAll('[data-site-contact]')) renderContact(list);
-  const social = document.querySelector('[data-site-social]');
-  for (const { label, url } of site.footer.social) {
-    if (!isHttpsUrl(url)) continue;
-    const item = element('li');
-    const link = element('a', label);
-    link.href = url;
-    item.append(link);
-    social.append(item);
-  }
-  if (!social.children.length) social.append(element('li', 'Demo · Hesap eklenmedi'));
+  renderSocial(document.querySelector('[data-site-social]'));
 }
 
 function renderHomeCarousel(services) {
@@ -381,36 +390,62 @@ function renderAnnouncements(target, limit = content.announcements.length) {
   target.append(list);
 }
 
-function renderList(collection) {
-  const list = element('ul', '', 'list-group platform-records');
-  for (const item of content[collection]) {
-    const row = element('li', '', 'list-group-item');
-    row.append(routeLink(item.title, detailRoutes[collection], item.slug));
-    list.append(row);
+function renderUnits() {
+  const grid = element('div', '', 'row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4');
+  for (const item of content.units) {
+    const column = element('div', '', 'col');
+    const title = element('h2', '', 'h5');
+    title.append(routeLink(item.title, detailRoutes.units, item.slug));
+    const card = contentCard(title, element('p', item.description, 'mb-0'));
+    card.classList.add('h-100');
+    column.append(card);
+    grid.append(column);
   }
-  outlet.append(list);
+  if (!content.units.length) grid.append(element('p', 'Henüz birim eklenmedi.', 'col'));
+  outlet.append(grid);
 }
 
 function findDetail(collection) {
   const slug = new URL(location.href).searchParams.get('slug');
-  return isSlug(slug) && content[collection].find(entry => entry.slug === slug);
+  if (!isSlug(slug)) return;
+  const item = content[collection].find(entry => entry.slug === slug);
+  if (item || collection !== 'units' || !Object.hasOwn(legacyUnitSlugs, slug)) return item;
+  return content.units.find(entry => entry.id === legacyUnitSlugs[slug]);
 }
 
-function renderDetail(collection) {
-  const item = findDetail(collection);
+function renderUnitDetail() {
+  const unit = findDetail('units');
+  const back = routeLink('Birimlerimize dön', unitCatalog);
+  back.className = 'btn btn-outline-primary mt-4';
+  if (!unit) {
+    setDetailHeading('Birim bulunamadı', 'Bu adres geçerli bir birime ait değil. Katalogdan bir birim seçebilirsiniz.');
+    outlet.append(back);
+    return;
+  }
+
+  setDetailHeading(unit.title, unit.description);
+  if (unit.activities?.length) outlet.append(detailSection('Örnek faaliyetler', detailList(unit.activities)));
+  const services = (unit.serviceIds ?? []).map(id => content.services.find(service => service.id === id));
+  if (services.length) {
+    const related = detailSection('İlgili hizmetler', detailList(services.map(service =>
+      routeLink(service.title, detailRoutes.services, service.slug))));
+    if (outlet.children.length) related.classList.add('mt-3');
+    outlet.append(related);
+  }
+  outlet.append(back);
+}
+
+function renderAnnouncementDetail() {
+  const item = findDetail('announcements');
   if (!item) {
     outlet.append(element('p', 'Demo kayıt bulunamadı.'));
     return;
   }
 
-  if (collection === 'announcements') {
-    const lead = document.querySelector('.platform-page .platform-lead');
-    setDetailHeading(item.title, '');
-    lead.append(announcementDate(item.date), ` · ${item.category}`);
-    renderAnnouncementBody(outlet, item);
-  } else {
-    outlet.append(element('h2', item.title), element('p', item.description));
-  }
+  const lead = document.querySelector('.platform-page .platform-lead');
+  setDetailHeading(item.title, '');
+  lead.append(announcementDate(item.date), ` · ${item.category}`);
+  renderAnnouncementBody(outlet, item);
 }
 
 function catalogImage({ path, alt }) {
@@ -462,12 +497,16 @@ function renderCatalog(collection) {
   outlet.append(grid);
 }
 
-function detailSection(title, ...children) {
+function contentCard(...children) {
   const section = element('section', '', 'card platform-catalog-card mb-0');
   const body = element('div', '', 'card-body');
-  body.append(element('h2', title, 'h5 mb-3'), ...children);
+  body.append(...children);
   section.append(body);
   return section;
+}
+
+function detailSection(title, ...children) {
+  return contentCard(element('h2', title, 'h5 mb-3'), ...children);
 }
 
 function detailList(entries) {
@@ -555,6 +594,166 @@ function renderDashboard() {
   outlet.append(grid);
 }
 
+function renderAbout() {
+  const links = [
+    routeLink('Hizmetlerimizi incele', catalogRoutes.services.path),
+    routeLink('Birimlerimizi tanı', unitCatalog)
+  ];
+  outlet.append(contentCard(
+    element('h2', 'Teknoloji kapsamı', 'h5'),
+    element('p', content.about.description),
+    element('h2', 'Çalışma yaklaşımı', 'h5 mt-4'),
+    element('p', 'Bir kullanım senaryosundan başlayıp veri, araç ve entegrasyon ihtiyaçlarını belirliyoruz. Örnek projeler, bu yaklaşımın prototip ve test adımlarını gösteriyor.'),
+    detailList(links)
+  ));
+}
+
+function renderMissionVision() {
+  const layout = element('div', '', 'd-grid gap-3');
+  layout.append(
+    detailSection('Misyon', element('p', content.about.mission, 'mb-0')),
+    detailSection('Vizyon', element('p', content.about.vision, 'mb-0'))
+  );
+  outlet.append(layout);
+}
+
+function renderFeedbackForm(recipient) {
+  const form = element('form', '', 'platform-feedback-form d-grid gap-3');
+  form.noValidate = true;
+  const fields = [
+    { name: 'name', label: 'Ad soyad', tag: 'input', type: 'text', maxLength: 100, autocomplete: 'name' },
+    { name: 'email', label: 'E-posta', tag: 'input', type: 'email', maxLength: 254, autocomplete: 'email' },
+    { name: 'type', label: 'Tür', tag: 'select' },
+    { name: 'subject', label: 'Başlık', tag: 'input', type: 'text', maxLength: 120 },
+    { name: 'message', label: 'İçerik', tag: 'textarea', maxLength: 1200 }
+  ].map(({ name, label, tag, type, maxLength, autocomplete }) => {
+    const id = `feedback-${name}`;
+    const control = element(tag, '', tag === 'select' ? 'form-select' : 'form-control');
+    const caption = element('label', label, 'form-label');
+    caption.htmlFor = id;
+    control.id = id;
+    control.name = name;
+    control.required = true;
+    if (type) control.type = type;
+    if (maxLength) control.maxLength = maxLength;
+    if (autocomplete) control.autocomplete = autocomplete;
+    if (tag === 'textarea') control.rows = 5;
+    if (tag === 'select') {
+      for (const [value, text] of [['', 'Bir tür seçin'], ['Şikâyet', 'Şikâyet'], ['Öneri', 'Öneri']]) {
+        const choice = element('option', text);
+        choice.value = value;
+        control.append(choice);
+      }
+    }
+    const error = element('div', '', 'invalid-feedback');
+    error.id = `${id}-error`;
+    control.setAttribute('aria-describedby', error.id);
+    const group = element('div');
+    group.append(caption, control, error);
+    form.append(group);
+    return { control, error };
+  });
+  const submit = element('button', 'E-posta taslağını önizle', 'btn btn-primary');
+  submit.type = 'submit';
+  form.append(submit);
+
+  const preview = element('div', '', 'platform-feedback-preview');
+  preview.hidden = true;
+  const heading = element('h3', '', 'h6');
+  heading.tabIndex = -1;
+  const draftText = element('pre', '', 'mb-2');
+  const note = element('p', '', 'mb-2');
+  const openDraft = element('a', 'E-posta uygulamasında aç');
+  preview.append(heading, draftText, note, openDraft);
+  form.append(preview);
+
+  for (const { control, error } of fields) {
+    control.addEventListener('input', () => {
+      control.classList.remove('is-invalid');
+      control.removeAttribute('aria-invalid');
+      error.textContent = '';
+      preview.hidden = true;
+      openDraft.removeAttribute('href');
+    });
+  }
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    let firstInvalid;
+    for (const { control, error } of fields) {
+      const invalid = !control.value.trim() || !control.validity.valid;
+      control.classList.toggle('is-invalid', invalid);
+      if (invalid) {
+        firstInvalid ??= control;
+        control.setAttribute('aria-invalid', 'true');
+        error.textContent = !control.value.trim()
+          ? (control.name === 'type' ? 'Bir tür seçin.' : 'Bu alanı doldurun.')
+          : (control.validity.typeMismatch ? 'Geçerli bir e-posta adresi girin.' : 'İzin verilen uzunluğu kontrol edin.');
+      } else {
+        control.removeAttribute('aria-invalid');
+        error.textContent = '';
+      }
+    }
+    if (firstInvalid) {
+      firstInvalid.focus();
+      return;
+    }
+
+    const draft = createFeedbackDraft(Object.fromEntries(new FormData(form)));
+    const href = feedbackMailto(recipient, draft);
+    heading.textContent = href ? 'Müşteri ilişkilerine e-posta taslağı' : 'Demo önizleme';
+    draftText.textContent = `Alıcı: ${href ? recipient : 'Onay bekliyor'}\nBaşlık: ${draft.subject}\n\n${draft.body}`;
+    note.textContent = href
+      ? 'E-posta uygulamasını açmak teslimatı garanti etmez. Göndermeden önce taslağı kontrol edin.'
+      : 'Onaylı alıcı eklenmedi. Taslak yalnızca bu sayfada gösterildi.';
+    openDraft.hidden = !href;
+    if (href) openDraft.href = href;
+    else openDraft.removeAttribute('href');
+    preview.hidden = false;
+    heading.focus();
+  });
+  return form;
+}
+
+function renderContactPage() {
+  const { map, feedbackRecipient } = content.site.contact;
+  const details = element('dl', '', 'platform-contact');
+  const social = element('ul', '', 'list-unstyled mb-0');
+  renderContact(details);
+  renderSocial(social);
+  const information = detailSection('İletişim bilgileri', details,
+    element('h3', 'Sosyal bağlantılar', 'h6 mt-4'), social);
+  if (map) {
+    const mapLink = element('a', 'Google Maps’te aç', 'd-inline-block mt-3');
+    const publicUrl = new URL('https://www.google.com/maps/search/');
+    publicUrl.searchParams.set('api', '1');
+    publicUrl.searchParams.set('query', map.query);
+    mapLink.href = publicUrl.href;
+    const embedUrl = new URL('https://www.google.com/maps');
+    embedUrl.searchParams.set('q', map.query);
+    embedUrl.searchParams.set('output', 'embed');
+    embedUrl.searchParams.set('hl', 'tr');
+    const mapFrame = element('iframe', '', 'platform-contact-map');
+    mapFrame.title = `${map.isDemo ? 'Demo konum haritası' : 'Konum haritası'} · ${map.label}`;
+    mapFrame.loading = 'lazy';
+    mapFrame.referrerPolicy = 'no-referrer';
+    mapFrame.src = embedUrl.href;
+    information.firstElementChild.append(element('h3', map.isDemo ? 'Demo konum' : 'Konum', 'h6 mt-4'),
+      element('p', map.isDemo
+        ? 'Harita, örnek konum olarak üniversitenin halka açık yerleşkesini gösterir. Platformun ofis bilgisi kullanıcı onayıyla kesinleşecek.'
+        : map.label), mapFrame, mapLink);
+  }
+  const feedback = detailSection('Şikâyet ve öneri',
+    element('p', 'Tüm alanlar gerekli. Bu form bir e-posta taslağı hazırlar. Alıcı kullanıcı onayıyla kesinleşecek.'),
+    renderFeedbackForm(feedbackRecipient));
+  const grid = element('div', '', 'row g-4');
+  for (const card of [information, feedback]) {
+    const column = element('div', '', 'col-12 col-lg-6');
+    column.append(card);
+    grid.append(column);
+  }
+  outlet.append(grid);
+}
+
 renderSharedLayout();
 
 const { audience, page } = document.body.dataset;
@@ -562,24 +761,22 @@ if (audience === 'visitor') {
   if (Object.hasOwn(detailCollections, page)) {
     const collection = detailCollections[page];
     if (Object.hasOwn(catalogRoutes, collection)) renderCatalogDetail(collection);
-    else renderDetail(collection);
+    else if (collection === 'units') renderUnitDetail();
+    else renderAnnouncementDetail();
   } else if (Object.hasOwn(catalogRoutes, page)) {
     renderCatalog(page);
   } else if (page === 'announcements') {
     renderAnnouncements(outlet);
-  } else if (Object.hasOwn(detailRoutes, page)) {
-    renderList(page);
+  } else if (page === 'units') {
+    renderUnits();
   } else if (page === 'home') {
     renderHome();
   } else if (page === 'about') {
-    outlet.append(element('p', content.about.description));
+    renderAbout();
   } else if (page === 'missionVision') {
-    outlet.append(element('h2', 'Misyon'), element('p', content.about.mission));
-    outlet.append(element('h2', 'Vizyon'), element('p', content.about.vision));
+    renderMissionVision();
   } else if (page === 'contact') {
-    const list = element('dl', '', 'platform-contact');
-    renderContact(list);
-    outlet.append(list);
+    renderContactPage();
   }
 }
 

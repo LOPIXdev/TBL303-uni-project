@@ -76,7 +76,12 @@ export function createDemoContent() {
     site: {
       brand: 'AI Agent Üretim Platformu',
       wordmark: 'LOPIX',
-      contact: { email: null, phone: null, address: null },
+      contact: {
+        email: null, phone: null,
+        address: 'Kocaeli Üniversitesi Umuttepe Yerleşkesi, Kabaoğlu Mahallesi, Baki Komsuoğlu Bulvarı No: 515, 41001 İzmit/Kocaeli',
+        map: { label: 'Kocaeli Üniversitesi Umuttepe Yerleşkesi', query: 'Kocaeli Üniversitesi Umuttepe Yerleşkesi Rektörlük, İzmit, Kocaeli', isDemo: true },
+        feedbackRecipient: null
+      },
       header: { links: [
         { label: 'Ana Sayfa', path: 'index.html' },
         { label: 'Hakkımızda', path: 'ziyaretci/hakkimizda/index.html' },
@@ -106,15 +111,24 @@ export function createDemoContent() {
     services,
     projects,
     units: [
-      { id: 'unit-1', slug: 'urun-tasarimi', title: 'Ürün Tasarımı', description: 'AI Agent ve AI destekli ürünler için kullanım senaryoları hazırlar.' },
-      { id: 'unit-2', slug: 'veri-ve-bilgi', title: 'Veri ve Bilgi', description: 'Sentetik veri kümeleri ve örnek belge kaynakları hazırlar.' },
-      { id: 'unit-3', slug: 'kalite-ve-test', title: 'Kalite ve Test', description: 'Örnek değerlendirme ölçütleri ve test senaryoları oluşturur.' }
+      { id: 'unit-1', slug: 'urun-ve-ar-ge', title: 'Ürün ve Ar-Ge',
+        description: 'Kullanıcı ihtiyacını tanımlar, AI Agent ve LLM prototiplerini karşılaştırır ve ürün kararları için değerlendirme ölçütleri geliştirir.',
+        activities: ['Kampüs asistanı için görev ve araç kullanım senaryoları hazırlama', 'Örnek yanıtların kaynak tutarlılığını değerlendirme'],
+        serviceIds: ['svc-1', 'svc-2'] },
+      { id: 'unit-2', slug: 'otomasyon-sistemleri', title: 'Otomasyon Sistemleri',
+        description: 'Tekrarlanan iş adımlarını güvenilir Workflow’lara dönüştürür. Veri doğrulama, sınıflandırma, API bağlantıları ve insan onayı gerektiren noktaları tasarlar.',
+        activities: ['Örnek başvuruları eksik alan kontrolünden geçirip ilgili kuyruğa yönlendirme', 'Akış hatalarını ve inceleme adımlarını izleme'],
+        serviceIds: ['svc-3', 'svc-1'] },
+      { id: 'unit-3', slug: 'yazilim-ve-entegrasyon', title: 'Yazılım ve Entegrasyon',
+        description: 'Web, mobil ve masaüstü yazılımları için AI destekli özellikler, geliştirici araçları ve mevcut sistemlerle güvenli API entegrasyonları tasarlar.',
+        activities: ['Bir belge kataloğuna LLM destekli arama ekleme', 'Örnek istemci ve API sözleşmesi hazırlama'],
+        serviceIds: ['svc-2', 'svc-3'] }
     ],
     announcements,
     about: {
-      description: 'TBL303 kapsamında geliştirilen platform, AI Agent sistemlerini merkeze alır. LLM uygulamalarını, AI destekli yazılımları, otomasyonu, veri işlemeyi ve API entegrasyonunu örneklerle ele alır.',
-      mission: 'AI Agent, LLM ve otomasyon çözümlerinin gerçek yazılım iş akışlarına nasıl bağlandığını anlaşılır örneklerle göstermek.',
-      vision: 'Yapay zekâ entegrasyonunu tasarım, veri ve kalite süreçleriyle birlikte erişilebilir kılmak.'
+      description: 'AI Agent Üretim Platformu, TBL303 kapsamında geliştirilen bir teknoloji ve yazılım projesidir. AI Agent geliştirme ana faaliyet alanımızdır. LLM tabanlı sistemler, AI destekli yazılımlar, akıllı otomasyon, geliştirici araçları ve yeni yazılım çözümleri de platformun kapsamına girer.',
+      mission: 'AI Agent ve LLM sistemlerini veri kaynaklarına, API’lere ve kullanıcıların günlük iş akışlarına bağlayan çözümler tasarlamak. Prototipleri açık kullanım senaryoları ve doğrulanabilir kabul ölçütleriyle değerlendirmek.',
+      vision: 'Yapay zekâ entegrasyonunun farklı yazılım ortamlarında erişilebilir, ölçülebilir ve sürdürülebilir olduğu bir geliştirme yaklaşımı oluşturmak. Yeniden kullanılabilir araçlarla yeni uygulamaların denenmesini ve geliştirilmesini kolaylaştırmak.'
     },
     statistics: {
       periods: ['2026-08', '2026-09', '2026-10', '2026-11'],

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { SCHEMA_VERSION } from '../src/assets/js/tbl303/demo-content.mjs';
 import { createContentStore, STORAGE_KEY } from '../src/assets/js/tbl303/content-store.mjs';
 import { announcementSummary, newestAnnouncements } from '../src/assets/js/tbl303/announcements.mjs';
+import { createFeedbackDraft, feedbackMailto } from '../src/assets/js/tbl303/feedback.mjs';
 import { isContent, isDate, isImagePath, isRoutePath, isSlug } from '../src/assets/js/tbl303/content-schema.mjs';
 
 function memoryStorage() {
@@ -23,11 +24,44 @@ test('seed has the expected schema, counts and independent records', () => {
   assert.equal(seed.home.title, seed.site.brand);
   assert.doesNotMatch(JSON.stringify(seed), /\bajan\w*/i);
   assert.deepEqual(seed.site.header.links.flatMap(link => link.collection ? [link.collection] : []), ['services', 'units']);
-  assert.deepEqual(Object.values(seed.site.contact), [null, null, null]);
+  assert.equal(seed.site.contact.email, null);
+  assert.equal(seed.site.contact.phone, null);
+  assert.equal(seed.site.contact.feedbackRecipient, null);
+  assert.equal(seed.site.contact.map.isDemo, true);
+  assert.match(seed.site.contact.address, /Umuttepe Yerleşkesi/);
   assert.deepEqual([seed.services.length, seed.projects.length, seed.units.length, seed.announcements.length], [3, 10, 3, 6]);
   seed.services[0].images[0].alt = 'Yerel değişiklik';
   assert.notEqual(seed.services[1].images[0].alt, 'Yerel değişiklik');
   assert.notEqual(store.read().services[0].images[0].alt, 'Yerel değişiklik');
+});
+
+test('feedback drafts encode subject and body and require a safe approved recipient', () => {
+  const draft = createFeedbackDraft({
+    name: 'Ada Deneme', email: 'ada@example.test', type: 'Öneri',
+    subject: ' Örnek & bcc=başka? ', message: 'İlk satır\nİkinci satır <test>'
+  });
+  assert.equal(feedbackMailto(null, draft), null);
+  assert.equal(feedbackMailto('alici@example.test?bcc=other@example.test', draft), null);
+  assert.equal(feedbackMailto('alici@example.test\r\nBcc:other@example.test', draft), null);
+  const url = new URL(feedbackMailto('geri-bildirim@example.test', draft));
+  assert.equal(url.protocol, 'mailto:');
+  assert.deepEqual([...url.searchParams.keys()], ['subject', 'body']);
+  assert.equal(url.searchParams.get('subject'), '[Öneri] Örnek & bcc=başka?');
+  assert.match(url.searchParams.get('body'), /İlk satır\r\nİkinci satır <test>/);
+});
+
+test('corporate data retains legacy shape compatibility and relates units to services', () => {
+  const seed = createContentStore(null).read();
+  assert.deepEqual(seed.units.map(unit => unit.slug),
+    ['urun-ve-ar-ge', 'otomasyon-sistemleri', 'yazilim-ve-entegrasyon']);
+  for (const unit of seed.units) {
+    assert.ok(unit.activities.length > 0 && unit.serviceIds.length > 0);
+    delete unit.activities;
+    delete unit.serviceIds;
+  }
+  delete seed.site.contact.map;
+  delete seed.site.contact.feedbackRecipient;
+  assert.ok(isContent(seed));
 });
 
 test('announcements sort by ISO date with stable ties and keep legacy summaries', () => {
@@ -138,6 +172,9 @@ test('invalid dates, duplicate IDs and slugs, broken references and unsafe URLs 
     draft => { draft.announcements[5].attachment.path = 'assets/images/tbl303/../agent.svg'; },
     draft => { draft.announcements[5].attachment.mimeType = 'application/pdf'; },
     draft => { draft.units[0].id = draft.projects[0].id; },
+    draft => { draft.units[0].serviceIds = ['missing']; },
+    draft => { draft.units[0].serviceIds = ['svc-1', 'svc-1']; },
+    draft => { draft.site.contact.feedbackRecipient = 'test@example.test?bcc=test@example.test'; },
     draft => { draft.projects[0].slug = draft.services[0].slug; },
     draft => { draft.projects[0].serviceId = 'missing'; },
     draft => { draft.projects[0].isDemo = 'true'; },
