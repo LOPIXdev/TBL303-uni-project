@@ -2,6 +2,8 @@
 
 Windows üzerinde Node.js `v26.13.1`, npm `11.20.0` ve Git `2.55.0.windows.5` ile doğrulandı.
 
+Güncel proje girişleri `/index.html` ve `/admin/index.html`. Faz 1 devir notu için [phase-01.md](handoff/phase-01.md) dosyasına bakın. Aşağıdaki şablon bulguları v0.0.2 doğrulamasına aittir.
+
 ```powershell
 npm ci
 npm start

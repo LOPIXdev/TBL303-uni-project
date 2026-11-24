@@ -1,0 +1,158 @@
+@import 'node_modules/bootstrap/scss/functions';
+@import 'node_modules/bootstrap/scss/variables';
+@import 'settings/color-variables';
+@import 'settings/bootstrap-variables';
+@import 'settings/platform-tokens';
+
+.tbl303 {
+  --platform-ink: #{$platform-ink};
+  --platform-muted: #{$platform-muted};
+  --platform-canvas: #{$platform-canvas};
+  --platform-surface: #{$platform-surface};
+  --platform-border: #{$platform-border};
+  --platform-accent: #{$platform-accent};
+  --platform-accent-hover: #{$platform-accent-hover};
+  --platform-tint: #{$platform-tint};
+  --platform-focus: #{$platform-focus};
+  --platform-radius: #{$platform-radius};
+  --platform-space: #{$platform-space};
+  --platform-section-space: #{$platform-section-space};
+
+  --bs-font-sans-serif: #{$platform-font};
+  --bs-body-color: var(--platform-ink);
+  --bs-body-color-rgb: #{to-rgb($platform-ink)};
+  --bs-body-bg: var(--platform-canvas);
+  --bs-link-color: var(--platform-accent);
+  --bs-link-color-rgb: #{to-rgb($platform-accent)};
+  --bs-link-hover-color: var(--platform-accent-hover);
+  --bs-link-hover-color-rgb: #{to-rgb($platform-accent-hover)};
+  --pc-sidebar-active-color: var(--platform-accent);
+  --pc-heading-color: var(--platform-ink);
+  color: var(--platform-ink);
+  background: var(--platform-canvas);
+
+  h1, h2, h3 { color: var(--platform-ink); }
+
+  a:focus-visible, button:focus-visible {
+    outline: 3px solid var(--platform-focus);
+    outline-offset: 3px;
+    box-shadow: none;
+  }
+
+  .btn-primary, .btn-outline-primary {
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: var(--platform-accent-hover);
+    --bs-btn-hover-border-color: var(--platform-accent-hover);
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: var(--platform-accent-hover);
+    --bs-btn-active-border-color: var(--platform-accent-hover);
+    --bs-btn-focus-shadow-rgb: #{to-rgb($platform-focus)};
+    --bs-btn-border-color: var(--platform-accent);
+    font-weight: 600;
+  }
+
+  .btn-primary {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: var(--platform-accent);
+  }
+
+  .btn-outline-primary {
+    --bs-btn-color: var(--platform-accent);
+    --bs-btn-bg: transparent;
+  }
+}
+
+.platform-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--platform-space) * .6);
+  color: var(--platform-ink);
+  font-size: 1.17rem;
+  font-weight: 800;
+  letter-spacing: .09em;
+}
+
+.platform-brand-icon,
+.platform-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  inline-size: 2.55rem;
+  block-size: 2.55rem;
+  border-radius: .72rem;
+  font-size: 1.35rem;
+}
+
+.platform-brand-icon {
+  background: var(--platform-accent);
+  color: white;
+}
+
+.platform-icon {
+  background: var(--platform-tint);
+  color: var(--platform-accent);
+}
+
+.platform-kicker {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--platform-space) * .55);
+  color: var(--platform-accent);
+  font-size: .82rem;
+  font-weight: 700;
+  letter-spacing: .035em;
+
+  span {
+    inline-size: .45rem;
+    block-size: .45rem;
+    border-radius: 50%;
+    background: currentColor;
+  }
+}
+
+.platform-footer {
+  border-top: 1px solid var(--platform-border);
+  background: var(--platform-surface);
+  color: var(--platform-muted);
+  padding-block: calc(var(--platform-space) * 2.5) var(--platform-space);
+
+  h2 {
+    font-size: .92rem;
+    font-weight: 700;
+    margin-bottom: .8em;
+  }
+}
+
+.platform-footer-brand {
+  color: var(--platform-ink);
+  font-weight: 800;
+  letter-spacing: .09em;
+}
+
+.platform-footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--platform-space);
+  border-top: 1px solid var(--platform-border);
+  padding-top: var(--platform-space);
+  margin-top: calc(var(--platform-space) * 1.8);
+  font-size: .87rem;
+}
+
+.platform-contact {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: .3rem var(--platform-space);
+  margin-bottom: 0;
+
+  dd { margin-bottom: 0; overflow-wrap: anywhere; }
+}
+
+.platform-admin-count {
+  color: var(--platform-accent);
+  font-size: 2rem;
+  font-weight: 750;
+}
+
+.platform-admin + .platform-footer { padding-inline: var(--platform-space); }

@@ -7,84 +7,233 @@ File: style.css
 =========================================================================
 =================================================================================== */
 
-// main framework
+// Mantis landing layout and Bootstrap responsive sizing.
 @import 'node_modules/bootstrap/scss/functions';
 @import 'node_modules/bootstrap/scss/variables';
-@import 'settings/color-variables';
-@import 'settings/bootstrap-variables';
-@import 'settings/theme-variables';
-
 @import 'node_modules/bootstrap/scss/mixins';
 
-section {
-  padding: 100px 0;
+.landing-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+
+  > main { flex: 1; }
 }
 
-.landing-page {
-  overflow-x: hidden;
-  background: $body-bg;
+.platform-skip {
+  position: fixed;
+  z-index: 1100;
+  inset: .75rem auto auto .75rem;
+  border-radius: .5rem;
+  padding: .65rem var(--platform-space);
+  background: var(--platform-surface);
+  transform: translateY(-200%);
 
-  @media (min-width: 1600px) {
-    .container {
-      max-width: 1200px;
+  &:focus { transform: none; }
+}
+
+.platform-header {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  background: var(--platform-surface);
+  border-bottom: 1px solid var(--platform-border);
+
+  .navbar { padding-block: .8rem; }
+  .navbar-brand { margin-right: 1.15rem; }
+  .navbar-toggler { min-height: 44px; border-color: var(--platform-border); }
+
+  .navbar-nav {
+    --bs-nav-link-color: var(--platform-ink);
+    --bs-nav-link-hover-color: var(--platform-accent);
+    --bs-navbar-nav-link-padding-x: .55rem;
+    font-size: .885rem;
+    font-weight: 600;
+  }
+
+  .nav-link {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    border-radius: .45rem;
+    white-space: nowrap;
+  }
+
+  .nav-link[aria-current='page'],
+  .platform-nav-parent > a {
+    color: var(--platform-accent);
+    background: var(--platform-tint);
+  }
+
+  .platform-nav-group {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+
+    > button { justify-content: center; min-width: 44px; }
+    > button::after { margin: 0; }
+    > .dropdown-menu { grid-column: 1 / -1; }
+  }
+
+  .dropdown-menu {
+    --bs-dropdown-link-color: var(--platform-ink);
+    --bs-dropdown-link-hover-color: var(--platform-accent);
+    --bs-dropdown-link-hover-bg: var(--platform-tint);
+    padding: .4rem;
+    border-color: var(--platform-border);
+    border-radius: .65rem;
+  }
+
+  .dropdown-item {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    white-space: normal;
+    border-radius: .35rem;
+
+    &[aria-current='page'] {
+      color: var(--platform-accent);
+      background: var(--platform-tint);
     }
   }
-}
 
-.navbar {
-  position: fixed;
-  padding: 16px 0;
-  width: 100%;
-  background: transparent;
-  z-index: 1099;
-  top: 0;
-
-  &.top-nav-collapse.default {
-    background: transparent;
-    box-shadow: none;
+  @include media-breakpoint-up(xl) {
+    .platform-nav-group > button { min-width: 1.9rem; }
   }
 
-  &.default,
-  &.top-nav-collapse {
-    background: $dark;
-    box-shadow: 0 8px 6px -10px rgba(0, 0, 0, 0.5);
+  @include media-breakpoint-down(xl) {
+    .navbar-collapse {
+      max-height: min(73vh, 34rem);
+      overflow-y: auto;
+      padding: .75rem .3rem .2rem;
+    }
+
+    .nav-link { padding-inline: .65rem; }
+    .platform-nav-group > a { padding-right: .25rem; }
   }
 }
 
-header {
-  overflow: hidden;
-  position: relative;
-  padding: 100px 0;
+.landing-hero {
+  background: var(--platform-tint);
+  border-bottom: 1px solid var(--platform-border);
+  padding-block: var(--platform-section-space);
+
+  h1 {
+    max-width: 14ch;
+    margin-bottom: calc(var(--platform-space) * 1.25);
+    font-size: clamp(2.65rem, 5.25vw, 4.8rem);
+    line-height: 1.05;
+    letter-spacing: -.065em;
+    font-weight: 770;
+    text-wrap: balance;
+  }
+}
+
+.platform-lead {
+  max-width: 58ch;
+  color: var(--platform-muted);
+  font-size: clamp(1rem, 1.4vw, 1.22rem);
+  line-height: 1.65;
+  margin-bottom: calc(var(--platform-space) * 1.65);
+}
+
+.platform-flow,
+.platform-service {
+  border: 1px solid var(--platform-border);
+  border-radius: var(--platform-radius);
+  background: var(--platform-surface);
+  box-shadow: none;
+}
+
+.platform-flow .card-body { padding: clamp(1.15rem, 2.6vw, 2rem); }
+
+.platform-flow-title {
   display: flex;
   align-items: center;
-  min-height: 100vh;
-  background: #141414;
+  gap: .55rem;
+  font-size: 1rem;
+  margin-bottom: var(--platform-space);
 
-  &::after {
-    content: "";
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    top: 0px;
-    left: 0px;
-    z-index: 2;
-    background: linear-gradient(329.36deg, rgb(0, 0, 0) 14.79%, rgba(67, 67, 67, 0.28) 64.86%);
-  }
-  .container {
+  i { color: var(--platform-accent); font-size: 1.25rem; }
+}
+
+.platform-flow-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+
+  li {
     position: relative;
-    z-index: 5;
+    display: flex;
+    align-items: center;
+    gap: calc(var(--platform-space) * .85);
+    padding: calc(var(--platform-space) * .8);
+    border: 1px solid var(--platform-border);
+    border-radius: .75rem;
+    background: var(--platform-canvas);
   }
+
+  li + li {
+    margin-top: .75rem;
+
+    &::before {
+      content: '';
+      position: absolute;
+      left: 2rem;
+      bottom: 100%;
+      height: .8rem;
+      border-left: 1px solid var(--platform-border);
+    }
+  }
+
+  li:nth-child(2) { border-color: var(--platform-accent); }
+  strong { display: block; }
+  div span { color: var(--platform-muted); font-size: .875rem; }
 }
 
-@media (max-width: 991.98px) {
-  section {
-    padding: 40px 0;
-  }
+.platform-solutions,
+.platform-page {
+  padding-block: var(--platform-section-space);
 }
 
-@media (max-width: 767.98px) {
-  header {
-    text-align: center;
-    padding: 100px 0 50px;
+.platform-section-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: calc(var(--platform-space) * .75);
+  margin-bottom: calc(var(--platform-space) * 1.25);
+
+  h2 { margin: 0; font-size: clamp(1.65rem, 3vw, 2.3rem); letter-spacing: -.035em; }
+  a { font-weight: 650; }
+}
+
+.platform-service {
+  .card-body { padding: clamp(1.2rem, 2vw, 1.65rem); }
+
+  h3 {
+    margin: .9rem 0 .5rem;
+    font-size: 1.125rem;
+    font-weight: 700;
+
+    a:not(:hover) { color: var(--platform-ink); }
+  }
+
+  p { margin: 0; color: var(--platform-muted); }
+}
+
+.platform-page {
+  h1 { font-size: clamp(2rem, 4vw, 3.5rem); letter-spacing: -.04em; }
+  [data-page-content] { max-width: 48rem; }
+}
+
+.platform-records .list-group-item {
+  border-color: var(--platform-border);
+  padding: 0;
+
+  a {
+    display: block;
+    padding: .85rem var(--platform-space);
+    text-decoration: underline;
+    text-underline-offset: .15em;
   }
 }

@@ -7,9 +7,12 @@
   <link rel="icon" href="../../assets/images/favicon.svg">
   <link rel="stylesheet" href="../../assets/css/style.css">
   <link rel="stylesheet" href="../../assets/css/style-preset.css">
+  <link rel="stylesheet" href="../../assets/fonts/inter/inter.css">
+  <link rel="stylesheet" href="../../assets/fonts/tabler-icons.min.css">
+  <link rel="stylesheet" href="../../assets/css/platform.css">
 
 </head>
-<body data-pc-preset="preset-1" data-pc-direction="ltr" data-pc-theme="light" data-audience="admin" data-page="about">
+<body class="tbl303" data-pc-preset="preset-1" data-pc-direction="ltr" data-pc-theme="light" data-audience="admin" data-page="about">
   <!-- [ Pre-loader ] start -->
   <div class="loader-bg">
     <div class="loader-track">
@@ -21,7 +24,7 @@
   <nav class="pc-sidebar" aria-label="Yönetim menüsü">
     <div class="navbar-wrapper">
       <div class="m-header">
-        <a href="../../admin/index.html" class="b-brand text-primary" data-site-brand>TBL303</a>
+        <a href="../../admin/index.html" class="b-brand platform-wordmark" data-brand-link><span class="platform-brand-icon" aria-hidden="true"><i class="ti ti-layers-intersect"></i></span><span data-site-wordmark>LOPIX</span></a>
       </div>
       <div class="navbar-content">
         <ul class="pc-navbar">
@@ -43,23 +46,44 @@
     <div class="header-wrapper align-items-center gap-3">
       <button type="button" id="sidebar-hide" class="btn btn-outline-secondary d-none d-lg-inline">Menüyü aç / kapat</button>
       <button type="button" id="mobile-collapse" class="btn btn-outline-secondary d-lg-none">Menüyü aç / kapat</button>
-      <a href="../../index.html">Ziyaretçi Alanı</a>
+      <a class="btn btn-outline-primary ms-auto" href="../../index.html">Ziyaretçi sitesine dön</a>
     </div>
   </header>
   <div class="pc-container">
-    <main class="pc-content">
+    <main class="pc-content platform-admin">
+      <p class="platform-kicker"><span aria-hidden="true"></span>Demo yönetim alanı</p>
       <h1>Hakkımızda Yönetimi</h1>
       <p>Hakkımızda, misyon ve vizyon düzenleme ekranı daha sonra eklenecek.</p>
       <div data-page-content></div>
-      <footer class="border-top py-3">
-        <div class="container">
-          <p data-site-footer>TBL303 ders projesi · Demo içerik</p>
+    </main>
+    <footer class="platform-footer">
+      <div class="container-xxl">
+        <div class="row gy-4">
+          <div class="col-sm-6 col-lg-4">
+            <p class="platform-footer-brand" data-site-wordmark>LOPIX</p>
+            <p data-footer-introduction></p>
+          </div>
+          <div class="col-sm-6 col-lg-4">
+            <h2>İletişim</h2>
+            <dl class="platform-contact" data-site-contact></dl>
+          </div>
+          <div class="col-sm-6 col-lg-2">
+            <h2>Sosyal medya</h2>
+            <ul class="list-unstyled mb-0" data-site-social></ul>
+          </div>
+          <div class="col-sm-6 col-lg-2">
+            <h2>Tasarımcı</h2>
+            <p data-site-designer></p>
+          </div>
+        </div>
+        <div class="platform-footer-bottom">
+          <div><span data-site-footer>TBL303 ders projesi · Demo içerik</span><br><span>Mantis Free · CodedThemes</span></div>
           <nav class="d-flex flex-wrap gap-3" aria-label="Alt bağlantılar" data-site-links="footer"></nav>
         </div>
-      </footer>
-      <script type="module" src="../../assets/js/tbl303/render.mjs"></script>
+      </div>
+    </footer>
+    <script type="module" src="../../assets/js/tbl303/render.mjs"></script>
 
-    </main>
   </div>
   <script src="../../assets/js/plugins/popper.min.js"></script>
   <script src="../../assets/js/plugins/simplebar.min.js"></script>

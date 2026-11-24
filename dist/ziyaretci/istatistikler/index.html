@@ -3,35 +3,75 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>İstatistikler | TBL303</title>
+  <title>Sayılarla Platform | TBL303</title>
   <link rel="icon" href="../../assets/images/favicon.svg">
   <link rel="stylesheet" href="../../assets/css/style.css">
   <link rel="stylesheet" href="../../assets/css/style-preset.css">
+  <link rel="stylesheet" href="../../assets/fonts/inter/inter.css">
+  <link rel="stylesheet" href="../../assets/fonts/tabler-icons.min.css">
+  <link rel="stylesheet" href="../../assets/css/platform.css">
 
   <link rel="stylesheet" href="../../assets/css/landing.css">
 </head>
-<body class="landing-page" data-pc-preset="preset-1" data-pc-direction="ltr" data-pc-theme="light" data-audience="visitor" data-page="statistics">
-  <div class="border-bottom py-3">
-    <div class="container">
-      <a href="../../index.html" class="d-inline-flex align-items-center gap-2 mb-2">
-        <img data-site-logo src="../../assets/images/logo-icon.svg" width="28" height="28" alt="">
-        <strong data-site-brand>TBL303</strong>
-      </a>
-      <nav class="d-flex flex-wrap gap-3" aria-label="Ana menü" data-site-links="header"></nav>
-    </div>
-  </div>
-  <main class="container py-5">
-    <h1>İstatistikler</h1>
-    <p>Grafikler sonraki aşamada eklenecek.</p>
-    <div data-page-content></div>
+<body class="landing-page tbl303" data-pc-preset="preset-1" data-pc-direction="ltr" data-pc-theme="light" data-audience="visitor" data-page="statistics">
+  <a class="platform-skip" href="#main-content">Ana içeriğe geç</a>
+  <header class="platform-header">
+    <nav class="navbar navbar-expand-xl" aria-label="Ana menü">
+      <div class="container-xxl">
+        <a href="../../index.html" class="navbar-brand platform-wordmark" data-brand-link>
+          <span class="platform-brand-icon" aria-hidden="true"><i class="ti ti-layers-intersect"></i></span>
+          <span data-site-wordmark>LOPIX</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#platform-navigation" aria-controls="platform-navigation" aria-expanded="false" aria-label="Ana menüyü aç veya kapat">
+          <span class="navbar-toggler-icon" aria-hidden="true"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="platform-navigation">
+          <ul class="navbar-nav ms-xl-auto" data-site-links="header"></ul>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+
+
+      <div class="container-xxl platform-page">
+        <p class="platform-kicker"><span aria-hidden="true"></span>Demo sayfa</p>
+        <h1>Sayılarla Platform</h1>
+        <p class="platform-lead">Örnek veri serilerinin grafikleri sonraki aşamada eklenecek.</p>
+        <div data-page-content></div>
+      </div>
+
   </main>
-  <footer class="border-top py-3">
-    <div class="container">
-      <p data-site-footer>TBL303 ders projesi · Demo içerik</p>
-      <nav class="d-flex flex-wrap gap-3" aria-label="Alt bağlantılar" data-site-links="footer"></nav>
+  <footer class="platform-footer">
+    <div class="container-xxl">
+      <div class="row gy-4">
+        <div class="col-sm-6 col-lg-4">
+          <p class="platform-footer-brand" data-site-wordmark>LOPIX</p>
+          <p data-footer-introduction></p>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+          <h2>İletişim</h2>
+          <dl class="platform-contact" data-site-contact></dl>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+          <h2>Sosyal medya</h2>
+          <ul class="list-unstyled mb-0" data-site-social></ul>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+          <h2>Tasarımcı</h2>
+          <p data-site-designer></p>
+        </div>
+      </div>
+      <div class="platform-footer-bottom">
+        <div><span data-site-footer>TBL303 ders projesi · Demo içerik</span><br><span>Mantis Free · CodedThemes</span></div>
+        <nav class="d-flex flex-wrap gap-3" aria-label="Alt bağlantılar" data-site-links="footer"></nav>
+      </div>
     </div>
   </footer>
   <script type="module" src="../../assets/js/tbl303/render.mjs"></script>
 
+  <script src="../../assets/js/plugins/popper.min.js"></script>
+  <script src="../../assets/js/plugins/bootstrap.min.js"></script>
 </body>
 </html>

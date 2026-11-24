@@ -9,7 +9,7 @@ export const isSlug = value => typeof value === 'string' && value.length <= 80 &
 export const isRoutePath = value => typeof value === 'string' && ROUTE.test(value);
 export const isImagePath = value => typeof value === 'string' && IMAGE.test(value);
 
-const isRepoUrl = value => {
+export const isHttpsUrl = value => {
   if (typeof value !== 'string' || value.length > 2048 || !/^https:\/\/[^\s\\]+$/i.test(value)) return false;
 
   try {
@@ -41,16 +41,21 @@ const item = { id: isSlug, slug: isSlug, title: text };
 const describedItem = { ...item, description: text };
 const image = record({ path: isImagePath, alt: text });
 const link = record({ label: text, path: isRoutePath });
+const menuGroup = record({ label: text, path: isRoutePath, collection: oneOf('services', 'units') });
+const headerLink = value => link(value) || menuGroup(value);
 const featureItem = { ...describedItem, features: list(text), images: list(image) };
 
 const validateShape = record({
   schemaVersion: oneOf(SCHEMA_VERSION),
   site: record({
     brand: text,
-    logo: image,
-    contact: record({ email: text, phone: text, address: text }),
-    header: record({ links: list(link) }),
-    footer: record({ text, links: list(link) })
+    wordmark: text,
+    contact: record({ email: nullable(text), phone: nullable(text), address: nullable(text) }),
+    header: record({ links: list(headerLink) }),
+    footer: record({
+      text, introduction: text, designer: nullable(text), links: list(link),
+      social: list(record({ label: text, url: isHttpsUrl }))
+    })
   }),
   home: record({
     title: text,
@@ -62,7 +67,7 @@ const validateShape = record({
   }),
   services: list(record({ ...featureItem, price: record({ amount: nonNegative, currency: oneOf('TRY') }) })),
   projects: list(record({
-    ...featureItem, serviceId: isSlug, status: oneOf('planned', 'in-progress', 'completed'), repoUrl: nullable(isRepoUrl)
+    ...featureItem, serviceId: isSlug, status: oneOf('planned', 'in-progress', 'completed'), repoUrl: nullable(isHttpsUrl)
   })),
   units: list(record(describedItem)),
   announcements: list(record({

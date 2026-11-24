@@ -18,6 +18,11 @@ test('seed has the expected schema, counts and independent records', () => {
   const seed = store.read();
   assert.equal(seed.schemaVersion, SCHEMA_VERSION);
   assert.ok(isContent(seed));
+  assert.equal(seed.site.brand, 'AI Agent Üretim Platformu');
+  assert.equal(seed.home.title, seed.site.brand);
+  assert.doesNotMatch(JSON.stringify(seed), /\bajan\w*/i);
+  assert.deepEqual(seed.site.header.links.flatMap(link => link.collection ? [link.collection] : []), ['services', 'units']);
+  assert.deepEqual(Object.values(seed.site.contact), [null, null, null]);
   assert.deepEqual([seed.services.length, seed.projects.length, seed.units.length, seed.announcements.length], [3, 10, 3, 5]);
   seed.services[0].images[0].alt = 'Yerel değişiklik';
   assert.notEqual(seed.services[1].images[0].alt, 'Yerel değişiklik');
@@ -39,7 +44,7 @@ test('malformed, unsupported and incomplete snapshots fall back to seed', () => 
   const storage = memoryStorage();
   const store = createContentStore(storage);
   const seed = store.read();
-  for (const raw of ['{bozuk', '{}', JSON.stringify({ ...seed, schemaVersion: SCHEMA_VERSION + 1 })]) {
+  for (const raw of ['{bozuk', '{}', JSON.stringify({ ...seed, schemaVersion: 1 }), JSON.stringify({ ...seed, schemaVersion: SCHEMA_VERSION + 1 })]) {
     storage.setItem(STORAGE_KEY, raw);
     assert.deepEqual(store.read(), seed);
   }
@@ -59,8 +64,8 @@ test('invalid dates, duplicate IDs and slugs, broken references and unsafe URLs 
   assert.equal(isDate('2024-02-29'), true);
   assert.equal(isDate('2026-02-29'), false);
   assert.equal(isDate('2026-2-01'), false);
-  assert.equal(isSlug('ajan-prototipleme'), true);
-  assert.equal(isSlug('../ajan'), false);
+  assert.equal(isSlug('ai-agent-sistemleri'), true);
+  assert.equal(isSlug('../agent'), false);
   assert.equal(isRoutePath('//example.invalid/index.html'), false);
   assert.equal(isImagePath('assets/images/../gorsel.svg'), false);
 
@@ -70,6 +75,8 @@ test('invalid dates, duplicate IDs and slugs, broken references and unsafe URLs 
     draft => { draft.projects[0].slug = draft.services[0].slug; },
     draft => { draft.projects[0].serviceId = 'missing'; },
     draft => { draft.projects[0].repoUrl = 'javascript:alert(1)'; },
+    draft => { draft.site.footer.social.push({ label: 'Demo', url: 'https://user:password@example.invalid' }); },
+    draft => { draft.site.header.links[0].collection = 'projects'; },
     draft => { draft.announcements[4].attachment.bytes = 'dGVzdA=='; },
     draft => { delete draft.units[0]; },
     draft => { draft.statistics.periods.reverse(); },

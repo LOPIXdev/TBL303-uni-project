@@ -3,35 +3,106 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Yapay Zekâ Ajanı Üretim Platformu | TBL303</title>
+  <title>AI Agent Üretim Platformu | TBL303</title>
   <link rel="icon" href="./assets/images/favicon.svg">
   <link rel="stylesheet" href="./assets/css/style.css">
   <link rel="stylesheet" href="./assets/css/style-preset.css">
+  <link rel="stylesheet" href="./assets/fonts/inter/inter.css">
+  <link rel="stylesheet" href="./assets/fonts/tabler-icons.min.css">
+  <link rel="stylesheet" href="./assets/css/platform.css">
 
   <link rel="stylesheet" href="./assets/css/landing.css">
 </head>
-<body class="landing-page" data-pc-preset="preset-1" data-pc-direction="ltr" data-pc-theme="light" data-audience="visitor" data-page="home">
-  <div class="border-bottom py-3">
-    <div class="container">
-      <a href="./index.html" class="d-inline-flex align-items-center gap-2 mb-2">
-        <img data-site-logo src="./assets/images/logo-icon.svg" width="28" height="28" alt="">
-        <strong data-site-brand>TBL303</strong>
-      </a>
-      <nav class="d-flex flex-wrap gap-3" aria-label="Ana menü" data-site-links="header"></nav>
-    </div>
-  </div>
-  <main class="container py-5">
-    <h1>Yapay Zekâ Ajanı Üretim Platformu</h1>
-    <p>TBL303 ders projesinin demo alanı.</p>
-    <div data-page-content></div>
+<body class="landing-page tbl303" data-pc-preset="preset-1" data-pc-direction="ltr" data-pc-theme="light" data-audience="visitor" data-page="home">
+  <a class="platform-skip" href="#main-content">Ana içeriğe geç</a>
+  <header class="platform-header">
+    <nav class="navbar navbar-expand-xl" aria-label="Ana menü">
+      <div class="container-xxl">
+        <a href="./index.html" class="navbar-brand platform-wordmark" data-brand-link>
+          <span class="platform-brand-icon" aria-hidden="true"><i class="ti ti-layers-intersect"></i></span>
+          <span data-site-wordmark>LOPIX</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#platform-navigation" aria-controls="platform-navigation" aria-expanded="false" aria-label="Ana menüyü aç veya kapat">
+          <span class="navbar-toggler-icon" aria-hidden="true"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="platform-navigation">
+          <ul class="navbar-nav ms-xl-auto" data-site-links="header"></ul>
+        </div>
+      </div>
+    </nav>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+
+      <section class="landing-hero" aria-labelledby="platform-title">
+        <div class="container-xxl">
+          <div class="row align-items-center gy-5 gx-4 gx-xxl-5">
+            <div class="col-lg-7">
+              <p class="platform-kicker"><span aria-hidden="true"></span>TBL303 · Demo platform</p>
+              <h1 id="platform-title" data-home-title>AI Agent Üretim Platformu</h1>
+              <p class="platform-lead" data-home-introduction></p>
+              <div class="d-flex flex-wrap gap-3">
+                <a class="btn btn-primary" href="./ziyaretci/hizmetler/index.html">Hizmetleri keşfet</a>
+                <a class="btn btn-outline-primary" href="./ziyaretci/projeler/index.html">Demo projeleri incele</a>
+              </div>
+            </div>
+            <div class="col-lg-5">
+              <div class="card platform-flow mb-0">
+                <div class="card-body">
+                  <h2 class="platform-flow-title"><i class="ti ti-route" aria-hidden="true"></i> Örnek sistem akışı</h2>
+                  <ol class="platform-flow-list">
+                    <li><span class="platform-icon"><i class="ti ti-database" aria-hidden="true"></i></span><div><strong>Veri ve API</strong><span>Belgeler, kayıtlar ve entegrasyonlar</span></div></li>
+                    <li><span class="platform-icon"><i class="ti ti-layers-intersect" aria-hidden="true"></i></span><div><strong>AI Agent ve LLM</strong><span>Bağlam, karar ve araç kullanımı</span></div></li>
+                    <li><span class="platform-icon"><i class="ti ti-terminal-2" aria-hidden="true"></i></span><div><strong>Uygulama ve otomasyon</strong><span>Yazılım, Workflow ve çıktı</span></div></li>
+                  </ol>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section class="platform-solutions" aria-labelledby="solutions-title">
+        <div class="container-xxl">
+          <div class="platform-section-heading">
+            <h2 id="solutions-title">Çözüm alanları</h2>
+            <a href="./ziyaretci/hizmetler/index.html">Hizmet kataloğu <i class="ti ti-arrow-up-right" aria-hidden="true"></i></a>
+          </div>
+          <div class="row g-3" data-home-services></div>
+        </div>
+      </section>
+
+
+
   </main>
-  <footer class="border-top py-3">
-    <div class="container">
-      <p data-site-footer>TBL303 ders projesi · Demo içerik</p>
-      <nav class="d-flex flex-wrap gap-3" aria-label="Alt bağlantılar" data-site-links="footer"></nav>
+  <footer class="platform-footer">
+    <div class="container-xxl">
+      <div class="row gy-4">
+        <div class="col-sm-6 col-lg-4">
+          <p class="platform-footer-brand" data-site-wordmark>LOPIX</p>
+          <p data-footer-introduction></p>
+        </div>
+        <div class="col-sm-6 col-lg-4">
+          <h2>İletişim</h2>
+          <dl class="platform-contact" data-site-contact></dl>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+          <h2>Sosyal medya</h2>
+          <ul class="list-unstyled mb-0" data-site-social></ul>
+        </div>
+        <div class="col-sm-6 col-lg-2">
+          <h2>Tasarımcı</h2>
+          <p data-site-designer></p>
+        </div>
+      </div>
+      <div class="platform-footer-bottom">
+        <div><span data-site-footer>TBL303 ders projesi · Demo içerik</span><br><span>Mantis Free · CodedThemes</span></div>
+        <nav class="d-flex flex-wrap gap-3" aria-label="Alt bağlantılar" data-site-links="footer"></nav>
+      </div>
     </div>
   </footer>
   <script type="module" src="./assets/js/tbl303/render.mjs"></script>
 
+  <script src="./assets/js/plugins/popper.min.js"></script>
+  <script src="./assets/js/plugins/bootstrap.min.js"></script>
 </body>
 </html>
