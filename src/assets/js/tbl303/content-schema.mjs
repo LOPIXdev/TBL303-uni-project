@@ -60,10 +60,8 @@ const validateShape = record({
   home: record({
     title: text,
     introduction: text,
-    slides: list(record({
-      id: isSlug, title: text, description: text, image,
-      target: record({ collection: oneOf('services', 'projects'), id: isSlug })
-    }))
+    slides: list(isSlug),
+    featuredProjects: list(isSlug)
   }),
   services: list(record({ ...featureItem, price: record({ amount: nonNegative, currency: oneOf('TRY') }) })),
   projects: list(record({
@@ -92,11 +90,13 @@ export function isContent(value) {
   if (!validateShape(value)) return false;
 
   const items = [...value.services, ...value.projects, ...value.units, ...value.announcements];
-  const identified = [...items, ...value.home.slides, ...value.statistics.series];
+  const identified = [...items, ...value.statistics.series];
+  const { slides, featuredProjects } = value.home;
   const { periods, series } = value.statistics;
   return unique(identified.map(item => item.id)) && unique(items.map(item => item.slug)) &&
     value.projects.every(project => value.services.some(service => service.id === project.serviceId)) &&
-    value.home.slides.every(({ target }) => value[target.collection].some(item => item.id === target.id)) &&
+    unique(slides) && slides.every(id => value.services.some(service => service.id === id)) &&
+    unique(featuredProjects) && featuredProjects.every(id => value.projects.some(project => project.id === id)) &&
     periods.every((period, index) => index === 0 || periods[index - 1] < period) &&
     series.every(item => item.values.length === periods.length);
 }

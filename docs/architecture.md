@@ -8,7 +8,7 @@ Aşağıdaki tablo istekteki gereksinimleri rota ve sonraki teslimle eşler. Kap
 
 | Ziyaretçi | Yönetim | Sonraki teslim |
 | --- | --- | --- |
-| `/index.html` | `/admin/anasayfa/index.html` | Ana sayfa, slider ve öne çıkarılan kayıtlar ile düzenleme formu |
+| `/index.html` | `/admin/anasayfa/index.html` | Tanıtım, hizmet slider’ı ve öne çıkan projeler v0.3.0’da tamamlandı. Düzenleme formu sonraki teslimde. |
 | Tüm sayfalarda üst ve alt menü, `/ziyaretci/iletisim/index.html` | `/admin/site/index.html` | Marka, iletişim ve menü ayarları ile iletişim sayfası |
 | `/ziyaretci/hizmetler/index.html`, `/ziyaretci/hizmetler/detay/index.html?slug=ai-agent-sistemleri` | `/admin/hizmetler/index.html` | Ziyaretçi kataloğu ve detaylar v0.2.0’da tamamlandı. Demo düzenleme sonraki teslimde. |
 | `/ziyaretci/projeler/index.html`, `/ziyaretci/projeler/detay/index.html?slug=kampus-rehberi` | `/admin/projeler/index.html` | Ziyaretçi kataloğu ve detaylar v0.2.0’da tamamlandı. Demo düzenleme sonraki teslimde, gerçek portföy kayıtları v0.8.0’da. |
@@ -18,16 +18,18 @@ Aşağıdaki tablo istekteki gereksinimleri rota ve sonraki teslimle eşler. Kap
 | `/ziyaretci/istatistikler/index.html` | `/admin/istatistikler/index.html` | Mevcut ApexCharts ile grafikler ve örnek seri düzenleme |
 | — | `/admin/index.html` | Yönetim özeti ve grafikler. `/dashboard/index.html` aynı iskeleti sunar. |
 
-Bu sürümde Türkçe ortak menü, ana sayfanın tasarım temeli, hizmet ve proje katalogları, slug detayları ile yönetim kayıt kartları çalışır. Slider, grafikler, diğer ziyaretçi içerikleri ve yönetim formları sonraki aşamalardadır.
+Bu sürümde ana sayfa, Türkçe ortak menü, hizmet ve proje katalogları, slug detayları ile yönetim kayıt kartları çalışır. Ana sayfadaki duyuru ve istatistik alanları sırasıyla v0.4.0 ve v0.7.0 için ayrılmıştır.
 
 ## Veri sözleşmesi
 
 `src/assets/js/tbl303/` içindeki modüller iki alan tarafından paylaşılır.
 
-- `demo-content.mjs` sürüm 3 seed’ini tanımlar. `site` marka, metinsel `wordmark`, iletişim ve menüleri içerir. Üst menü `collection` alanıyla `services` veya `units` kayıtlarından alt bağlantı üretir. Footer tanıtımı, isteğe bağlı tasarımcı ve doğrulanmış sosyal URL’leri aynı modelden okur. `home` tanıtım ve slaytları, `services` ise `{ amount, currency }` biçiminde fiyatları taşır. `projects` hizmete `serviceId` ile bağlanır. Katalog kategorisi bu hizmetin adından gelir. Durum değerleri `planned`, `in-progress` ve `completed`. `isDemo` proje etiketini belirler. `repoUrl` alanına doğrulanmış depo adresi girilir, adres yoksa alan `null` kalır.
+- `demo-content.mjs` sürüm 4 seed’ini tanımlar. `site` marka, metinsel `wordmark`, iletişim ve menüleri içerir. Üst menü `collection` alanıyla `services` veya `units` kayıtlarından alt bağlantı üretir. Footer tanıtımı, isteğe bağlı tasarımcı ve doğrulanmış sosyal URL’leri aynı modelden okur.
+- `home.slides`, Bootstrap Carousel ve çözüm kartlarında kullanılan sıralı hizmet kimlikleridir. Slayt başlığı, açıklaması, görseli ve detay bağlantısı ilgili hizmet kaydından gelir. `home.featuredProjects` proje kartlarının sıralı kimlik listesidir. Slider varsayılan olarak 5.200 ms aralıkla ilerler ve azaltılmış hareket tercihinde duraklatılmış başlar.
+- `services`, `{ amount, currency }` biçiminde fiyatları taşır. `projects` hizmete `serviceId` ile bağlanır. Katalog kategorisi bu hizmetin adından gelir. Durum değerleri `planned`, `in-progress` ve `completed`. `isDemo` proje etiketini belirler. `repoUrl` alanına doğrulanmış depo adresi girilir, adres yoksa alan `null` kalır.
 - `units` birimler, `announcements` tarih, içerik, kategori ve varsa ek metadata’sı, `about` açıklama, misyon ve vizyon içerir. Duyuru tarihi gerçek bir `YYYY-MM-DD` günü olmalıdır. `statistics` artan `YYYY-MM` dönemlerinden ve aynı uzunluktaki sayısal serilerden oluşur.
 - `content-schema.mjs` şekli ve sürümü, kayıtların benzersiz ID ve küçük harfli ASCII slug değerlerini, slayt/hizmet ilişkilerini ve tarihleri denetler. Görseller `assets/images/` altından, navigasyon yolları göreli `index.html` adreslerinden, depo bağlantıları kimlik bilgisi içermeyen HTTPS adreslerinden seçilir.
-- `content-store.mjs` içindeki `createContentStore()` bağımsız bir `read()` sonucu verir. `update(draft => { … })` taslağı doğrulayıp bütün olarak kaydeder. Geçersiz taslak hata verir. `reset()` override’ı siler. Yazma ve silme işlemleri depolamaya erişemezse `false` döner. Sürüm 2 kayıtları okunurken demo etiketi kazanır ve bir sonraki başarılı yazmada sürüm 3 olarak kaydedilir. Bozuk JSON, sürüm 1 dâhil uyumsuz şema sürümü ve erişim hatası güncel seed’e döner. Hizmet ID’leri korunur. Güncel hizmet slug’ları `ai-agent-sistemleri`, `llm-ve-ai-uygulamalari` ve `otomasyon-ve-veri-isleme`.
+- `content-store.mjs` içindeki `createContentStore()` bağımsız bir `read()` sonucu verir. `update(draft => { … })` taslağı doğrulayıp bütün olarak kaydeder. Geçersiz taslak hata verir. `reset()` override’ı siler. Yazma ve silme işlemleri depolamaya erişemezse `false` döner. Sürüm 2 ve 3 kayıtlarının eski slayt hedefleri okunurken ilgili sıralı listelere taşınır ve listeler mevcut kayıtlardan en az üç girdiye tamamlanır. Sürüm 2 projeleri demo etiketi kazanır. Bir sonraki başarılı yazma sürüm 4 olarak kaydedilir. Bozuk JSON, sürüm 1 dâhil uyumsuz şema sürümü ve erişim hatası güncel seed’e döner. Hizmet ID’leri korunur. Güncel hizmet slug’ları `ai-agent-sistemleri`, `llm-ve-ai-uygulamalari` ve `otomasyon-ve-veri-isleme`.
 - `render.mjs` veriyi `textContent` ve DOM düğümleriyle render eder. Navigasyon ve görsel URL’leri atanmadan önce doğrulanır. `slug` parametresi HTML olarak işlenmez.
 
 Tüm kayıtlar, fiyatlar ve adresler geçici demodur. `localStorage` yalnızca aynı tarayıcı profili ve origin’de geçerlidir, aynı origin’deki alt dizinler de anahtarı paylaşır. Yönetim alanı herkese açık bir demo iskeletidir. Sunucu, erişim kontrolü ve gerçek yükleme yoktur. Ek metadata’sı ad, MIME türü ve boyut bilgisi içerir. İçerik deposu binary ve base64 ek alanı kabul etmez ve toplam boyutu 128 Ki karakterle sınırlar.

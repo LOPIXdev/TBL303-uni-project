@@ -110,25 +110,150 @@ function renderSharedLayout() {
   if (!social.children.length) social.append(element('li', 'Demo · Hesap eklenmedi'));
 }
 
+function renderHomeCarousel(services) {
+  const root = document.querySelector('#home-services-slider');
+  if (services.length === 0) {
+    root.hidden = true;
+    return;
+  }
+
+  const inner = root.querySelector('.carousel-inner');
+  const indicators = root.querySelector('.carousel-indicators');
+  const controls = root.querySelector('[data-carousel-controls]');
+  const play = root.querySelector('[data-carousel-play]');
+  const status = root.querySelector('[data-carousel-status]');
+  const slides = services.map((service, index) => {
+    const slide = element('div', '', 'carousel-item');
+    slide.setAttribute('role', 'group');
+    slide.setAttribute('aria-roledescription', 'slayt');
+    slide.setAttribute('aria-label', `${index + 1} / ${services.length}`);
+    slide.inert = index !== 0;
+
+    const link = routeLink('', detailRoutes.services, service.slug);
+    link.className = 'platform-slide-link';
+    const copy = element('div', '', 'platform-slide-copy');
+    copy.append(
+      element('h3', service.title, 'platform-slide-title'),
+      element('p', service.description, 'platform-slide-description'),
+      element('span', 'Hizmet detayını incele', 'platform-slide-action')
+    );
+    const image = service.images[0] && catalogImage(service.images[0]);
+    if (image) {
+      image.classList.add('platform-slide-image');
+      image.width = 640;
+      image.height = 360;
+      link.append(image);
+    }
+    link.append(copy);
+    slide.append(link);
+
+    const indicator = element('button');
+    indicator.type = 'button';
+    indicator.dataset.bsTarget = '#home-services-slider';
+    indicator.dataset.bsSlideTo = String(index);
+    indicator.setAttribute('aria-label', `${index + 1}. slayt, ${service.title}`);
+    if (index === 0) {
+      slide.classList.add('active');
+      indicator.classList.add('active');
+      indicator.setAttribute('aria-current', 'true');
+    }
+    indicators.append(indicator);
+    inner.append(slide);
+    return slide;
+  });
+
+  if (slides.length < 2) return;
+  const carousel = new window.bootstrap.Carousel(root, {
+    interval: 5200, ride: false, pause: false, keyboard: true, touch: true
+  });
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let playOverride = null;
+  let hovering = false;
+  const shouldPlay = () => playOverride ?? !reducedMotion.matches;
+
+  function syncPlayback() {
+    const playing = shouldPlay();
+    const cycling = playing && !hovering;
+    play.textContent = playing ? 'Durdur' : 'Oynat';
+    play.setAttribute('aria-label', playing
+      ? 'Durdur, otomatik slayt geçişi' : 'Oynat, otomatik slayt geçişi');
+    status.setAttribute('aria-live', cycling ? 'off' : 'polite');
+    if (cycling) carousel.cycle();
+    else carousel.pause();
+  }
+
+  play.addEventListener('click', () => {
+    playOverride = !shouldPlay();
+    if (playOverride) hovering = false;
+    syncPlayback();
+  });
+  reducedMotion.addEventListener('change', () => {
+    if (reducedMotion.matches && playOverride) playOverride = null;
+    syncPlayback();
+  });
+  root.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse') {
+      hovering = true;
+      syncPlayback();
+    }
+  });
+  root.addEventListener('pointerleave', () => {
+    if (hovering) {
+      hovering = false;
+      syncPlayback();
+    }
+  });
+  root.addEventListener('focusin', event => {
+    if (event.target !== play && shouldPlay()) {
+      playOverride = false;
+      syncPlayback();
+    }
+  });
+  root.addEventListener('slide.bs.carousel', event => {
+    const leaving = slides[event.from];
+    if (leaving.contains(document.activeElement)) {
+      controls.querySelector('[data-bs-slide="next"]').focus({ preventScroll: true });
+    }
+    leaving.inert = true;
+  });
+  root.addEventListener('slid.bs.carousel', event => {
+    event.relatedTarget.inert = false;
+    status.textContent = `${event.to + 1} / ${slides.length} · ${services[event.to].title}`;
+  });
+  play.hidden = false;
+  controls.hidden = false;
+  syncPlayback();
+}
+
 function renderHome() {
-  document.querySelector('[data-home-title]').textContent = content.home.title;
-  document.querySelector('[data-home-introduction]').textContent = content.home.introduction;
-  const services = document.querySelector('[data-home-services]');
-  const symbols = ['ti-layers-intersect', 'ti-terminal-2', 'ti-route'];
-  for (const [index, item] of content.services.entries()) {
-    const column = element('div', '', 'col-12 col-md-4');
-    const card = element('article', '', 'card platform-service h-100 mb-0');
+  const { home } = content;
+  document.querySelector('[data-home-title]').textContent = home.title;
+  document.querySelector('[data-home-introduction]').textContent = home.introduction;
+  document.querySelector('[data-home-about]').textContent = content.about.description;
+
+  const services = home.slides.map(id => content.services.find(service => service.id === id));
+  renderHomeCarousel(services);
+  const serviceGrid = document.querySelector('[data-home-services]');
+  for (const service of services) {
+    const column = element('div', '', 'col');
+    const card = element('article', '', 'card platform-catalog-card h-100 mb-0');
     const body = element('div', '', 'card-body');
-    const icon = element('span', '', 'platform-icon');
-    icon.setAttribute('aria-hidden', 'true');
-    icon.append(element('i', '', `ti ${symbols[index] ?? symbols[0]}`));
-    const title = element('h3');
-    title.append(routeLink(item.title, detailRoutes.services, item.slug));
-    body.append(icon, title, element('p', item.description));
+    const title = element('h3', '', 'h5 mb-3');
+    title.append(routeLink(service.title, detailRoutes.services, service.slug));
+    body.append(title, service.features.length
+      ? detailList(service.features.slice(0, 2))
+      : element('p', service.description, 'mb-0'));
     card.append(body);
     column.append(card);
-    services.append(column);
+    serviceGrid.append(column);
   }
+  serviceGrid.closest('section').hidden = services.length === 0;
+
+  const projects = home.featuredProjects.map(id => content.projects.find(project => project.id === id));
+  document.querySelector('[data-home-projects-section]').hidden = projects.length === 0;
+  renderCatalogCards(document.querySelector('[data-home-projects]'), 'projects', projects, {
+    heading: 'h3', describeImages: true
+  });
 }
 
 function renderList(collection) {
@@ -180,20 +305,19 @@ function projectMeta(project) {
     .filter(Boolean).join(' · '), 'platform-project-meta');
 }
 
-function renderCatalog(collection) {
-  const grid = element('div', '', 'row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4');
-  for (const item of content[collection]) {
+function renderCatalogCards(grid, collection, items, { heading = 'h2', describeImages = false } = {}) {
+  for (const item of items) {
     const column = element('div', '', 'col');
     const card = element('article', '', 'card platform-catalog-card h-100 mb-0');
     const body = element('div', '', 'card-body');
     const image = item.images[0] && catalogImage(item.images[0]);
     if (image) {
-      image.alt = '';
+      if (!describeImages) image.alt = '';
       image.loading = 'lazy';
       card.append(image);
     }
 
-    const title = element('h2', '', 'h5 mb-2');
+    const title = element(heading, '', 'h5 mb-2');
     title.append(routeLink(item.title, detailRoutes[collection], item.slug));
     body.append(title);
     if (collection === 'projects') {
@@ -204,6 +328,11 @@ function renderCatalog(collection) {
     column.append(card);
     grid.append(column);
   }
+}
+
+function renderCatalog(collection) {
+  const grid = element('div', '', 'row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4');
+  renderCatalogCards(grid, collection, content[collection]);
   outlet.append(grid);
 }
 

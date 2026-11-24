@@ -63,6 +63,8 @@ test('version 2 snapshots retain their edits and gain demo status on read', () =
   const store = createContentStore(storage);
   const legacy = store.read();
   legacy.schemaVersion = 2;
+  legacy.home.slides = [{ target: { collection: 'services', id: 'svc-1' } }];
+  delete legacy.home.featuredProjects;
   legacy.projects[0].title = 'Önceki oturumdaki proje';
   for (const project of legacy.projects) delete project.isDemo;
   storage.setItem(STORAGE_KEY, JSON.stringify(legacy));
@@ -71,9 +73,31 @@ test('version 2 snapshots retain their edits and gain demo status on read', () =
   assert.equal(migrated.schemaVersion, SCHEMA_VERSION);
   assert.equal(migrated.projects[0].title, legacy.projects[0].title);
   assert.ok(migrated.projects.every(project => project.isDemo));
+  assert.deepEqual(migrated.home.slides, ['svc-1', 'svc-2', 'svc-3']);
   assert.equal(JSON.parse(storage.getItem(STORAGE_KEY)).schemaVersion, 2);
   assert.equal(store.update(() => {}), true);
   assert.equal(JSON.parse(storage.getItem(STORAGE_KEY)).schemaVersion, SCHEMA_VERSION);
+});
+
+test('version 3 homepage targets migrate in order and retain edited service content', () => {
+  const storage = memoryStorage();
+  const store = createContentStore(storage);
+  const legacy = store.read();
+  legacy.schemaVersion = 3;
+  legacy.home.slides = [
+    { target: { collection: 'services', id: 'svc-2' } },
+    { target: { collection: 'services', id: 'svc-1' } },
+    { target: { collection: 'projects', id: 'prj-4' } }
+  ];
+  delete legacy.home.featuredProjects;
+  legacy.services[1].description = 'Kaydedilmiş hizmet açıklaması';
+  storage.setItem(STORAGE_KEY, JSON.stringify(legacy));
+
+  const migrated = store.read();
+  assert.equal(migrated.schemaVersion, SCHEMA_VERSION);
+  assert.deepEqual(migrated.home.slides, ['svc-2', 'svc-1', 'svc-3']);
+  assert.deepEqual(migrated.home.featuredProjects, ['prj-4', 'prj-1', 'prj-2']);
+  assert.deepEqual(migrated.services, legacy.services);
 });
 
 test('invalid dates, duplicate IDs and slugs, broken references and unsafe URLs are rejected', () => {
@@ -94,6 +118,9 @@ test('invalid dates, duplicate IDs and slugs, broken references and unsafe URLs 
     draft => { draft.projects[0].serviceId = 'missing'; },
     draft => { draft.projects[0].isDemo = 'true'; },
     draft => { draft.projects[0].repoUrl = 'javascript:alert(1)'; },
+    draft => { draft.home.slides.push(draft.home.slides[0]); },
+    draft => { draft.home.slides[0] = draft.projects[0].id; },
+    draft => { draft.home.featuredProjects[0] = 'missing'; },
     draft => { draft.site.footer.social.push({ label: 'Demo', url: 'https://user:password@example.invalid' }); },
     draft => { draft.site.header.links[0].collection = 'projects'; },
     draft => { draft.announcements[4].attachment.bytes = 'dGVzdA=='; },

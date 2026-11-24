@@ -1,12 +1,11 @@
-export const SCHEMA_VERSION = 3;
+export const SCHEMA_VERSION = 4;
 
 const image = (path, alt) => ({ path: `assets/images/${path}`, alt });
-const demoImage = () => image('img-navbar-card.png', 'Geçici demo illüstrasyonu');
 const catalogImage = (name, alt) => image(`tbl303/${name}.svg`, alt);
 
 const services = [
   {
-    id: 'svc-1', slug: 'ai-agent-sistemleri', title: 'AI Agent Sistemleri',
+    id: 'svc-1', slug: 'ai-agent-sistemleri', title: 'AI Agent ve LLM Sistemleri',
     description: 'Çok adımlı görevler için AI Agent sistemleri, akıllı asistanlar ve üretken yapay zekâ prototipleri tasarlıyoruz. Bir asistan, soruyu yorumlayabilir, ilgili kaynağı arayabilir ve kullanıcıya bulduğu kaynakla birlikte yanıt sunabilir.',
     features: ['Görev planlama ve araç çağrıları', 'Akıllı asistanlar ve LLM entegrasyonu', 'Kaynak gösteren üretken yapay zekâ yanıtları', 'Kritik adımlarda insan onayı'],
     price: { amount: 1500, currency: 'TRY' },
@@ -17,7 +16,7 @@ const services = [
     description: 'Web, mobil ve masaüstü yazılımlarına belge arama, özetleme ve metin üretme gibi yapay zekâ işlevleri ekliyoruz. Geliştirici araçları ve API entegrasyonları, bu işlevlerin mevcut sistemlerden de kullanılmasını sağlar.',
     features: ['Web, mobil ve masaüstü yazılım prototipleri', 'Ürün içi LLM ve API entegrasyonu', 'AI destekli editörler ve belge arama', 'Geliştirici araçları ve örnek entegrasyonlar'],
     price: { amount: 2200, currency: 'TRY' },
-    images: [catalogImage('yazilim', 'Bir AI destekli uygulamanın ekranı ve bağlı geliştirici aracı.')]
+    images: [catalogImage('yazilim', 'Kullanıcı, AI uygulaması üzerinden LLM işlevine ve geliştirici API’sine bağlanıyor.')]
   },
   {
     id: 'svc-3', slug: 'otomasyon-ve-veri-isleme', title: 'Otomasyon ve Veri İşleme',
@@ -85,11 +84,9 @@ export function createDemoContent() {
     },
     home: {
       title: 'AI Agent Üretim Platformu',
-      introduction: 'AI Agent sistemlerinden LLM tabanlı uygulamalara, akıllı otomasyondan veri işlemeye kadar yapay zekâyı yazılımınıza bağlayın.',
-      slides: [
-        { id: 'slide-1', title: 'AI Agent prototipleri', description: 'Araç ve API entegrasyonu senaryolarını inceleyin.', image: demoImage(), target: { collection: 'services', id: 'svc-1' } },
-        { id: 'slide-2', title: 'Örnek projeleri keşfedin', description: 'Kampüs Rehberi örneğini inceleyin.', image: demoImage(), target: { collection: 'projects', id: 'prj-1' } }
-      ]
+      introduction: 'AI Agent ve LLM sistemlerini veriye, araçlara ve yazılıma bağlayarak akıllı iş akışları ve yapay zekâ destekli uygulamalar geliştiriyoruz.',
+      slides: ['svc-1', 'svc-2', 'svc-3'],
+      featuredProjects: ['prj-1', 'prj-2', 'prj-3']
     },
     services,
     projects,

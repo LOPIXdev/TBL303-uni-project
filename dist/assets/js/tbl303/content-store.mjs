@@ -4,6 +4,33 @@ import { isContent } from './content-schema.mjs';
 export const STORAGE_KEY = 'tbl303.demo-content';
 const MAX_LENGTH = 128 * 1024;
 
+function migrateContent(content) {
+  if (![2, 3].includes(content?.schemaVersion) || !Array.isArray(content.services) ||
+    !Array.isArray(content.projects) || !Array.isArray(content.home?.slides)) return;
+
+  const slides = content.home.slides;
+  const targets = collection => slides.filter(slide => slide?.target?.collection === collection)
+    .map(slide => slide.target.id);
+  const serviceIds = content.services.map(service => service.id);
+  const projectIds = content.projects.map(project => project.id);
+  const serviceOrder = new Set(targets('services').filter(id => serviceIds.includes(id)));
+  for (const id of serviceIds) {
+    if (serviceOrder.size >= 3) break;
+    serviceOrder.add(id);
+  }
+  const projectOrder = new Set(targets('projects').filter(id => projectIds.includes(id)));
+  for (const id of projectIds) {
+    if (projectOrder.size >= 3) break;
+    projectOrder.add(id);
+  }
+  content.home.slides = [...serviceOrder];
+  content.home.featuredProjects = [...projectOrder];
+  if (content.schemaVersion === 2) {
+    content.projects = content.projects.map(project => ({ ...project, isDemo: true }));
+  }
+  content.schemaVersion = SCHEMA_VERSION;
+}
+
 export function createContentStore(storage) {
   function getStorage() {
     return storage === undefined ? globalThis.localStorage : storage;
@@ -14,10 +41,7 @@ export function createContentStore(storage) {
       const raw = getStorage()?.getItem(STORAGE_KEY);
       if (raw && raw.length <= MAX_LENGTH) {
         const content = JSON.parse(raw);
-        if (content?.schemaVersion === 2 && Array.isArray(content.projects)) {
-          content.schemaVersion = SCHEMA_VERSION;
-          content.projects = content.projects.map(project => ({ ...project, isDemo: true }));
-        }
+        migrateContent(content);
         if (isContent(content)) return content;
       }
     } catch {

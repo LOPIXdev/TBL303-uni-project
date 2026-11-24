@@ -45,13 +45,38 @@ test('all generated routes have Turkish shells and working relative paths', () =
 });
 
 test('seed navigation and images are available in the build', () => {
-  const { site, home, services, projects } = createDemoContent();
+  const { site, services, projects } = createDemoContent();
   for (const { path } of [...site.header.links, ...site.footer.links]) {
     assert.ok(existsSync(new URL(path, dist)), path);
   }
-  const images = [
-    ...home.slides.map(slide => slide.image),
-    ...[...services, ...projects].flatMap(item => item.images)
-  ];
+  const images = [...services, ...projects].flatMap(item => item.images);
   for (const { path } of images) assert.ok(existsSync(new URL(path, dist)), path);
+});
+
+test('home build contains the Bootstrap carousel shell and resolves ordered featured records', () => {
+  const { home, services, projects } = createDemoContent();
+  const html = readFileSync(new URL('index.html', dist), 'utf8');
+  assert.match(html, /class="card carousel slide [^"]+" id="home-services-slider"/);
+  assert.match(html, /assets\/js\/plugins\/bootstrap\.min\.js/);
+  assert.match(html, /data-bs-target="#home-services-slider" data-bs-slide="prev"/);
+  assert.match(html, /data-bs-target="#home-services-slider" data-bs-slide="next"/);
+  assert.match(html, /class="carousel-indicators"/);
+  assert.match(html, /data-carousel-play/);
+
+  const featured = home.slides.map(id => services.find(service => service.id === id));
+  assert.equal(featured[0].title, 'AI Agent ve LLM Sistemleri');
+  assert.deepEqual(featured.map(service => service.slug), [
+    'ai-agent-sistemleri', 'llm-ve-ai-uygulamalari', 'otomasyon-ve-veri-isleme'
+  ]);
+  for (const [collection, items] of [
+    ['hizmetler', featured],
+    ['projeler', home.featuredProjects.map(id => projects.find(project => project.id === id))]
+  ]) {
+    for (const item of items) {
+      const detail = new URL(`ziyaretci/${collection}/detay/index.html?slug=${item.slug}`, dist);
+      assert.ok(existsSync(detail), detail.href);
+      assert.ok(item.description.length && item.images[0].alt.length);
+      assert.ok(existsSync(new URL(item.images[0].path, dist)));
+    }
+  }
 });
