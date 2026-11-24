@@ -67,7 +67,8 @@ const validateShape = record({
   }),
   services: list(record({ ...featureItem, price: record({ amount: nonNegative, currency: oneOf('TRY') }) })),
   projects: list(record({
-    ...featureItem, serviceId: isSlug, status: oneOf('planned', 'in-progress', 'completed'), repoUrl: nullable(isHttpsUrl)
+    ...featureItem, serviceId: isSlug, status: oneOf('planned', 'in-progress', 'completed'),
+    isDemo: oneOf(true, false), repoUrl: nullable(isHttpsUrl)
   })),
   units: list(record(describedItem)),
   announcements: list(record({

@@ -25,3 +25,9 @@ BrowserSync hazır olduğunda [landing](http://localhost:3000/) ve [dashboard](h
 - Geliştirme sunucusunda iki sayfa tarayıcıda açıldı. Üretim çıktısında da iki sayfa HTTP 200 döndürdü. Şablondaki `assets/css/plugins/animate.min.css` ve `assets/images/mega-menu/back.svg` referansları HTTP 404 döndürüyor.
 - Üretim landing sayfası BrowserSync istemcisini istiyor. Statik sunucuda bu istek HTTP 404 döndürüyor. Landing ve dashboard, Google Fonts ile `fomo.codedthemes.com` üzerindeki şablon pikseline istek içeriyor.
 - `.github/workflows/main.yml`, `stage*` dallarına yapılan push’larda çalışır. `.github/workflows/prod.yml`, `master` dalına birleştirilen PR kapandığında çalışır. Her ikisi de `SERVER_SSH_KEY` yapılandırıldığında takip edilen `dist/` içeriğini üçüncü taraf sunucuya SSH ile gönderir. Normal `main` push’u bu iki iş akışını tetiklemez.
+
+## Açık takip · v0.2.0
+
+- Önceki npm güvenlik bulgularının incelenmesi.
+- Orijinal Mantis deployment workflow’larının proje yayın planına göre değerlendirilmesi.
+- Sektör ve rakip araştırması notunun tamamlanması.

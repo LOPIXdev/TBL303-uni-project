@@ -1,4 +1,4 @@
-import { isHttpsUrl, isRoutePath, isSlug } from './content-schema.mjs';
+import { isHttpsUrl, isImagePath, isRoutePath, isSlug } from './content-schema.mjs';
 import { createContentStore } from './content-store.mjs';
 
 const siteRoot = new URL('../../../', import.meta.url);
@@ -15,6 +15,11 @@ const detailCollections = {
   unitDetail: 'units', announcementDetail: 'announcements'
 };
 const contactLabels = { address: 'Açık adres', phone: 'Telefon', email: 'E-posta' };
+const statusLabels = { planned: 'Planlandı', 'in-progress': 'Geliştirme aşamasında', completed: 'Tamamlandı' };
+const catalogRoutes = {
+  services: { path: 'ziyaretci/hizmetler/index.html', label: 'Hizmetlerimize dön', item: 'Hizmet' },
+  projects: { path: 'ziyaretci/projeler/index.html', label: 'Projelere dön', item: 'Proje' }
+};
 
 function element(tag, value = '', className = '') {
   const node = document.createElement(tag);
@@ -136,9 +141,13 @@ function renderList(collection) {
   outlet.append(list);
 }
 
-function renderDetail(collection) {
+function findDetail(collection) {
   const slug = new URL(location.href).searchParams.get('slug');
-  const item = isSlug(slug) && content[collection].find(entry => entry.slug === slug);
+  return isSlug(slug) && content[collection].find(entry => entry.slug === slug);
+}
+
+function renderDetail(collection) {
+  const item = findDetail(collection);
   if (!item) {
     outlet.append(element('p', 'Demo kayıt bulunamadı.'));
     return;
@@ -151,6 +160,127 @@ function renderDetail(collection) {
     date.dateTime = item.date;
     outlet.append(date);
   }
+}
+
+function catalogImage({ path, alt }) {
+  if (!isImagePath(path)) return null;
+
+  const image = element('img', '', 'platform-catalog-image');
+  image.src = new URL(path, siteRoot).href;
+  image.alt = alt;
+  return image;
+}
+
+function projectService(project) {
+  return content.services.find(service => service.id === project.serviceId);
+}
+
+function projectMeta(project) {
+  return element('p', [project.isDemo ? 'Demo proje' : null, statusLabels[project.status]]
+    .filter(Boolean).join(' · '), 'platform-project-meta');
+}
+
+function renderCatalog(collection) {
+  const grid = element('div', '', 'row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4');
+  for (const item of content[collection]) {
+    const column = element('div', '', 'col');
+    const card = element('article', '', 'card platform-catalog-card h-100 mb-0');
+    const body = element('div', '', 'card-body');
+    const image = item.images[0] && catalogImage(item.images[0]);
+    if (image) {
+      image.alt = '';
+      image.loading = 'lazy';
+      card.append(image);
+    }
+
+    const title = element('h2', '', 'h5 mb-2');
+    title.append(routeLink(item.title, detailRoutes[collection], item.slug));
+    body.append(title);
+    if (collection === 'projects') {
+      body.append(element('p', projectService(item).title, 'mb-2'), projectMeta(item));
+    }
+    body.append(element('p', item.description, 'mb-0'));
+    card.append(body);
+    column.append(card);
+    grid.append(column);
+  }
+  outlet.append(grid);
+}
+
+function detailSection(title, ...children) {
+  const section = element('section', '', 'card platform-catalog-card mb-0');
+  const body = element('div', '', 'card-body');
+  body.append(element('h2', title, 'h5 mb-3'), ...children);
+  section.append(body);
+  return section;
+}
+
+function detailList(entries) {
+  const list = element('ul', '', 'platform-detail-list mb-0');
+  for (const entry of entries) {
+    const row = element('li');
+    row.append(entry);
+    list.append(row);
+  }
+  return list;
+}
+
+function setDetailHeading(title, introduction) {
+  document.title = `${title} | TBL303`;
+  outlet.parentElement.querySelector('h1').textContent = title;
+  outlet.parentElement.querySelector('.platform-lead').textContent = introduction;
+}
+
+function renderCatalogDetail(collection) {
+  const route = catalogRoutes[collection];
+  const back = routeLink(route.label, route.path);
+  back.className = 'btn btn-outline-primary';
+  const item = findDetail(collection);
+  if (!item) {
+    setDetailHeading(`${route.item} bulunamadı`,
+      'Bu adres geçerli bir kayda ait değil. Katalogdan bir kayıt seçebilirsiniz.');
+    outlet.append(back);
+    return;
+  }
+
+  setDetailHeading(item.title, item.description);
+  const grid = element('div', '', 'row g-4');
+  const main = element('div', '', 'col-12 col-lg-7 d-grid align-content-start gap-4');
+  const aside = element('div', '', 'col-12 col-lg-5 d-flex flex-column gap-4');
+  for (const descriptor of item.images) {
+    const image = catalogImage(descriptor);
+    if (image) {
+      const frame = element('figure', '', 'card platform-catalog-card mb-0');
+      frame.append(image);
+      main.append(frame);
+    }
+  }
+  if (item.features.length) main.append(detailSection('Özellikler', detailList(item.features)));
+
+  if (collection === 'services') {
+    const amount = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 2 }).format(item.price.amount);
+    aside.append(detailSection('Örnek paket fiyatı',
+      element('p', `${amount} TL`, 'platform-package-price mb-1'),
+      element('p', 'TBL303 demo paketi için gösterilen örnek ücrettir.', 'mb-0')));
+
+    const projects = content.projects.filter(project => project.serviceId === item.id);
+    aside.append(detailSection('İlgili projeler', projects.length
+      ? detailList(projects.map(project => routeLink(project.title, detailRoutes.projects, project.slug)))
+      : element('p', 'Bu hizmete bağlı proje henüz eklenmedi.', 'mb-0')));
+  } else {
+    const service = projectService(item);
+    aside.append(detailSection('Proje durumu', projectMeta(item)),
+      detailSection('İlgili hizmet', routeLink(service.title, detailRoutes.services, service.slug)));
+    if (isHttpsUrl(item.repoUrl)) {
+      const link = element('a', 'Proje deposunu aç');
+      link.href = item.repoUrl;
+      aside.append(detailSection('Proje deposu', link));
+    }
+  }
+  grid.append(main, aside);
+  outlet.append(grid);
+  back.classList.add('mt-4');
+  outlet.append(back);
 }
 
 function renderDashboard() {
@@ -175,7 +305,11 @@ renderSharedLayout();
 const { audience, page } = document.body.dataset;
 if (audience === 'visitor') {
   if (Object.hasOwn(detailCollections, page)) {
-    renderDetail(detailCollections[page]);
+    const collection = detailCollections[page];
+    if (Object.hasOwn(catalogRoutes, collection)) renderCatalogDetail(collection);
+    else renderDetail(collection);
+  } else if (Object.hasOwn(catalogRoutes, page)) {
+    renderCatalog(page);
   } else if (Object.hasOwn(detailRoutes, page)) {
     renderList(page);
   } else if (page === 'home') {

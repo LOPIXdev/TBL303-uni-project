@@ -1,42 +1,48 @@
-export const SCHEMA_VERSION = 2;
+export const SCHEMA_VERSION = 3;
 
 const image = (path, alt) => ({ path: `assets/images/${path}`, alt });
 const demoImage = () => image('img-navbar-card.png', 'Geçici demo illüstrasyonu');
+const catalogImage = (name, alt) => image(`tbl303/${name}.svg`, alt);
 
 const services = [
   {
     id: 'svc-1', slug: 'ai-agent-sistemleri', title: 'AI Agent Sistemleri',
-    description: 'API ve veri kaynaklarına bağlanan AI Agent prototipleri, çok adımlı görevler için tasarlanır.',
-    features: ['Görev tasarımı', 'Araç ve API entegrasyonu'],
-    price: { amount: 1500, currency: 'TRY' }, images: [demoImage()]
+    description: 'Çok adımlı görevler için AI Agent sistemleri, akıllı asistanlar ve üretken yapay zekâ prototipleri tasarlıyoruz. Bir asistan, soruyu yorumlayabilir, ilgili kaynağı arayabilir ve kullanıcıya bulduğu kaynakla birlikte yanıt sunabilir.',
+    features: ['Görev planlama ve araç çağrıları', 'Akıllı asistanlar ve LLM entegrasyonu', 'Kaynak gösteren üretken yapay zekâ yanıtları', 'Kritik adımlarda insan onayı'],
+    price: { amount: 1500, currency: 'TRY' },
+    images: [catalogImage('agent', 'Bir AI Agent, kullanıcı isteğini belge arama ve API araçlarına bağlıyor.')]
   },
   {
-    id: 'svc-2', slug: 'llm-ve-ai-uygulamalari', title: 'LLM ve AI Uygulamaları',
-    description: 'LLM tabanlı uygulamalar, kuruma özgü belgeler ve arama araçlarıyla bir araya getirilir.',
-    features: ['Belge arama', 'Ürün içi AI entegrasyonu'],
-    price: { amount: 2200, currency: 'TRY' }, images: [demoImage()]
+    id: 'svc-2', slug: 'llm-ve-ai-uygulamalari', title: 'AI Destekli Yazılımlar',
+    description: 'Web, mobil ve masaüstü yazılımlarına belge arama, özetleme ve metin üretme gibi yapay zekâ işlevleri ekliyoruz. Geliştirici araçları ve API entegrasyonları, bu işlevlerin mevcut sistemlerden de kullanılmasını sağlar.',
+    features: ['Web, mobil ve masaüstü yazılım prototipleri', 'Ürün içi LLM ve API entegrasyonu', 'AI destekli editörler ve belge arama', 'Geliştirici araçları ve örnek entegrasyonlar'],
+    price: { amount: 2200, currency: 'TRY' },
+    images: [catalogImage('yazilim', 'Bir AI destekli uygulamanın ekranı ve bağlı geliştirici aracı.')]
   },
   {
     id: 'svc-3', slug: 'otomasyon-ve-veri-isleme', title: 'Otomasyon ve Veri İşleme',
-    description: 'Tekrarlanan görevler Workflow otomasyonuna alınır, veriler API entegrasyonuna hazırlanır.',
-    features: ['Workflow tasarımı', 'Veri işleme ve kalite kontrolü'],
-    price: { amount: 1800, currency: 'TRY' }, images: [demoImage()]
+    description: 'Tekrarlanan görevler için Workflow otomasyonu ve üretkenlik araçları tasarlıyoruz. Örneğin bir başvuruyu alıp alanlarını doğrulayan, veriyi sınıflandıran ve sonucu ilgili ekibe ileten bir akış kurulabilir.',
+    features: ['Workflow ve görev otomasyonu', 'Veri temizleme, doğrulama ve dönüştürme', 'API ile kayıt aktarımı', 'İş takibi ve üretkenlik panoları'],
+    price: { amount: 1800, currency: 'TRY' },
+    images: [catalogImage('otomasyon', 'Bir Workflow, giriş verisini doğrulayıp iki ayrı çıktı adımına yönlendiriyor.')]
   }
 ];
 
 const projects = [
-  ['kampus-rehberi', 'Kampüs Rehberi', 'svc-1', 'completed', 'Örnek kampüs konumlarını yanıtlayan bir prototip.', ['Konum önerisi']],
-  ['talep-asistani', 'Talep Asistanı', 'svc-3', 'in-progress', 'Örnek başvuruları sınıflandırıp ilgili Workflow adımına iletir.', ['Talep sınıflandırma']],
-  ['toplanti-ozeti', 'Toplantı Özeti', 'svc-2', 'planned', 'LLM ile örnek notlardan gündem ve karar özeti çıkarır.', ['Gündem özeti']],
-  ['belge-katalogu', 'Belge Kataloğu', 'svc-2', 'completed', 'Sentetik belgeleri konu ve tarihe göre listeler.', ['Belge arama']],
-  ['soru-bankasi', 'Soru Bankası', 'svc-2', 'in-progress', 'Örnek ders sorularını etiketler ve gruplar.', ['Konu etiketleri']],
-  ['staj-rehberi', 'Staj Rehberi', 'svc-2', 'planned', 'Örnek staj belgeleri arasındaki ilişkileri gösterir.', ['Kaynak eşleştirme']],
-  ['yanit-kalite-panosu', 'Yanıt Kalite Panosu', 'svc-3', 'completed', 'Sentetik yanıtların puanlarını karşılaştırır.', ['Puan karşılaştırma']],
-  ['senaryo-kontrolu', 'Senaryo Kontrolü', 'svc-1', 'in-progress', 'Örnek AI Agent görevlerinde araç çağrılarını ve sonuçları kaydeder.', ['Senaryo tutarlılığı']],
-  ['icerik-okunabilirligi', 'İçerik Okunabilirliği', 'svc-2', 'planned', 'AI destekli bir editörde örnek metinlerin okunabilirliğini inceler.', ['Metin değerlendirme']],
-  ['etkinlik-yardimcisi', 'Etkinlik Yardımcısı', 'svc-1', 'planned', 'Örnek etkinlik programına göre öneri sunar.', ['Program tarama']]
-].map(([slug, title, serviceId, status, description, features], index) => ({
-  id: `prj-${index + 1}`, slug, title, serviceId, status, description, features, images: [demoImage()], repoUrl: null
+  ['prj-1', 'kampus-rehberi', 'Kampüs Rehberi', 'svc-1', 'completed', 'Örnek kampüs konumları hakkında soruları yanıtlayan bir akıllı asistan senaryosu.', ['Konum ve birim arama', 'Yanıtta kaynak gösterme']],
+  ['prj-2', 'talep-asistani', 'Talep Asistanı', 'svc-3', 'in-progress', 'Örnek başvuruları sınıflandırıp ilgili Workflow adımına ileten bir otomasyon senaryosu.', ['Talep sınıflandırma', 'Eksik alan kontrolü ve yönlendirme']],
+  ['prj-3', 'toplanti-ozeti', 'Toplantı Özeti', 'svc-2', 'planned', 'LLM ile örnek notlardan gündem, karar ve görev özeti çıkaran bir yazılım taslağı.', ['Gündem ve karar özeti', 'Sorumlu ve teslim tarihi çıkarımı']],
+  ['prj-4', 'belge-katalogu', 'Belge Kataloğu', 'svc-2', 'completed', 'Sentetik belgeleri konu ve tarihe göre keşfetmeyi sağlayan bir katalog senaryosu.', ['Belge arama', 'Konu ve tarih filtreleri']],
+  ['prj-5', 'soru-bankasi', 'Soru Bankası', 'svc-2', 'in-progress', 'Örnek ders sorularını etiketleyen ve çalışma listelerinde bir araya getiren bir uygulama taslağı.', ['Konu etiketleri', 'Çalışma listeleri']],
+  ['prj-6', 'staj-rehberi', 'Staj Rehberi', 'svc-2', 'planned', 'Örnek staj belgelerinden işlem sırasını ve ilgili kaynakları gösteren bir rehber taslağı.', ['Kaynak eşleştirme', 'Belge teslim adımlarını listeleme']],
+  ['prj-7', 'yanit-kalite-panosu', 'Yanıt Kalite Panosu', 'svc-3', 'completed', 'Sentetik yanıtların puanlarını ölçüte göre karşılaştıran bir pano senaryosu.', ['Puan karşılaştırma', 'Eksik değerlendirmeleri işaretleme']],
+  ['prj-8', 'senaryo-kontrolu', 'Senaryo Kontrolü', 'svc-1', 'in-progress', 'Örnek AI Agent görevlerindeki araç çağrılarını beklenen sonuçlarla karşılaştıran bir test senaryosu.', ['Araç çağrısı kaydı', 'Beklenen ve gerçekleşen sonuç karşılaştırması']],
+  ['prj-9', 'icerik-okunabilirligi', 'İçerik Okunabilirliği', 'svc-2', 'planned', 'AI destekli bir editörde örnek metinlerin okunabilirliğini inceleyen bir yazılım taslağı.', ['Cümle uzunluğu değerlendirmesi', 'Sadeleştirme önerileri']],
+  ['prj-10', 'etkinlik-yardimcisi', 'Etkinlik Yardımcısı', 'svc-1', 'planned', 'Örnek bir etkinlik programından katılımcının ilgi alanına göre oturum öneren bir asistan senaryosu.', ['Program tarama', 'Çakışan oturumları işaretleme']]
+].map(([id, slug, title, serviceId, status, description, features]) => ({
+  id, slug, title, serviceId, status, description, features,
+  images: [catalogImage(slug, `${title} için örnek uygulama ekranı.`)],
+  isDemo: true, repoUrl: null
 }));
 
 const announcements = [

@@ -58,6 +58,24 @@ test('storage access and writes can fail without blocking seed reads', () => {
   assert.equal(store.reset(), false);
 });
 
+test('version 2 snapshots retain their edits and gain demo status on read', () => {
+  const storage = memoryStorage();
+  const store = createContentStore(storage);
+  const legacy = store.read();
+  legacy.schemaVersion = 2;
+  legacy.projects[0].title = 'Önceki oturumdaki proje';
+  for (const project of legacy.projects) delete project.isDemo;
+  storage.setItem(STORAGE_KEY, JSON.stringify(legacy));
+
+  const migrated = store.read();
+  assert.equal(migrated.schemaVersion, SCHEMA_VERSION);
+  assert.equal(migrated.projects[0].title, legacy.projects[0].title);
+  assert.ok(migrated.projects.every(project => project.isDemo));
+  assert.equal(JSON.parse(storage.getItem(STORAGE_KEY)).schemaVersion, 2);
+  assert.equal(store.update(() => {}), true);
+  assert.equal(JSON.parse(storage.getItem(STORAGE_KEY)).schemaVersion, SCHEMA_VERSION);
+});
+
 test('invalid dates, duplicate IDs and slugs, broken references and unsafe URLs are rejected', () => {
   const storage = memoryStorage();
   const store = createContentStore(storage);
@@ -74,6 +92,7 @@ test('invalid dates, duplicate IDs and slugs, broken references and unsafe URLs 
     draft => { draft.units[0].id = draft.projects[0].id; },
     draft => { draft.projects[0].slug = draft.services[0].slug; },
     draft => { draft.projects[0].serviceId = 'missing'; },
+    draft => { draft.projects[0].isDemo = 'true'; },
     draft => { draft.projects[0].repoUrl = 'javascript:alert(1)'; },
     draft => { draft.site.footer.social.push({ label: 'Demo', url: 'https://user:password@example.invalid' }); },
     draft => { draft.site.header.links[0].collection = 'projects'; },

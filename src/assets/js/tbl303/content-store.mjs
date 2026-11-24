@@ -1,4 +1,4 @@
-import { createDemoContent } from './demo-content.mjs';
+import { createDemoContent, SCHEMA_VERSION } from './demo-content.mjs';
 import { isContent } from './content-schema.mjs';
 
 export const STORAGE_KEY = 'tbl303.demo-content';
@@ -14,6 +14,10 @@ export function createContentStore(storage) {
       const raw = getStorage()?.getItem(STORAGE_KEY);
       if (raw && raw.length <= MAX_LENGTH) {
         const content = JSON.parse(raw);
+        if (content?.schemaVersion === 2 && Array.isArray(content.projects)) {
+          content.schemaVersion = SCHEMA_VERSION;
+          content.projects = content.projects.map(project => ({ ...project, isDemo: true }));
+        }
         if (isContent(content)) return content;
       }
     } catch {

@@ -226,6 +226,70 @@ File: style.css
   [data-page-content] { max-width: 48rem; }
 }
 
+[data-page='services'],
+[data-page='serviceDetail'],
+[data-page='projects'],
+[data-page='projectDetail'] {
+  .platform-page [data-page-content] { max-width: none; }
+  .platform-page .platform-kicker { display: none; }
+}
+
+.platform-catalog-card {
+  min-width: 0;
+  border: 1px solid var(--platform-border);
+  border-radius: var(--platform-radius);
+  background: var(--platform-surface);
+  box-shadow: none;
+
+  font-size: 1rem;
+  .card-body { padding: clamp(1.2rem, 2vw, 1.65rem); }
+  p { color: var(--platform-muted); }
+
+  a {
+    text-decoration: underline;
+    text-underline-offset: .18em;
+    overflow-wrap: anywhere;
+  }
+
+  .platform-package-price {
+    color: var(--platform-accent);
+    font-size: clamp(1.75rem, 3vw, 2.25rem);
+    font-weight: 750;
+  }
+
+  .platform-project-meta {
+    display: inline-block;
+    margin-bottom: .7rem;
+    padding: .25rem .65rem;
+    border-radius: .5rem;
+    background: var(--platform-tint);
+    color: var(--platform-accent);
+    font-size: .875rem;
+    font-weight: 650;
+  }
+}
+
+.platform-catalog-image {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  border-radius: calc(var(--platform-radius) - 1px);
+  background: var(--platform-tint);
+}
+
+article.platform-catalog-card .platform-catalog-image {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+  border-bottom: 1px solid var(--platform-border);
+}
+
+.platform-detail-list {
+  padding-inline-start: 1.25rem;
+
+  li + li { margin-top: .5rem; }
+}
+
 .platform-records .list-group-item {
   border-color: var(--platform-border);
   padding: 0;

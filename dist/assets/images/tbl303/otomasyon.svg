@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#efedff"/>
+  <path d="M0 279L640 55v305H0z" fill="#166b64" opacity=".08"/>
+  <path d="M179 180h48m186 0h31v-76h20m-20 76v76h20" fill="none" stroke="#166b64" stroke-width="3" stroke-linecap="round"/>
+  <g fill="#fff" stroke="#d8deed" stroke-width="2">
+    <rect x="28" y="145" width="151" height="70" rx="14"/>
+    <rect x="464" y="75" width="148" height="58" rx="12"/>
+    <rect x="464" y="227" width="148" height="58" rx="12"/>
+  </g>
+  <rect x="227" y="115" width="186" height="130" rx="18" fill="#166b64"/>
+  <g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M320 158v7m-12 8v-8h24v8"/><rect x="315" y="148" width="10" height="10" rx="2"/><rect x="303" y="173" width="10" height="10" rx="2"/><rect x="327" y="173" width="10" height="10" rx="2"/>
+  </g>
+  <g font-family="system-ui,sans-serif" font-size="16" font-weight="650" text-anchor="middle" fill="#192238">
+    <text x="103" y="185">Giriş verisi</text>
+    <text x="320" y="216" fill="#fff" font-size="20">Workflow</text>
+    <text x="538" y="110">Kayıt aktarımı</text>
+    <text x="538" y="262">Bildirim</text>
+  </g>
+</svg>

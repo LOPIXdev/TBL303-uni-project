@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <rect width="640" height="360" fill="#efedff"/>
+  <path d="M0 279L640 55v305H0z" fill="#4435ad" opacity=".08"/>
+  <path d="M179 180h48m186 0h31v-76h20m-20 76v76h20" fill="none" stroke="#4435ad" stroke-width="3" stroke-linecap="round"/>
+  <g fill="#fff" stroke="#d8deed" stroke-width="2">
+    <rect x="28" y="145" width="151" height="70" rx="14"/>
+    <rect x="464" y="75" width="148" height="58" rx="12"/>
+    <rect x="464" y="227" width="148" height="58" rx="12"/>
+  </g>
+  <rect x="227" y="115" width="186" height="130" rx="18" fill="#4435ad"/>
+  <g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="303" y="151" width="34" height="29" rx="6"/><path d="M320 151v-7m-8 21h1m14 0h1m-14 8h12"/>
+  </g>
+  <g font-family="system-ui,sans-serif" font-size="16" font-weight="650" text-anchor="middle" fill="#192238">
+    <text x="103" y="185">Kullanıcı isteği</text>
+    <text x="320" y="216" fill="#fff" font-size="20">AI Agent</text>
+    <text x="538" y="110">Belge arama</text>
+    <text x="538" y="262">API aracı</text>
+  </g>
+</svg>
