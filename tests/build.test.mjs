@@ -53,6 +53,17 @@ test('seed navigation and images are available in the build', () => {
   for (const { path } of images) assert.ok(existsSync(new URL(path, dist)), path);
 });
 
+test('announcement archive link and published attachments are available in the build', () => {
+  const home = readFileSync(new URL('index.html', dist), 'utf8');
+  assert.match(home, /href="[^"]*ziyaretci\/duyurular\/index\.html">Daha Fazla<\/a>/);
+  assert.match(home, /data-home-announcements/);
+  assert.ok(existsSync(new URL('assets/js/tbl303/announcements.mjs', dist)));
+  for (const { attachment } of createDemoContent().announcements) {
+    if (!attachment?.path) continue;
+    assert.ok(readFileSync(new URL(attachment.path, dist)).length > 0);
+  }
+});
+
 test('home build contains the Bootstrap carousel shell and resolves ordered featured records', () => {
   const { home, services, projects } = createDemoContent();
   const html = readFileSync(new URL('index.html', dist), 'utf8');

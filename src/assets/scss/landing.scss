@@ -350,6 +350,7 @@ File: style.css
 
 .platform-solutions,
 .platform-home-projects,
+.platform-home-announcements,
 .platform-home-about,
 .platform-page {
   padding-block: var(--platform-section-space);
@@ -358,6 +359,66 @@ File: style.css
 .platform-home-projects {
   background: var(--platform-surface);
   border-block: 1px solid var(--platform-border);
+}
+
+.platform-home-announcements {
+  border-bottom: 1px solid var(--platform-border);
+}
+
+.platform-announcement-list {
+  .list-group-item { border-color: var(--platform-border); }
+}
+
+.platform-announcement-trigger {
+  display: grid;
+  gap: .28rem;
+  width: 100%;
+  padding: 1rem clamp(1rem, 2.5vw, 1.6rem);
+  border: 0;
+  border-radius: inherit;
+  background: var(--platform-surface);
+  color: var(--platform-ink);
+  text-align: start;
+  overflow-wrap: anywhere;
+
+  &:hover { background: var(--platform-tint); }
+  .tbl303 &:focus-visible { outline-offset: -3px; }
+  time { color: var(--platform-muted); font-size: .875rem; }
+}
+
+.platform-announcement-title {
+  color: var(--platform-accent);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: .18em;
+}
+
+.platform-announcement-summary,
+.platform-announcement-meta {
+  color: var(--platform-muted);
+  font-size: 1rem;
+}
+
+.platform-announcement-modal {
+  .modal-title { min-width: 0; overflow-wrap: anywhere; }
+  .btn-close { flex-shrink: 0; }
+}
+
+.platform-announcement-text,
+.platform-announcement-attachment {
+  font-size: 1rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.platform-announcement-text { white-space: pre-line; }
+
+.platform-announcement-attachment {
+  padding: 1rem;
+  border: 1px solid var(--platform-border);
+  border-radius: .65rem;
+  background: var(--platform-canvas);
 }
 
 .platform-solutions [data-home-services]:empty {

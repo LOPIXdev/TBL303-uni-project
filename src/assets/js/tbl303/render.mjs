@@ -1,5 +1,6 @@
-import { isHttpsUrl, isImagePath, isRoutePath, isSlug } from './content-schema.mjs';
+import { isAnnouncementAsset, isHttpsUrl, isImagePath, isRoutePath, isSlug } from './content-schema.mjs';
 import { createContentStore } from './content-store.mjs';
+import { announcementSummary, newestAnnouncements } from './announcements.mjs';
 
 const siteRoot = new URL('../../../', import.meta.url);
 const content = createContentStore().read();
@@ -15,6 +16,7 @@ const detailCollections = {
   unitDetail: 'units', announcementDetail: 'announcements'
 };
 const contactLabels = { address: 'Açık adres', phone: 'Telefon', email: 'E-posta' };
+const dateFormat = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'long', timeZone: 'UTC' });
 const statusLabels = { planned: 'Planlandı', 'in-progress': 'Geliştirme aşamasında', completed: 'Tamamlandı' };
 const catalogRoutes = {
   services: { path: 'ziyaretci/hizmetler/index.html', label: 'Hizmetlerimize dön', item: 'Hizmet' },
@@ -254,6 +256,129 @@ function renderHome() {
   renderCatalogCards(document.querySelector('[data-home-projects]'), 'projects', projects, {
     heading: 'h3', describeImages: true
   });
+  renderAnnouncements(document.querySelector('[data-home-announcements]'), 5);
+}
+
+function announcementDate(value) {
+  const date = element('time', dateFormat.format(new Date(value)));
+  date.dateTime = value;
+  return date;
+}
+
+async function renderAnnouncementAttachment(container, attachment, signal) {
+  if (!attachment) return;
+
+  const row = element('div', '', 'platform-announcement-attachment');
+  const status = element('p', 'Dosya yayımlanmadı.', 'mb-0');
+  const size = new Intl.NumberFormat('tr-TR').format(attachment.sizeBytes);
+  row.append(element('p', `Ek · ${attachment.name} · ${size} bayt`, 'fw-semibold mb-1'), status);
+  container.append(row);
+
+  if (!isAnnouncementAsset(attachment.path, attachment.mimeType)) return;
+
+  const url = new URL(attachment.path, siteRoot);
+  status.textContent = 'Dosya doğrulanıyor…';
+  try {
+    const response = await fetch(url, { method: 'HEAD', redirect: 'error', signal });
+    const type = response.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
+    if (!signal?.aborted && response.ok && type === attachment.mimeType) {
+      const download = element('a', 'Eki indir');
+      download.href = url.href;
+      download.download = attachment.name;
+      status.replaceChildren(download);
+      return;
+    }
+  } catch {
+    // Yerel dosya erişilemiyorsa ek bilgisi görüntülenmeye devam eder.
+  }
+  if (!signal?.aborted) status.textContent = 'Dosya şu anda indirilemiyor.';
+}
+
+function renderAnnouncementBody(container, item, signal) {
+  for (const paragraph of item.content.trim().split(/(?:\r?\n){2,}/)) {
+    container.append(element('p', paragraph, 'platform-announcement-text'));
+  }
+  renderAnnouncementAttachment(container, item.attachment, signal);
+}
+
+function createAnnouncementModal(items) {
+  const modal = element('div', '', 'modal fade platform-announcement-modal');
+  modal.id = 'announcement-modal';
+  modal.tabIndex = -1;
+  modal.setAttribute('aria-labelledby', 'announcement-modal-title');
+  modal.setAttribute('aria-hidden', 'true');
+  const dialog = element('div', '', 'modal-dialog modal-dialog-scrollable modal-fullscreen-sm-down');
+  const panel = element('div', '', 'modal-content');
+  const header = element('div', '', 'modal-header');
+  const title = element('h2', '', 'modal-title h5');
+  title.id = 'announcement-modal-title';
+  const closeIcon = element('button', '', 'btn-close');
+  closeIcon.type = 'button';
+  closeIcon.dataset.bsDismiss = 'modal';
+  closeIcon.setAttribute('aria-label', 'Duyuruyu kapat');
+  header.append(title, closeIcon);
+
+  const body = element('div', '', 'modal-body');
+  const footer = element('div', '', 'modal-footer');
+  const close = element('button', 'Kapat', 'btn btn-primary');
+  close.type = 'button';
+  close.dataset.bsDismiss = 'modal';
+  footer.append(close);
+  panel.append(header, body, footer);
+  dialog.append(panel);
+  modal.append(dialog);
+  document.body.append(modal);
+
+  let request;
+  modal.addEventListener('show.bs.modal', event => {
+    const item = items.find(entry => entry.id === event.relatedTarget?.dataset.announcementId);
+    if (!item) {
+      event.preventDefault();
+      return;
+    }
+    request?.abort();
+    request = new AbortController();
+    title.textContent = item.title;
+    const meta = element('p', '', 'platform-announcement-meta');
+    meta.append(announcementDate(item.date), ` · ${item.category}`);
+    body.replaceChildren(meta);
+    renderAnnouncementBody(body, item, request.signal);
+  });
+  modal.addEventListener('shown.bs.modal', () => closeIcon.focus({ preventScroll: true }));
+  modal.addEventListener('hidden.bs.modal', () => {
+    request?.abort();
+    title.textContent = '';
+    body.replaceChildren();
+  });
+  return modal.id;
+}
+
+function renderAnnouncements(target, limit = content.announcements.length) {
+  const items = newestAnnouncements(content.announcements).slice(0, limit);
+  if (!items.length) {
+    target.append(element('p', 'Henüz duyuru yayımlanmadı.'));
+    return;
+  }
+
+  const modalId = createAnnouncementModal(items);
+  const list = element('ul', '', 'list-group platform-announcement-list');
+  for (const item of items) {
+    const row = element('li', '', 'list-group-item p-0');
+    const button = element('button', '', 'platform-announcement-trigger');
+    button.type = 'button';
+    button.dataset.announcementId = item.id;
+    button.dataset.bsToggle = 'modal';
+    button.dataset.bsTarget = `#${modalId}`;
+    button.setAttribute('aria-haspopup', 'dialog');
+    button.append(
+      announcementDate(item.date),
+      element('span', item.title, 'platform-announcement-title'),
+      element('span', announcementSummary(item), 'platform-announcement-summary')
+    );
+    row.append(button);
+    list.append(row);
+  }
+  target.append(list);
 }
 
 function renderList(collection) {
@@ -278,12 +403,13 @@ function renderDetail(collection) {
     return;
   }
 
-  outlet.append(element('h2', item.title), element('p', item.description ?? item.content));
-  if (item.date) {
-    const label = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'long', timeZone: 'UTC' }).format(new Date(item.date));
-    const date = element('time', label);
-    date.dateTime = item.date;
-    outlet.append(date);
+  if (collection === 'announcements') {
+    const lead = document.querySelector('.platform-page .platform-lead');
+    setDetailHeading(item.title, '');
+    lead.append(announcementDate(item.date), ` · ${item.category}`);
+    renderAnnouncementBody(outlet, item);
+  } else {
+    outlet.append(element('h2', item.title), element('p', item.description));
   }
 }
 
@@ -439,6 +565,8 @@ if (audience === 'visitor') {
     else renderDetail(collection);
   } else if (Object.hasOwn(catalogRoutes, page)) {
     renderCatalog(page);
+  } else if (page === 'announcements') {
+    renderAnnouncements(outlet);
   } else if (Object.hasOwn(detailRoutes, page)) {
     renderList(page);
   } else if (page === 'home') {

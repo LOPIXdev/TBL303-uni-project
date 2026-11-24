@@ -45,14 +45,29 @@ const projects = [
 }));
 
 const announcements = [
-  ['2026-11-10', 'demo-platform-acilisi', 'Demo Platform Açılışı', 'Platformun örnek içerikleri incelemeye açıldı.', 'Genel'],
-  ['2026-11-12', 'prototip-atolyesi', 'Prototip Atölyesi', 'AI Agent ve Workflow örnekleri için atölye taslağı hazırlandı.', 'Etkinlik'],
-  ['2026-11-15', 'belge-katalogu-guncellemesi', 'Belge Kataloğu Güncellemesi', 'Kataloğa sentetik belge başlıkları eklendi.', 'Proje'],
-  ['2026-11-18', 'degerlendirme-ornekleri', 'Değerlendirme Örnekleri', 'Örnek test senaryoları ve puanlama ölçütleri belirlendi.', 'Genel'],
-  ['2026-11-21', 'demo-sunum-taslagi', 'Demo Sunum Taslağı', 'Bir sonraki örnek sunumun başlıkları hazırlandı.', 'Etkinlik']
-].map(([date, slug, title, content, category], index) => ({
-  id: `ann-${index + 1}`, slug, date, title, content, category,
-  attachment: index === 4 ? { name: 'sunum-taslagi.pdf', mimeType: 'application/pdf', sizeBytes: 24576 } : null
+  ['ann-1', '2026-11-10', 'demo-platform-acilisi', 'Demo Platform Açılışı',
+    'Hizmet ve proje katalogları incelemeye açıldı.',
+    'TBL303 demo platformunda üç çözüm alanı ve on örnek proje senaryosu yer alıyor. Hizmet sayfalarında örnek paket kapsamları, proje detaylarında ise ilgili hizmet bağlantıları bulunuyor.', 'Genel'],
+  ['ann-2', '2026-11-12', 'prototip-atolyesi', 'Prototip Atölyesi Taslağı',
+    'Bir AI Agent görevini planlama ve araç çağrılarına ayıran örnek bir çalışma hazırlandı.',
+    'Atölye taslağı, bir belge sorgusunu görev adımlarına ayırmayı ve araç çağrısının sonucunu denetlemeyi ele alıyor. Katılımcı senaryosu sentetik kampüs kayıtları üzerine kurulu.', 'Etkinlik',
+    { name: 'atolye-taslagi.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', sizeBytes: 16384 }],
+  ['ann-3', '2026-11-15', 'belge-katalogu-guncellemesi', 'Belge Kataloğu Güncellemesi',
+    'Demo kataloğa konu ve tarih filtrelerini açıklayan yeni örnekler eklendi.',
+    'Belge Kataloğu senaryosu, sentetik ders yönergeleri ve teslim takvimleri üzerinden aramanın nasıl daraltılabileceğini gösteriyor. Örnek kayıtlar konu etiketleri ve tarih alanıyla düzenleniyor.', 'Proje'],
+  ['ann-4', '2026-11-18', 'degerlendirme-ornekleri', 'Değerlendirme Örnekleri',
+    'Örnek Agent yanıtları için kaynak ve kapsam ölçütleri belirlendi.',
+    'Demo değerlendirme, yanıtın soruyu karşılayıp karşılamadığını ve verdiği kaynağın yanıtı destekleyip desteklemediğini inceliyor. Eksik kaynak ve eksik kapsam durumları ayrı senaryolarda ele alınıyor.', 'Genel'],
+  ['ann-5', '2026-11-21', 'demo-sunum-taslagi', 'Demo Sunum Taslağı',
+    'Sunum akışı, hizmet kataloğu ve üç uygulama senaryosunu kapsıyor.',
+    'Örnek sunum, kampüs asistanı, toplantı özeti ve başvuru yönlendirme senaryolarını ele alıyor. Her senaryo için kullanılan veri, beklenen çıktı ve doğrulama adımları konuşulacak.', 'Etkinlik',
+    { name: 'sunum-taslagi.pdf', mimeType: 'application/pdf', sizeBytes: 24576 }],
+  ['ann-6', '2026-11-23', 'agent-sistem-semasi', 'AI Agent Sistem Şeması',
+    'Kullanıcı isteğinin belge arama ve API araçlarına nasıl yönlendirildiğini gösteren örnek şema yayımlandı.',
+    'Şema, kullanıcı isteğinden başlayan basit bir Agent akışını gösteriyor. Agent, isteğe göre belge arama veya API aracını seçiyor.\n\nHizmet kataloğundaki bu örnek görseli duyuru ekinden de indirebilirsiniz.', 'Hizmet',
+    { name: 'ai-agent-sistem-semasi.svg', mimeType: 'image/svg+xml', sizeBytes: 1155, path: 'assets/images/tbl303/agent.svg' }]
+].map(([id, date, slug, title, summary, content, category, attachment = null]) => ({
+  id, slug, date, title, summary, content, category, attachment
 }));
 
 export function createDemoContent() {

@@ -44,6 +44,31 @@ const link = record({ label: text, path: isRoutePath });
 const menuGroup = record({ label: text, path: isRoutePath, collection: oneOf('services', 'units') });
 const headerLink = value => link(value) || menuGroup(value);
 const featureItem = { ...describedItem, features: list(text), images: list(image) };
+const attachmentTypes = {
+  pdf: 'application/pdf', doc: 'application/msword',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif',
+  webp: 'image/webp', avif: 'image/avif', svg: 'image/svg+xml'
+};
+
+export function isAnnouncementAsset(path, mimeType) {
+  if (typeof path !== 'string') return false;
+  const match = /^assets\/(?:attachments\/duyurular|images\/tbl303)\/[a-z0-9_-]+\.([a-z0-9]+)$/.exec(path);
+  return Boolean(match && Object.hasOwn(attachmentTypes, match[1]) && attachmentTypes[match[1]] === mimeType);
+}
+
+const attachmentFields = {
+  name: value => typeof value === 'string' && /^[^/\\\x00-\x1f]{1,160}$/.test(value) && value !== '.' && value !== '..',
+  mimeType: value => typeof value === 'string' && /^[a-z0-9.+-]+\/[a-z0-9.+-]+$/i.test(value),
+  sizeBytes: size
+};
+const attachmentMetadata = record(attachmentFields);
+const attachmentWithPath = record({ ...attachmentFields, path: text });
+const attachment = nullable(value => attachmentMetadata(value) ||
+  (attachmentWithPath(value) && isAnnouncementAsset(value.path, value.mimeType)));
+const announcementFields = { ...item, date: isDate, content: text, category: text, attachment };
+const announcement = record(announcementFields);
+const announcementWithSummary = record({ ...announcementFields, summary: text });
 
 const validateShape = record({
   schemaVersion: oneOf(SCHEMA_VERSION),
@@ -69,14 +94,7 @@ const validateShape = record({
     isDemo: oneOf(true, false), repoUrl: nullable(isHttpsUrl)
   })),
   units: list(record(describedItem)),
-  announcements: list(record({
-    ...item, date: isDate, content: text, category: text,
-    attachment: nullable(record({
-      name: value => typeof value === 'string' && /^[^/\\\x00-\x1f]{1,160}$/.test(value) && value !== '.' && value !== '..',
-      mimeType: value => typeof value === 'string' && /^[a-z0-9.+-]+\/[a-z0-9.+-]+$/i.test(value),
-      sizeBytes: size
-    }))
-  })),
+  announcements: list(value => announcement(value) || announcementWithSummary(value)),
   about: record({ description: text, mission: text, vision: text }),
   statistics: record({
     periods: list(value => typeof value === 'string' && /^\d{4}-\d{2}$/.test(value) && isDate(`${value}-01`)),

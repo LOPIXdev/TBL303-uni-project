@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SCHEMA_VERSION } from '../src/assets/js/tbl303/demo-content.mjs';
 import { createContentStore, STORAGE_KEY } from '../src/assets/js/tbl303/content-store.mjs';
+import { announcementSummary, newestAnnouncements } from '../src/assets/js/tbl303/announcements.mjs';
 import { isContent, isDate, isImagePath, isRoutePath, isSlug } from '../src/assets/js/tbl303/content-schema.mjs';
 
 function memoryStorage() {
@@ -23,10 +24,30 @@ test('seed has the expected schema, counts and independent records', () => {
   assert.doesNotMatch(JSON.stringify(seed), /\bajan\w*/i);
   assert.deepEqual(seed.site.header.links.flatMap(link => link.collection ? [link.collection] : []), ['services', 'units']);
   assert.deepEqual(Object.values(seed.site.contact), [null, null, null]);
-  assert.deepEqual([seed.services.length, seed.projects.length, seed.units.length, seed.announcements.length], [3, 10, 3, 5]);
+  assert.deepEqual([seed.services.length, seed.projects.length, seed.units.length, seed.announcements.length], [3, 10, 3, 6]);
   seed.services[0].images[0].alt = 'Yerel değişiklik';
   assert.notEqual(seed.services[1].images[0].alt, 'Yerel değişiklik');
   assert.notEqual(store.read().services[0].images[0].alt, 'Yerel değişiklik');
+});
+
+test('announcements sort by ISO date with stable ties and keep legacy summaries', () => {
+  const records = createContentStore(null).read().announcements;
+  assert.ok(records.every(item => isDate(item.date) && item.summary));
+  assert.equal(new Set(records.map(item => item.id)).size, records.length);
+  assert.deepEqual(newestAnnouncements(records).map(item => item.id),
+    ['ann-6', 'ann-5', 'ann-4', 'ann-3', 'ann-2', 'ann-1']);
+  const tied = [
+    { id: 'older', date: '2025-12-31' },
+    { id: 'first', date: '2026-01-02' },
+    { id: 'second', date: '2026-01-02' }
+  ];
+  assert.deepEqual(newestAnnouncements(tied).map(item => item.id), ['first', 'second', 'older']);
+  assert.equal(tied[0].id, 'older');
+
+  const legacy = createContentStore(null).read();
+  delete legacy.announcements[0].summary;
+  assert.ok(isContent(legacy));
+  assert.equal(announcementSummary({ content: 'İlk paragraf.\n\nİkinci paragraf.' }), 'İlk paragraf.');
 });
 
 test('update is visible to another reader and reset restores the seed', () => {
@@ -113,6 +134,9 @@ test('invalid dates, duplicate IDs and slugs, broken references and unsafe URLs 
 
   for (const edit of [
     draft => { draft.announcements[0].date = '2026-02-30'; },
+    draft => { draft.announcements[1].id = draft.announcements[0].id; },
+    draft => { draft.announcements[5].attachment.path = 'assets/images/tbl303/../agent.svg'; },
+    draft => { draft.announcements[5].attachment.mimeType = 'application/pdf'; },
     draft => { draft.units[0].id = draft.projects[0].id; },
     draft => { draft.projects[0].slug = draft.services[0].slug; },
     draft => { draft.projects[0].serviceId = 'missing'; },
