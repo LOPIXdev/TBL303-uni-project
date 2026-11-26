@@ -79,6 +79,16 @@ test('announcement archive link and published attachments are available in the b
   }
 });
 
+test('ApexCharts is loaded only on chart routes and the series editor is admin-only', () => {
+  for (const route of [...visitor, ...admin]) {
+    const html = readFileSync(new URL(route ? route + '/index.html' : 'index.html', dist), 'utf8');
+    const chart = ['admin', 'dashboard', 'admin/istatistikler', 'ziyaretci/istatistikler'].includes(route);
+    assert.equal(html.includes('apexcharts.min.js'), chart, route);
+    assert.equal(html.includes('data-statistics aria-label='), chart, route);
+    assert.equal(html.includes('data-statistics-form'), route === 'admin/istatistikler', route);
+  }
+});
+
 test('corporate menu destinations and unit details resolve from the build', () => {
   const { site, units } = createDemoContent();
   for (const label of ['Hakkımızda', 'Misyon-Vizyon', 'Birimlerimiz', 'İletişim']) {

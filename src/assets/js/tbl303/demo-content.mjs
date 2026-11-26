@@ -139,7 +139,7 @@ export function createDemoContent() {
     statistics: {
       periods: ['2026-08', '2026-09', '2026-10', '2026-11'],
       series: [
-        { id: 'stat-1', label: 'Örnek proje sayısı', values: [2, 4, 7, 10] },
+        { id: 'stat-1', label: 'Örnek iş akışı sayısı', values: [2, 4, 7, 10] },
         { id: 'stat-2', label: 'Örnek test senaryosu', values: [4, 9, 13, 21] }
       ]
     }

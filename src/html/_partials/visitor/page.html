@@ -14,7 +14,9 @@
       <div class="container-xxl platform-page">
         <p class="platform-kicker"><span aria-hidden="true"></span>Demo sayfa</p>
         <h1>@@title</h1>
-        <p class="platform-lead">@@description</p>
+        <p class="platform-lead">@@description</p>@@if (page === 'statistics') {
+        @@include('../shared/statistics-charts.html')
+}
         <div data-page-content></div>
       </div>
 }

@@ -13,6 +13,8 @@
 @@if (page === 'dashboard') {
       <p class="text-muted">@@description</p>
       <div data-page-content></div>
+      @@include('../shared/statistics-charts.html')
+      <div data-dashboard-recent></div>
 }@@if (['services', 'projects', 'units', 'announcements'].includes(page)) {
       <p class="text-muted">@@description</p>
       @@include('./catalog-manager.html')
@@ -22,12 +24,9 @@
       @@include('./page-editor.html')
 }
 @@if (page === 'statistics') {
-      <section class="card mt-3">
-        <div class="card-body">
-          <h2 class="h5">Hazırlık aşamasında</h2>
-          <p class="mb-0 text-muted">@@description</p>
-        </div>
-      </section>
+      <p class="text-muted">@@description</p>
+      @@include('./statistics-editor.html')
+      @@include('../shared/statistics-charts.html')
 }
     </main>
     @@include('../shared/footer.html')

@@ -160,6 +160,25 @@
 
 .platform-catalog-description { white-space: pre-wrap; }
 
+html:has([data-statistics]) { scrollbar-gutter: stable; }
+
+.platform-chart-panel {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.platform-chart {
+  max-inline-size: 100%;
+  overflow: hidden;
+}
+
+.platform-chart-swatch {
+  inline-size: .75rem;
+  block-size: .75rem;
+  border-radius: .15rem;
+  flex: none;
+}
+
 .tbl303[data-audience='admin'] {
   .pc-sidebar {
     .navbar-wrapper { block-size: 100%; }

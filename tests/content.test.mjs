@@ -8,6 +8,7 @@ import { isContent, isDate, isImagePath, isRoutePath, isSlug } from '../src/asse
 import { projectKind, removeCatalogRecord, saveCatalogRecord } from '../src/assets/js/tbl303/catalog-content.mjs';
 import { readAttachmentMetadata } from '../src/assets/js/tbl303/announcement-files.mjs';
 import { savePageContent, siteNavigation } from '../src/assets/js/tbl303/page-content.mjs';
+import { projectDistribution, saveExampleStatistics } from '../src/assets/js/tbl303/statistics.mjs';
 
 function memoryStorage() {
   const values = new Map();
@@ -17,6 +18,38 @@ function memoryStorage() {
     removeItem: key => values.delete(key)
   };
 }
+
+test('project distribution follows real catalog relations and includes zero-count services', () => {
+  const seed = createContentStore(null).read();
+  assert.deepEqual(projectDistribution(seed).map(item => item.count), [3, 5, 2]);
+  seed.projects[0].serviceId = seed.services[1].id;
+  assert.deepEqual(projectDistribution(seed).map(item => item.count), [2, 6, 2]);
+  seed.projects = [];
+  assert.deepEqual(projectDistribution(seed).map(item => item.count), [0, 0, 0]);
+  assert.deepEqual(projectDistribution({ services: [], projects: [] }), []);
+});
+
+test('example series validate periods, label/value matches and signed ranges before writing', () => {
+  const storage = memoryStorage();
+  const store = createContentStore(storage);
+  const seed = store.read();
+  const row = { id: 'stat-1', key: '1', label: 'Demo senaryosu', values: '0, 1000000' };
+  const save = (periods, rows) => store.update(draft => saveExampleStatistics(draft, periods, rows));
+  for (const [periods, rows] of [
+    ['', [row]], ['2026-13, 2026-14', [row]], ['2026-02, 2026-02', [row]], ['2026-03, 2026-01', [row]],
+    ['2026-01, 2026-02', []],
+    ...['1', '-1, 3', '1.2, 3', '3, 1000001', ', 3'].map(values => ['2026-01, 2026-02', [{ ...row, values }]]),
+    ['2026-01, 2026-02', [row, { ...row, id: '', key: '2' }]]
+  ]) assert.throws(() => save(periods, rows));
+  assert.equal(storage.getItem(STORAGE_KEY), null);
+  assert.equal(save('2026-01, 2026-02', [row, { id: '', key: '2', label: 'Ek seri', values: '2, 3' }]), true);
+  const updated = createContentStore(storage).read();
+  assert.deepEqual(updated.statistics.series[0], { id: 'stat-1', label: row.label, values: [0, 1000000] });
+  assert.equal(updated.statistics.series[1].id, 'stat-3');
+  assert.deepEqual(projectDistribution(updated), projectDistribution(seed));
+  assert.equal(store.reset(), true);
+  assert.deepEqual(store.read(), seed);
+});
 
 test('seed has the expected schema, counts and independent records', () => {
   const store = createContentStore(null);

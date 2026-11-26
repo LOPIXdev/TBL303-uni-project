@@ -1,5 +1,6 @@
 import { isAnnouncementAsset, isHttpsUrl, isImagePath, isRoutePath, isSlug } from './content-schema.mjs';
-import { createContentStore } from './content-store.mjs';
+import { createContentStore, STORAGE_KEY } from './content-store.mjs';
+import { recordGroups } from './statistics.mjs';
 import { announcementAttachments, announcementSummary, newestAnnouncements } from './announcements.mjs';
 import { createFeedbackDraft, feedbackMailto } from './feedback.mjs';
 import { catalogDetails as detailRoutes, legacyUnitSlugs, priceKindLabels, projectKind, projectKindLabels, statusLabels } from './catalog-content.mjs';
@@ -620,10 +621,7 @@ function renderRecentRecords(title, columnLabels, rows, emptyMessage, note = '')
 function renderDashboard() {
   if (!outlet) return;
   const grid = element('div', '', 'row g-3 mb-3');
-  for (const [label, collection, iconName] of [
-    ['Hizmetler', 'services', 'stack'], ['Projeler', 'projects', 'folders'],
-    ['Birimler', 'units', 'building'], ['Duyurular', 'announcements', 'speakerphone']
-  ]) {
+  for (const [collection, label, iconName] of recordGroups) {
     const column = element('div', '', 'col-12 col-sm-6 col-xl-3');
     const card = element('section', '', 'card mb-0 h-100');
     const cardBody = element('div', '', 'card-body d-flex align-items-center gap-3');
@@ -649,7 +647,8 @@ function renderDashboard() {
     renderRecentRecords('Son Duyurular', ['Duyuru', 'Yayın Tarihi'], announcements, 'Duyuru kaydı bulunmuyor.'),
     renderRecentRecords('Son Projeler', ['Proje', 'Durum'], projects, 'Proje kaydı bulunmuyor.', 'Kayıt sırasındaki son beş proje.')
   );
-  outlet.replaceChildren(grid, recent);
+  outlet.replaceChildren(grid);
+  document.querySelector('[data-dashboard-recent]')?.replaceChildren(recent);
 }
 
 function renderAbout() {
@@ -843,9 +842,12 @@ if (audience === 'visitor') {
 
 if (audience === 'admin') {
   if (page === 'dashboard') renderDashboard();
-  window.addEventListener('tbl303:content-changed', () => {
+  const updateAdmin = () => {
     content = store.read();
     renderSharedLayout();
     if (page === 'dashboard') renderDashboard();
-  });
+  };
+  window.addEventListener('tbl303:content-changed', updateAdmin);
+  window.addEventListener('storage', event => { if (event.key === STORAGE_KEY || event.key === null) updateAdmin(); });
+  window.addEventListener('pageshow', event => { if (event.persisted) updateAdmin(); });
 }
