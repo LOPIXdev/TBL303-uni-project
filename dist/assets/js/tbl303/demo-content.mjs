@@ -70,6 +70,24 @@ const announcements = [
   id, slug, date, title, summary, content, category, attachment
 }));
 
+export const siteNavigationDefaults = {
+  header: [
+    { label: 'Ana Sayfa', path: 'index.html' },
+    { label: 'Hakkımızda', path: 'ziyaretci/hakkimizda/index.html' },
+    { label: 'Misyon-Vizyon', path: 'ziyaretci/misyon-vizyon/index.html' },
+    { label: 'Hizmetlerimiz', path: 'ziyaretci/hizmetler/index.html', collection: 'services' },
+    { label: 'Birimlerimiz', path: 'ziyaretci/birimler/index.html', collection: 'units' },
+    { label: 'Projeler', path: 'ziyaretci/projeler/index.html' },
+    { label: 'Duyurular', path: 'ziyaretci/duyurular/index.html' },
+    { label: 'Sayılarla Platform', path: 'ziyaretci/istatistikler/index.html' },
+    { label: 'İletişim', path: 'ziyaretci/iletisim/index.html' }
+  ],
+  footer: [
+    { label: 'İletişim', path: 'ziyaretci/iletisim/index.html' },
+    { label: 'Demo Yönetim Paneli', path: 'admin/index.html' }
+  ]
+};
+
 export function createDemoContent() {
   return structuredClone({
     schemaVersion: SCHEMA_VERSION,
@@ -82,25 +100,13 @@ export function createDemoContent() {
         map: { label: 'Kocaeli Üniversitesi Umuttepe Yerleşkesi', query: 'Kocaeli Üniversitesi Umuttepe Yerleşkesi Rektörlük, İzmit, Kocaeli', isDemo: true },
         feedbackRecipient: null
       },
-      header: { links: [
-        { label: 'Ana Sayfa', path: 'index.html' },
-        { label: 'Hakkımızda', path: 'ziyaretci/hakkimizda/index.html' },
-        { label: 'Misyon-Vizyon', path: 'ziyaretci/misyon-vizyon/index.html' },
-        { label: 'Hizmetlerimiz', path: 'ziyaretci/hizmetler/index.html', collection: 'services' },
-        { label: 'Birimlerimiz', path: 'ziyaretci/birimler/index.html', collection: 'units' },
-        { label: 'Projeler', path: 'ziyaretci/projeler/index.html' },
-        { label: 'Duyurular', path: 'ziyaretci/duyurular/index.html' },
-        { label: 'Sayılarla Platform', path: 'ziyaretci/istatistikler/index.html' },
-        { label: 'İletişim', path: 'ziyaretci/iletisim/index.html' }
-      ] },
+      header: { links: siteNavigationDefaults.header },
       footer: { text: 'TBL303 ders projesi · Demo içerik',
         introduction: 'AI Agent sistemleri, LLM uygulamaları ve akıllı otomasyon için bir teknoloji platformu.',
         designer: null,
         social: [],
-        links: [
-        { label: 'İletişim', path: 'ziyaretci/iletisim/index.html' },
-        { label: 'Demo Yönetim Paneli', path: 'admin/index.html' }
-      ] }
+        links: siteNavigationDefaults.footer
+      }
     },
     home: {
       title: 'AI Agent Üretim Platformu',

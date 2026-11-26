@@ -9,14 +9,19 @@
   <div class="pc-container" data-admin-background>
     <main class="pc-content platform-admin" id="main-content">
       <h1>@@title</h1>
+      @@include('./demo-controls.html')
 @@if (page === 'dashboard') {
       <p class="text-muted">@@description</p>
       <div data-page-content></div>
-}@@if (['services', 'projects', 'units'].includes(page)) {
+}@@if (['services', 'projects', 'units', 'announcements'].includes(page)) {
       <p class="text-muted">@@description</p>
       @@include('./catalog-manager.html')
 }
-@@if (!['dashboard', 'services', 'projects', 'units'].includes(page)) {
+@@if (['site', 'home', 'about'].includes(page)) {
+      <p class="text-muted">@@description</p>
+      @@include('./page-editor.html')
+}
+@@if (page === 'statistics') {
       <section class="card mt-3">
         <div class="card-body">
           <h2 class="h5">Hazırlık aşamasında</h2>

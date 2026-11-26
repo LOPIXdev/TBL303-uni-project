@@ -6,7 +6,8 @@ export const priceKindLabels = { example: 'Örnek ücret', verified: 'Doğrulanm
 export const catalogDetails = {
   services: 'ziyaretci/hizmetler/detay/index.html',
   projects: 'ziyaretci/projeler/detay/index.html',
-  units: 'ziyaretci/birimler/detay/index.html'
+  units: 'ziyaretci/birimler/detay/index.html',
+  announcements: 'ziyaretci/duyurular/detay/index.html'
 };
 export const legacyUnitSlugs = { 'urun-tasarimi': 'unit-1', 'veri-ve-bilgi': 'unit-2', 'kalite-ve-test': 'unit-3' };
 export const projectKind = project => project.kind ?? (project.isDemo ? 'demo' : 'real');
@@ -22,7 +23,7 @@ export class CatalogFieldError extends Error {
   }
 }
 
-function requiredText(raw, field, label) {
+export function requiredText(raw, field, label) {
   const value = raw.trim();
   if (!isContentText(value)) throw new CatalogFieldError(`${label} için 1–4000 karakter girin.`, field);
   return value;
@@ -64,7 +65,7 @@ function validateIdentity(draft, collection, values) {
   }
 }
 
-function ensureCurrent(records, previous) {
+export function ensureCurrent(records, previous) {
   const index = records.findIndex(record => record.id === previous.id);
   if (index < 0 || JSON.stringify(records[index]) !== JSON.stringify(previous)) {
     throw new CatalogFieldError('Kayıt başka bir sekmede değişti. Listeyi yenileyip tekrar deneyin.');

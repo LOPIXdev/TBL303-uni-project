@@ -1,5 +1,6 @@
 import { SCHEMA_VERSION } from './demo-content.mjs';
 import { isFeedbackRecipient } from './feedback.mjs';
+import { attachmentSlot, isPickedAttachment } from './announcement-files.mjs';
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ROUTE = /^(?:[a-z0-9-]+\/)*index\.html$/;
@@ -48,7 +49,7 @@ const contactWithMap = record({
   ...contactFields,
   map: nullable(record({ label: text, query: text, isDemo: oneOf(true, false) })),
   feedbackRecipient: nullable(isFeedbackRecipient)
-});
+}, { feedbackRepresentative: nullable(text) });
 const legacyUnit = record(describedItem);
 const trackedUnit = record({ ...describedItem, activities: list(text), serviceIds: list(isSlug) });
 const image = record({ path: isImagePath, alt: text });
@@ -83,11 +84,15 @@ const attachmentFields = {
 };
 const attachmentMetadata = record(attachmentFields);
 const attachmentWithPath = record({ ...attachmentFields, path: text });
-const attachment = nullable(value => attachmentMetadata(value) ||
-  (attachmentWithPath(value) && isAnnouncementAsset(value.path, value.mimeType)));
-const announcementFields = { ...item, date: isDate, content: text, category: text, attachment };
-const announcement = record(announcementFields);
-const announcementWithSummary = record({ ...announcementFields, summary: text });
+const publishedAttachment = value => attachmentWithPath(value) && isAnnouncementAsset(value.path, value.mimeType);
+const attachment = nullable(value => attachmentMetadata(value) || publishedAttachment(value));
+const pickerAttachment = value => (attachmentMetadata(value) && isPickedAttachment(value)) ||
+  (publishedAttachment(value) && Boolean(attachmentSlot(value)));
+const announcementFields = { ...item, date: isDate, content: text, category: text };
+const legacyAnnouncement = record({ ...announcementFields, attachment }, { summary: text });
+const announcement = record({ ...announcementFields, attachments: value => list(pickerAttachment)(value) &&
+  value.length <= 3 && new Set(value.map(attachmentSlot)).size === value.length },
+{ summary: text, attachment: value => attachment(value) && (value === null || !pickerAttachment(value)) });
 
 const validateShape = record({
   schemaVersion: oneOf(SCHEMA_VERSION),
@@ -106,11 +111,11 @@ const validateShape = record({
     introduction: text,
     slides: list(isSlug),
     featuredProjects: list(isSlug)
-  }),
+  }, { announcementIntroduction: text, aboutIntroduction: text }),
   services: list(service),
   projects: list(value => legacyProject(value) || project(value)),
   units: list(value => legacyUnit(value) || trackedUnit(value)),
-  announcements: list(value => announcement(value) || announcementWithSummary(value)),
+  announcements: list(value => legacyAnnouncement(value) || announcement(value)),
   about: record({ description: text, mission: text, vision: text }),
   statistics: record({
     periods: list(value => typeof value === 'string' && /^\d{4}-\d{2}$/.test(value) && isDate(`${value}-01`)),

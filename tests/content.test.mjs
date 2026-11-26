@@ -2,10 +2,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SCHEMA_VERSION } from '../src/assets/js/tbl303/demo-content.mjs';
 import { createContentStore, STORAGE_KEY } from '../src/assets/js/tbl303/content-store.mjs';
-import { announcementSummary, newestAnnouncements } from '../src/assets/js/tbl303/announcements.mjs';
+import { announcementAttachments, announcementSummary, newestAnnouncements, removeAnnouncement, saveAnnouncement } from '../src/assets/js/tbl303/announcements.mjs';
 import { createFeedbackDraft, feedbackMailto } from '../src/assets/js/tbl303/feedback.mjs';
 import { isContent, isDate, isImagePath, isRoutePath, isSlug } from '../src/assets/js/tbl303/content-schema.mjs';
 import { projectKind, removeCatalogRecord, saveCatalogRecord } from '../src/assets/js/tbl303/catalog-content.mjs';
+import { readAttachmentMetadata } from '../src/assets/js/tbl303/announcement-files.mjs';
+import { savePageContent, siteNavigation } from '../src/assets/js/tbl303/page-content.mjs';
 
 function memoryStorage() {
   const values = new Map();
@@ -83,6 +85,96 @@ test('announcements sort by ISO date with stable ties and keep legacy summaries'
   delete legacy.announcements[0].summary;
   assert.ok(isContent(legacy));
   assert.equal(announcementSummary({ content: 'İlk paragraf.\n\nİkinci paragraf.' }), 'İlk paragraf.');
+});
+
+test('attachment selection checks the slot, size, MIME aliases and format signature', async () => {
+  const pdf = new File(['%PDF-1.7'], 'BELGE.PDF');
+  assert.deepEqual(await readAttachmentMetadata(pdf, 'pdf'), {
+    name: 'BELGE.PDF', mimeType: 'application/pdf', sizeBytes: 8
+  });
+  const zip = new File([Uint8Array.of(80, 75, 3, 4)], 'taslak.docx', { type: 'application/zip' });
+  assert.match((await readAttachmentMetadata(zip, 'word')).mimeType, /wordprocessingml/);
+  const word = new File([Uint8Array.of(208, 207, 17, 224, 161, 177, 26, 225)], 'taslak.doc', { type: 'application/octet-stream' });
+  assert.equal((await readAttachmentMetadata(word, 'word')).mimeType, 'application/msword');
+  const png = new File([Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10)], 'gorsel.png', { type: 'image/x-png' });
+  assert.equal((await readAttachmentMetadata(png, 'image')).mimeType, 'image/png');
+  const jpeg = new File([Uint8Array.of(255, 216, 255)], 'gorsel.jpeg', { type: 'image/jpg' });
+  assert.equal((await readAttachmentMetadata(jpeg, 'image')).mimeType, 'image/jpeg');
+  const webp = new File(['RIFF0000WEBP'], 'gorsel.webp', { type: 'application/octet-stream' });
+  assert.equal((await readAttachmentMetadata(webp, 'image')).mimeType, 'image/webp');
+  await assert.rejects(readAttachmentMetadata(pdf, 'word'), /uzantı/);
+  await assert.rejects(readAttachmentMetadata(new File(['%PDF-1.7'], 'test.pdf', { type: 'text/plain' }), 'pdf'), /bildirdiği/);
+  await assert.rejects(readAttachmentMetadata(new File(['bozuk'], 'test.pdf'), 'pdf'), /Dosya başlığı/);
+  await assert.rejects(readAttachmentMetadata(new File([], 'test.pdf'), 'pdf'), /boş/);
+  await assert.rejects(readAttachmentMetadata(new File([new Uint8Array(5 * 1024 * 1024 + 1)], 'oversize.png'), 'image'), /5 MiB/);
+});
+
+test('announcement edits keep URLs stable, metadata only, order and the five-record minimum', () => {
+  const storage = memoryStorage();
+  const store = createContentStore(storage);
+  const seed = store.read();
+  const values = { title: 'İş Birliği', date: '2026-12-01', category: 'Genel', summary: 'Özet', content: 'Duyuru metni' };
+  const files = [
+    { name: 'test.pdf', mimeType: 'application/pdf', sizeBytes: 20 },
+    { name: 'test.webp', mimeType: 'image/webp', sizeBytes: 80 }
+  ];
+  assert.equal(store.update(draft => saveAnnouncement(draft, null, values, files)), true);
+  const record = newestAnnouncements(createContentStore(storage).read().announcements)[0];
+  assert.equal(record.slug, 'is-birligi');
+  assert.deepEqual(announcementAttachments(record), files);
+  assert.equal(announcementAttachments(seed.announcements.at(-1))[0].path, 'assets/images/tbl303/agent.svg');
+  assert.equal(store.update(draft => saveAnnouncement(draft, record, { ...values, title: 'Düzenlendi', date: '2026-11-01' }, [])), true);
+  const updated = newestAnnouncements(store.read().announcements).at(-1);
+  assert.equal(updated.slug, record.slug);
+  assert.throws(() => store.update(draft => saveAnnouncement(draft, null, { ...values, date: '2026-02-29' }, [])), { field: 'date' });
+  assert.throws(() => store.update(draft => saveAnnouncement(draft, null, values, [{ ...files[0], bytes: 'dGVzdA==' }])), /şeması/);
+  assert.throws(() => store.update(draft => saveAnnouncement(draft, null, values, [files[0], files[0]])), /şeması/);
+  assert.equal(store.update(draft => removeAnnouncement(draft, updated)), true);
+  assert.equal(store.update(draft => removeAnnouncement(draft, seed.announcements[0])), true);
+  assert.throws(() => store.update(draft => removeAnnouncement(draft, seed.announcements[1])), /en az beş/);
+  assert.equal(store.reset(), true);
+  assert.deepEqual(store.read(), seed);
+});
+
+test('page edits preserve the official heading and navigation paths while validating contact values', () => {
+  const storage = memoryStorage();
+  const store = createContentStore(storage);
+  const seed = store.read();
+  const values = {
+    wordmark: 'Demo marka', designer: 'Tasarım ekibi', footerText: 'Alt metin', footerIntroduction: 'Alt bilgi tanıtımı',
+    address: 'Örnek sokak', phone: '+90 (262) 123 4567', email: 'iletisim@example.test',
+    feedbackRepresentative: 'Örnek danışma birimi', feedbackRecipient: 'destek@example.test',
+    mapLabel: 'Örnek konum', mapQuery: '40.82, 29.92', mapDemo: true,
+    'header-1': 'Bizi Tanıyın', 'footer-0': 'Bize Ulaşın',
+    social: [{ id: '1', label: 'Proje sayfası', url: 'https://example.test/profile' }]
+  };
+  for (const [invalid, field] of [
+    [{ phone: 'abcd' }, 'phone'], [{ feedbackRecipient: 'test@example.test?bcc=test' }, 'feedbackRecipient'],
+    [{ mapQuery: '<iframe>' }, 'mapQuery'], [{ mapQuery: 'javascript:alert(1)' }, 'mapQuery'],
+    [{ social: [{ id: '1', label: 'Test', url: 'http://example.test' }] }, 'social-url-1'], [{ 'header-1': '' }, 'header-1']
+  ]) {
+    assert.throws(() => store.update(draft => savePageContent(draft, 'site', { ...values, ...invalid })), { field });
+  }
+  assert.equal(store.update(draft => {
+    draft.site.header.links = [];
+    draft.site.footer.links = [];
+    savePageContent(draft, 'site', values);
+    savePageContent(draft, 'home', { introduction: 'Yeni tanıtım', announcementIntroduction: 'Yeni duyuru metni', aboutIntroduction: '' });
+    savePageContent(draft, 'about', { description: 'Hakkımızda metni', mission: 'Misyon metni', vision: 'Vizyon metni' });
+  }), true);
+  const updated = createContentStore(storage).read();
+  assert.deepEqual(updated.site.header.links.map(item => item.path), siteNavigation(seed.site, 'header').map(item => item.path));
+  assert.equal(updated.site.header.links[1].label, 'Bizi Tanıyın');
+  assert.deepEqual(updated.site.footer.links.map(item => item.path), seed.site.footer.links.map(item => item.path));
+  assert.equal(updated.site.footer.links[0].label, 'Bize Ulaşın');
+  assert.equal(updated.site.contact.feedbackRecipient, 'destek@example.test');
+  assert.equal(updated.site.contact.feedbackRepresentative, 'Örnek danışma birimi');
+  assert.deepEqual(updated.site.contact.map, { label: 'Örnek konum', query: '40.82, 29.92', isDemo: true });
+  assert.equal(updated.home.title, seed.home.title);
+  assert.deepEqual(updated.home.slides, seed.home.slides);
+  assert.equal(updated.about.vision, 'Vizyon metni');
+  assert.equal(store.reset(), true);
+  assert.deepEqual(store.read(), seed);
 });
 
 test('update is visible to another reader and reset restores the seed', () => {

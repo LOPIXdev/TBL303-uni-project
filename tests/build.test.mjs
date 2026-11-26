@@ -53,13 +53,17 @@ test('seed navigation and images are available in the build', () => {
   for (const { path } of images) assert.ok(existsSync(new URL(path, dist)), path);
 });
 
-test('catalog management is available only on the three editing routes', () => {
+test('admin forms are built on their own routes and share reset controls', () => {
   for (const route of admin) {
     const html = readFileSync(new URL(`${route}/index.html`, dist), 'utf8');
-    const management = ['admin/hizmetler', 'admin/projeler', 'admin/birimler'].includes(route);
+    const management = ['admin/hizmetler', 'admin/projeler', 'admin/birimler', 'admin/duyurular'].includes(route);
+    const pages = ['admin/hakkimizda', 'admin/anasayfa', 'admin/site'].includes(route);
     assert.equal(html.includes('data-catalog-form'), management, route);
     assert.equal(html.includes('admin-content.mjs'), management, route);
-    if (management) assert.match(html, /Paylaşılan sunucu kaydı oluşmaz/);
+    assert.equal(html.includes('data-page-editor'), pages, route);
+    assert.equal(html.includes('admin-pages.mjs'), pages, route);
+    assert.match(html, /Paylaşılan sunucu kaydı oluşmaz/);
+    assert.match(html, /data-catalog-reset/);
   }
   assert.ok(existsSync(new URL('assets/js/tbl303/catalog-content.mjs', dist)));
 });

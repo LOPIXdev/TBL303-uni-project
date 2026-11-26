@@ -70,6 +70,8 @@
   font-size: 1.17rem;
   font-weight: 800;
   letter-spacing: .09em;
+
+  [data-site-wordmark] { overflow-wrap: anywhere; }
 }
 
 .platform-brand-icon,
@@ -197,6 +199,14 @@
     .table th, .table td { overflow-wrap: anywhere; }
     [aria-invalid='true'] { border-color: var(--bs-danger); }
     .form-check-label { overflow-wrap: anywhere; }
+    fieldset { overflow-wrap: anywhere; }
+  }
+
+  .platform-attachment-preview {
+    align-self: flex-start;
+    max-inline-size: 100%;
+    max-block-size: 10rem;
+    object-fit: contain;
   }
 
   .platform-admin-dialog {

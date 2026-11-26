@@ -1,22 +1,19 @@
 import { isAnnouncementAsset, isHttpsUrl, isImagePath, isRoutePath, isSlug } from './content-schema.mjs';
 import { createContentStore } from './content-store.mjs';
-import { announcementSummary, newestAnnouncements } from './announcements.mjs';
+import { announcementAttachments, announcementSummary, newestAnnouncements } from './announcements.mjs';
 import { createFeedbackDraft, feedbackMailto } from './feedback.mjs';
-import { catalogDetails, legacyUnitSlugs, priceKindLabels, projectKind, projectKindLabels, statusLabels } from './catalog-content.mjs';
+import { catalogDetails as detailRoutes, legacyUnitSlugs, priceKindLabels, projectKind, projectKindLabels, statusLabels } from './catalog-content.mjs';
+import { adminPath, homeAnnouncementIntroduction, siteNavigation } from './page-content.mjs';
 
 const siteRoot = new URL('../../../', import.meta.url);
-const content = createContentStore().read();
+const store = createContentStore();
+let content = store.read();
 const outlet = document.querySelector('[data-page-content]');
-const detailRoutes = {
-  ...catalogDetails,
-  announcements: 'ziyaretci/duyurular/detay/index.html'
-};
 const detailCollections = {
   serviceDetail: 'services', projectDetail: 'projects',
   unitDetail: 'units', announcementDetail: 'announcements'
 };
 const contactLabels = { address: 'Açık adres', phone: 'Telefon', email: 'E-posta' };
-const adminEntry = { label: 'Demo Yönetim Paneli', path: 'admin/index.html' };
 const unitCatalog = 'ziyaretci/birimler/index.html';
 const dateFormat = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'long', timeZone: 'UTC' });
 const catalogRoutes = {
@@ -42,6 +39,7 @@ function routeLink(label, path, slug) {
 }
 
 function renderContact(list) {
+  list.replaceChildren();
   const contact = content.site.contact;
   for (const [key, label] of Object.entries(contactLabels)) {
     const value = contact[key] ?? 'Demo · Onaylı bilgi eklenmedi';
@@ -51,6 +49,7 @@ function renderContact(list) {
 }
 
 function renderSocial(list) {
+  list.replaceChildren();
   for (const { label, url } of content.site.footer.social) {
     if (!isHttpsUrl(url)) continue;
     const item = element('li');
@@ -74,8 +73,7 @@ function markCurrent(link) {
 
 function renderHeader(nav) {
   const { page } = document.body.dataset;
-  const links = content.site.header.links.filter(({ path }) => path !== adminEntry.path);
-  for (const { label, path, collection } of [...links, adminEntry]) {
+  for (const { label, path, collection } of siteNavigation(content.site, 'header')) {
     const row = element('li', '', 'nav-item');
     const catalog = markCurrent(routeLink(label, path));
     catalog.className = 'nav-link';
@@ -114,9 +112,8 @@ function renderSharedLayout() {
   document.querySelector('[data-site-footer]').textContent = site.footer.text;
   document.querySelector('[data-footer-introduction]').textContent = site.footer.introduction;
   document.querySelector('[data-site-designer]').textContent = site.footer.designer ?? 'Demo · Bilgi eklenmedi';
-  const footerLinks = site.footer.links.filter(({ path }) => path !== adminEntry.path);
-  if (nav) footerLinks.push(adminEntry);
-  document.querySelector('[data-site-links="footer"]').append(...footerLinks.map(({ label, path }) => routeLink(label, path)));
+  const footerLinks = siteNavigation(site, 'footer').filter(({ path }) => nav || path !== adminPath);
+  document.querySelector('[data-site-links="footer"]').replaceChildren(...footerLinks.map(({ label, path }) => routeLink(label, path)));
 
   for (const list of document.querySelectorAll('[data-site-contact]')) renderContact(list);
   renderSocial(document.querySelector('[data-site-social]'));
@@ -241,7 +238,8 @@ function renderHome() {
   const { home } = content;
   document.querySelector('[data-home-title]').textContent = home.title;
   document.querySelector('[data-home-introduction]').textContent = home.introduction;
-  document.querySelector('[data-home-about]').textContent = content.about.description;
+  document.querySelector('[data-home-about]').textContent = home.aboutIntroduction ?? content.about.description;
+  document.querySelector('[data-home-announcement-introduction]').textContent = home.announcementIntroduction ?? homeAnnouncementIntroduction;
 
   const services = home.slides.map(id => content.services.find(service => service.id === id));
   renderHomeCarousel(services);
@@ -279,9 +277,9 @@ async function renderAnnouncementAttachment(container, attachment, signal) {
   if (!attachment) return;
 
   const row = element('div', '', 'platform-announcement-attachment');
-  const status = element('p', 'Dosya yayımlanmadı.', 'mb-0');
+  const status = element('p', 'Dosya yayımlanmadı. Yalnızca ek bilgileri gösteriliyor.', 'mb-0');
   const size = new Intl.NumberFormat('tr-TR').format(attachment.sizeBytes);
-  row.append(element('p', `Ek · ${attachment.name} · ${size} bayt`, 'fw-semibold mb-1'), status);
+  row.append(element('p', `Ek · ${attachment.name} · ${attachment.mimeType} · ${size} bayt`, 'fw-semibold mb-1'), status);
   container.append(row);
 
   if (!isAnnouncementAsset(attachment.path, attachment.mimeType)) return;
@@ -308,7 +306,7 @@ function renderAnnouncementBody(container, item, signal) {
   for (const paragraph of item.content.trim().split(/(?:\r?\n){2,}/)) {
     container.append(element('p', paragraph, 'platform-announcement-text'));
   }
-  renderAnnouncementAttachment(container, item.attachment, signal);
+  for (const attachment of announcementAttachments(item)) renderAnnouncementAttachment(container, attachment, signal);
 }
 
 function createAnnouncementModal(items) {
@@ -651,7 +649,7 @@ function renderDashboard() {
     renderRecentRecords('Son Duyurular', ['Duyuru', 'Yayın Tarihi'], announcements, 'Duyuru kaydı bulunmuyor.'),
     renderRecentRecords('Son Projeler', ['Proje', 'Durum'], projects, 'Proje kaydı bulunmuyor.', 'Kayıt sırasındaki son beş proje.')
   );
-  outlet.append(grid, recent);
+  outlet.replaceChildren(grid, recent);
 }
 
 function renderAbout() {
@@ -677,7 +675,7 @@ function renderMissionVision() {
   outlet.append(layout);
 }
 
-function renderFeedbackForm(recipient) {
+function renderFeedbackForm(recipient, representative) {
   const form = element('form', '', 'platform-feedback-form d-grid gap-3');
   form.noValidate = true;
   const fields = [
@@ -761,7 +759,8 @@ function renderFeedbackForm(recipient) {
     const draft = createFeedbackDraft(Object.fromEntries(new FormData(form)));
     const href = feedbackMailto(recipient, draft);
     heading.textContent = href ? 'Müşteri ilişkilerine e-posta taslağı' : 'Demo önizleme';
-    draftText.textContent = `Alıcı: ${href ? recipient : 'Onay bekliyor'}\nBaşlık: ${draft.subject}\n\n${draft.body}`;
+    const address = representative && href ? `${representative} <${recipient}>` : recipient;
+    draftText.textContent = `Alıcı: ${href ? address : 'Onay bekliyor'}\nBaşlık: ${draft.subject}\n\n${draft.body}`;
     note.textContent = href
       ? 'E-posta uygulamasını açmak teslimatı garanti etmez. Göndermeden önce taslağı kontrol edin.'
       : 'Onaylı alıcı eklenmedi. Taslak yalnızca bu sayfada gösterildi.';
@@ -775,7 +774,7 @@ function renderFeedbackForm(recipient) {
 }
 
 function renderContactPage() {
-  const { map, feedbackRecipient } = content.site.contact;
+  const { map, feedbackRecipient, feedbackRepresentative } = content.site.contact;
   const details = element('dl', '', 'platform-contact');
   const social = element('ul', '', 'list-unstyled mb-0');
   renderContact(details);
@@ -799,12 +798,14 @@ function renderContactPage() {
     mapFrame.src = embedUrl.href;
     information.firstElementChild.append(element('h3', map.isDemo ? 'Demo konum' : 'Konum', 'h6 mt-4'),
       element('p', map.isDemo
-        ? 'Harita, örnek konum olarak üniversitenin halka açık yerleşkesini gösterir. Platformun ofis bilgisi kullanıcı onayıyla kesinleşecek.'
+        ? `${map.label}, bu akademik demo için örnek konum olarak gösteriliyor.`
         : map.label), mapFrame, mapLink);
   }
   const feedback = detailSection('Şikâyet ve öneri',
-    element('p', 'Tüm alanlar gerekli. Bu form bir e-posta taslağı hazırlar. Alıcı kullanıcı onayıyla kesinleşecek.'),
-    renderFeedbackForm(feedbackRecipient));
+    element('p', feedbackRecipient
+      ? 'Tüm alanlar gerekli. Taslağı kendi e-posta uygulamanızda açabilirsiniz.'
+      : 'Tüm alanlar gerekli. Bu form bir e-posta taslağı hazırlar. Alıcı kullanıcı onayıyla kesinleşecek.'),
+    renderFeedbackForm(feedbackRecipient, feedbackRepresentative));
   const grid = element('div', '', 'row g-4');
   for (const card of [information, feedback]) {
     const column = element('div', '', 'col-12 col-lg-6');
@@ -840,4 +841,11 @@ if (audience === 'visitor') {
   }
 }
 
-if (audience === 'admin' && page === 'dashboard') renderDashboard();
+if (audience === 'admin') {
+  if (page === 'dashboard') renderDashboard();
+  window.addEventListener('tbl303:content-changed', () => {
+    content = store.read();
+    renderSharedLayout();
+    if (page === 'dashboard') renderDashboard();
+  });
+}

@@ -4,9 +4,15 @@ import {
   removeCatalogRecord, saveCatalogRecord, statusLabels
 } from './catalog-content.mjs';
 
+import { button, clearError, confirmAction, contentChanged, element, field, notify, showError, unavailable } from './admin-ui.mjs';
+import { announcementSummary, newestAnnouncements, removeAnnouncement, saveAnnouncement } from './announcements.mjs';
+import { attachmentFields } from './admin-attachments.mjs';
+
 const store = createContentStore();
 const collection = document.body.dataset.page;
-const singular = { services: 'Hizmet', projects: 'Proje', units: 'Birim' }[collection];
+const singular = { services: 'Hizmet', projects: 'Proje', units: 'Birim', announcements: 'Duyuru' }[collection];
+const isAnnouncement = collection === 'announcements';
+const dateFormat = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'long', timeZone: 'UTC' });
 const siteRoot = new URL('../../../', import.meta.url);
 const list = document.querySelector('[data-catalog-list]');
 const rows = document.querySelector('[data-catalog-rows]');
@@ -17,36 +23,14 @@ const form = document.querySelector('[data-catalog-form]');
 const fields = document.querySelector('[data-catalog-fields]');
 const errorBox = document.querySelector('[data-catalog-error]');
 const message = document.querySelector('[data-catalog-message]');
-const dialog = document.querySelector('[data-catalog-confirm]');
 const save = form.querySelector('[type="submit"]');
 const cancel = form.querySelector('[data-catalog-cancel]');
-const unavailable = 'Tarayıcı depolamasına yazılamadı. Tarayıcı ayarlarını ve kullanılabilir alanı kontrol edin.';
 let editing;
 let opener;
-let pendingAction;
+let attachments;
+let formRevision = 0;
 
 errorBox.id = 'catalog-form-error';
-
-function element(tag, value = '', classes = '') {
-  const node = document.createElement(tag);
-  node.textContent = value;
-  if (classes) node.className = classes;
-  return node;
-}
-
-function button(value, classes) {
-  const node = element('button', value, classes);
-  node.type = 'button';
-  return node;
-}
-
-function notify(value, failure = false) {
-  message.className = 'alert alert-' + (failure ? 'danger' : 'success');
-  message.setAttribute('role', failure ? 'alert' : 'status');
-  message.textContent = value;
-  message.hidden = false;
-  message.focus();
-}
 
 function selection(content) {
   return collection === 'services' ? content.home.slides : content.home.featuredProjects;
@@ -56,7 +40,8 @@ function renderList() {
   const content = store.read();
   const services = new Map(content.services.map(service => [service.id, service.title]));
   rows.replaceChildren();
-  for (const [index, record] of content[collection].entries()) {
+  const records = isAnnouncement ? newestAnnouncements(content.announcements) : content[collection];
+  for (const [index, record] of records.entries()) {
     const row = rows.insertRow();
     const name = element('th', '', 'fw-semibold');
     name.scope = 'row';
@@ -68,7 +53,11 @@ function renderList() {
     row.append(name);
 
     const info = row.insertCell();
-    if (collection === 'services') {
+    if (isAnnouncement) {
+      const date = element('time', dateFormat.format(new Date(record.date)));
+      date.dateTime = record.date;
+      info.append(date, element('span', record.category, 'd-block small text-muted'));
+    } else if (collection === 'services') {
       const amount = new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'TRY' }).format(record.price.amount);
       info.append(element('div', (index + 1) + '. sıra · ' + amount + ' · ' + priceKindLabels[record.price.kind ?? 'example']));
       const slide = content.home.slides.indexOf(record.id);
@@ -94,7 +83,10 @@ function renderList() {
       'Kayıt silinsin mi?',
       '“' + record.title + '” bu tarayıcıdaki demo içerikten silinecek.',
       'Sil',
-      () => store.update(draft => removeCatalogRecord(draft, collection, record)),
+      () => store.update(draft => {
+        if (isAnnouncement) removeAnnouncement(draft, record);
+        else removeCatalogRecord(draft, collection, record);
+      }),
       'Kayıt silindi.'
     ));
     actions.append(edit, remove);
@@ -105,37 +97,6 @@ function renderList() {
     cell.colSpan = 3;
     cell.textContent = 'Henüz kayıt yok.';
   }
-}
-
-function field(name, label, value, options = {}) {
-  const { type = 'text', size = 'col-12', required = false, help, choices, ...attributes } = options;
-  const wrapper = element('div', '', size);
-  wrapper.dataset.field = name;
-  const heading = element('label', label + (required ? ' *' : ''), 'form-label');
-  const input = element(type === 'textarea' || type === 'select' ? type : 'input', '',
-    type === 'select' ? 'form-select' : 'form-control');
-  input.name = name;
-  input.id = 'catalog-' + name;
-  heading.htmlFor = input.id;
-  if (input.tagName === 'INPUT') input.type = type;
-  if (choices) {
-    for (const [key, title] of Object.entries(choices)) {
-      const option = element('option', title);
-      option.value = key;
-      input.append(option);
-    }
-  }
-  input.value = value;
-  input.required = required;
-  for (const [key, attribute] of Object.entries(attributes)) input[key] = attribute;
-  wrapper.append(heading, input);
-  if (help) {
-    const hint = element('div', help, 'form-text');
-    hint.id = input.id + '-help';
-    input.setAttribute('aria-describedby', hint.id);
-    wrapper.append(hint);
-  }
-  return wrapper;
 }
 
 const half = 'col-12 col-md-6';
@@ -218,6 +179,20 @@ function featureSelection(content, previous) {
   fields.append(row, position);
 }
 
+function announcementFields(record) {
+  const now = new Date();
+  const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map(value => String(value).padStart(2, '0')).join('-');
+  attachments = attachmentFields(record);
+  fields.append(
+    field('title', 'Başlık', record.title ?? '', requiredText),
+    field('date', 'Yayın tarihi', record.date ?? today, { type: 'date', size: half, required: true }),
+    field('category', 'Kategori', record.category ?? 'Genel', { size: half, ...requiredText }),
+    field('summary', 'Kısa özet', record.content ? announcementSummary(record) : '', { ...textarea, ...requiredText }),
+    field('content', 'İçerik', record.content ?? '', { ...textarea, rows: 6, ...requiredText }),
+    attachments.group
+  );
+}
+
 function showForm(previous, trigger) {
   const content = store.read();
   const current = previous ? content[collection].find(record => record.id === previous.id) : null;
@@ -233,6 +208,17 @@ function showForm(previous, trigger) {
   errorBox.hidden = true;
   fields.replaceChildren();
   formTitle.textContent = previous ? singular + ' düzenle' : 'Yeni ' + singular.toLocaleLowerCase('tr-TR');
+  if (isAnnouncement) {
+    announcementFields(record);
+  } else {
+    catalogFields(content, record, previous);
+  }
+  list.hidden = true;
+  editor.hidden = false;
+  formTitle.focus();
+}
+
+function catalogFields(content, record, previous) {
   const identity = {
     size: half, required: true, maxLength: 80, readOnly: Boolean(previous), spellcheck: false,
     help: previous ? 'Mevcut detay adresini korumak için bu alan sabittir.' : 'Küçük ASCII harfler, rakamlar ve kısa çizgi.'
@@ -277,42 +263,19 @@ function showForm(previous, trigger) {
         })
       );
     }
-    featureSelection(content, current);
+    featureSelection(content, previous);
   }
-  list.hidden = true;
-  editor.hidden = false;
-  formTitle.focus();
 }
 
 function closeForm() {
+  formRevision++;
+  save.disabled = cancel.disabled = fields.inert = false;
+  attachments?.dispose();
+  attachments = undefined;
   editor.hidden = true;
   list.hidden = false;
   editing = null;
   fields.replaceChildren();
-}
-
-function clearError() {
-  errorBox.hidden = true;
-  for (const control of fields.querySelectorAll('[aria-invalid]')) {
-    control.removeAttribute('aria-invalid');
-    const descriptions = (control.getAttribute('aria-describedby') ?? '').split(' ').filter(id => id && id !== errorBox.id);
-    if (descriptions.length) control.setAttribute('aria-describedby', descriptions.join(' '));
-    else control.removeAttribute('aria-describedby');
-  }
-}
-
-function showError(error) {
-  errorBox.textContent = error instanceof CatalogFieldError || error instanceof RangeError
-    ? error.message : 'İçerik doğrulanamadı. Alanları kontrol edin.';
-  errorBox.hidden = false;
-  const control = error.field && fields.querySelector('[data-field="' + error.field + '"] :is(input, textarea, select)');
-  if (control) {
-    control.setAttribute('aria-invalid', 'true');
-    control.setAttribute('aria-describedby', [control.getAttribute('aria-describedby'), errorBox.id].filter(Boolean).join(' '));
-    control.focus();
-  } else {
-    errorBox.focus();
-  }
 }
 
 function formValues() {
@@ -344,57 +307,39 @@ async function verifyImage(path) {
   }
 }
 
-function confirmAction(title, description, label, action, success) {
-  dialog.querySelector('h2').textContent = title;
-  dialog.querySelector('p').textContent = description;
-  dialog.querySelector('[data-catalog-confirm-action]').textContent = label;
-  pendingAction = { action, success };
-  dialog.showModal();
-}
-
-dialog.addEventListener('cancel', () => { pendingAction = null; });
-dialog.querySelector('form').addEventListener('submit', event => {
-  event.preventDefault();
-  const pending = pendingAction;
-  pendingAction = null;
-  dialog.close();
-  if (event.submitter?.value !== 'confirm' || !pending) return;
-  try {
-    if (!pending.action()) throw new CatalogFieldError(unavailable);
-    renderList();
-    notify(pending.success);
-  } catch (error) {
-    notify(error instanceof CatalogFieldError ? error.message : 'Değişiklik kaydedilemedi.', true);
-  }
-});
-
 form.addEventListener('submit', async event => {
   event.preventDefault();
   if (save.disabled) return;
-  clearError();
+  clearError(fields, errorBox);
   const values = formValues();
+  const revision = formRevision;
   save.disabled = cancel.disabled = fields.inert = true;
   let failure;
   try {
-    const existingImages = new Set((editing?.images ?? []).map(({ path }) => path));
-    const draft = store.read();
-    saveCatalogRecord(draft, collection, editing, values);
-    const paths = new Set(values.images.map(({ path }) => path).filter(path => !existingImages.has(path)));
-    if (paths.size) await Promise.all([...paths].map(verifyImage));
-    if (!store.update(latest => saveCatalogRecord(latest, collection, editing, values))) {
-      throw new CatalogFieldError(unavailable);
+    if (isAnnouncement) {
+      const { attachments: files, legacy } = attachments.values();
+      if (!store.update(draft => saveAnnouncement(draft, editing, values, files, legacy))) throw new CatalogFieldError(unavailable);
+    } else {
+      const existingImages = new Set((editing?.images ?? []).map(({ path }) => path));
+      const paths = new Set(values.images.map(({ path }) => path).filter(path => !existingImages.has(path)));
+      if (paths.size) {
+        saveCatalogRecord(store.read(), collection, editing, values);
+        await Promise.all([...paths].map(verifyImage));
+      }
+      if (revision !== formRevision) return;
+      if (!store.update(draft => saveCatalogRecord(draft, collection, editing, values))) throw new CatalogFieldError(unavailable);
     }
   } catch (error) {
     failure = error;
   } finally {
-    save.disabled = cancel.disabled = fields.inert = false;
+    if (revision === formRevision) save.disabled = cancel.disabled = fields.inert = false;
   }
+  if (revision !== formRevision) return;
   if (failure) {
-    showError(failure);
+    showError(fields, errorBox, failure);
     return;
   }
-  closeForm();
-  renderList();
+  contentChanged();
   notify('Kayıt bu tarayıcıya kaydedildi.');
 });
 
@@ -403,10 +348,11 @@ cancel.addEventListener('click', () => {
   (opener?.isConnected ? opener : listHeading).focus();
 });
 document.querySelector('[data-catalog-add]').addEventListener('click', event => showForm(null, event.currentTarget));
-document.querySelector('[data-catalog-reset]').addEventListener('click', () => confirmAction(
-  'Demo verileri sıfırlansın mı?',
-  'Bu site için tarayıcıya kaydedilmiş tüm içerik değişiklikleri silinecek. Başlangıç verileri geri yüklenecek.',
-  'Sıfırla', store.reset, 'Başlangıç demo verileri geri yüklendi.'
-));
+
+window.addEventListener('tbl303:content-changed', () => {
+  if (!editor.hidden) closeForm();
+  renderList();
+});
+window.addEventListener('pagehide', () => attachments?.dispose());
 
 renderList();

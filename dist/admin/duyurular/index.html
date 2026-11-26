@@ -57,14 +57,62 @@
   <div class="pc-container" data-admin-background>
     <main class="pc-content platform-admin" id="main-content">
       <h1>Duyuru Yönetimi</h1>
+      <div class="alert alert-info d-flex flex-wrap align-items-center gap-2 justify-content-between">
+        <p class="mb-0">Akademik demo. Değişiklikler bu tarayıcıda, bu site adresi için saklanır. Paylaşılan sunucu kaydı oluşmaz.</p>
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-catalog-reset>Demo verilerini sıfırla</button>
+      </div>
+      <div data-catalog-message role="status" tabindex="-1" hidden></div>
 
-
-      <section class="card mt-3">
+      <dialog class="platform-admin-dialog card" aria-labelledby="catalog-confirm-title" aria-describedby="catalog-confirm-text" data-catalog-confirm>
         <div class="card-body">
-          <h2 class="h5">Hazırlık aşamasında</h2>
-          <p class="mb-0 text-muted">Duyuru düzenleme ekranı daha sonra eklenecek.</p>
+          <h2 class="h5" id="catalog-confirm-title"></h2>
+          <p id="catalog-confirm-text"></p>
+          <form method="dialog" class="d-flex flex-wrap gap-2">
+            <button type="submit" value="cancel" class="btn btn-outline-secondary" autofocus>İptal</button>
+            <button type="submit" value="confirm" class="btn btn-danger" data-catalog-confirm-action></button>
+          </form>
+        </div>
+      </dialog>
+      <script type="module" src="../../assets/js/tbl303/admin-ui.mjs"></script>
+
+
+      <p class="text-muted">Duyuruları yayın tarihine göre inceleyin ve ziyaretçi arşivine yansıyacak demo kayıtları düzenleyin.</p>
+      <section class="card" data-catalog-list>
+        <div class="card-header d-flex flex-wrap align-items-center gap-2 justify-content-between">
+          <h2 class="h5 mb-0" tabindex="-1" data-catalog-heading>Kayıtlar</h2>
+          <div class="d-flex flex-wrap gap-2">
+            <button type="button" class="btn btn-primary" data-catalog-add>Yeni kayıt</button>
+          </div>
+        </div>
+        <div class="table-responsive">
+          <table class="table align-middle mb-0">
+            <caption class="visually-hidden">Yönetilen içerik kayıtları</caption>
+            <thead>
+              <tr><th scope="col">Kayıt</th><th scope="col">Bilgiler</th><th scope="col">İşlemler</th></tr>
+            </thead>
+            <tbody data-catalog-rows></tbody>
+          </table>
         </div>
       </section>
+
+      <section class="card" data-catalog-editor hidden>
+        <div class="card-header">
+          <h2 class="h5 mb-0" data-catalog-form-title tabindex="-1"></h2>
+        </div>
+        <form class="card-body" data-catalog-form novalidate>
+          <p class="alert alert-danger" data-catalog-error role="alert" tabindex="-1" hidden></p>
+          <div class="row gy-3" data-catalog-fields></div>
+          <div class="d-flex flex-wrap gap-2 mt-4">
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <button type="button" class="btn btn-outline-secondary" data-catalog-cancel>İptal</button>
+          </div>
+        </form>
+      </section>
+
+      <script type="module" src="../../assets/js/tbl303/admin-content.mjs"></script>
+
+
+
 
     </main>
     <footer class="platform-footer">
