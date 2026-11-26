@@ -4,28 +4,26 @@
   @@include('../shared/head.html', { "title": "@@title" })
 </head>
 <body class="tbl303" @@bodySetup data-audience="admin" data-page="@@page">
-  @@include('../../../reference/mantis/layouts/loader.html')
   @@include('./sidebar.html')
-  <header class="pc-header">
-    <div class="header-wrapper align-items-center gap-3">
-      <button type="button" id="sidebar-hide" class="btn btn-outline-secondary d-none d-lg-inline">Menüyü aç / kapat</button>
-      <button type="button" id="mobile-collapse" class="btn btn-outline-secondary d-lg-none">Menüyü aç / kapat</button>
-      <a class="btn btn-outline-primary ms-auto" href="@@webRoot/index.html">Ziyaretçi sitesine dön</a>
-    </div>
-  </header>
-  <div class="pc-container">
-    <main class="pc-content platform-admin">
-      <p class="platform-kicker"><span aria-hidden="true"></span>Demo yönetim alanı</p>
+  @@include('./topbar.html')
+  <div class="pc-container" data-admin-background>
+    <main class="pc-content platform-admin" id="main-content">
       <h1>@@title</h1>
-      <p>@@description</p>
+@@if (page === 'dashboard') {
+      <p class="text-muted">@@description</p>
       <div data-page-content></div>
+}
+@@if (page !== 'dashboard') {
+      <section class="card mt-3">
+        <div class="card-body">
+          <h2 class="h5">Hazırlık aşamasında</h2>
+          <p class="mb-0 text-muted">@@description</p>
+        </div>
+      </section>
+}
     </main>
     @@include('../shared/footer.html')
   </div>
-  <script src="@@webRoot/assets/js/plugins/popper.min.js"></script>
-  <script src="@@webRoot/assets/js/plugins/simplebar.min.js"></script>
-  <script src="@@webRoot/assets/js/plugins/bootstrap.min.js"></script>
-  <script src="@@webRoot/assets/js/plugins/feather.min.js"></script>
-  <script src="@@webRoot/assets/js/pcoded.js"></script>
+  <script type="module" src="@@webRoot/assets/js/tbl303/admin-navigation.mjs"></script>
 </body>
 </html>

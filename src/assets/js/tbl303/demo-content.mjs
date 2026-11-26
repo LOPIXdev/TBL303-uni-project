@@ -99,7 +99,7 @@ export function createDemoContent() {
         social: [],
         links: [
         { label: 'İletişim', path: 'ziyaretci/iletisim/index.html' },
-        { label: 'Yönetim Alanı', path: 'admin/index.html' }
+        { label: 'Demo Yönetim Paneli', path: 'admin/index.html' }
       ] }
     },
     home: {

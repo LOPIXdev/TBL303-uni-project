@@ -13,48 +13,59 @@
 
 </head>
 <body class="tbl303" data-pc-preset="preset-1" data-pc-direction="ltr" data-pc-theme="light" data-audience="admin" data-page="units">
-  <!-- [ Pre-loader ] start -->
-  <div class="loader-bg">
-    <div class="loader-track">
-      <div class="loader-fill"></div>
-    </div>
-  </div>
-  <!-- [ Pre-loader ] End -->
-
-  <nav class="pc-sidebar" aria-label="Yönetim menüsü">
+  <aside class="pc-sidebar" id="admin-sidebar" aria-labelledby="admin-menu-title">
     <div class="navbar-wrapper">
-      <div class="m-header">
+      <div class="m-header justify-content-between">
         <a href="../../admin/index.html" class="b-brand platform-wordmark" data-brand-link><span class="platform-brand-icon" aria-hidden="true"><i class="ti ti-layers-intersect"></i></span><span data-site-wordmark>LOPIX</span></a>
+        <button type="button" class="btn btn-outline-secondary platform-admin-close" aria-label="Menüyü kapat" data-admin-close>
+          <i class="ti ti-x" aria-hidden="true"></i>
+        </button>
       </div>
-      <div class="navbar-content">
+      <nav class="navbar-content" aria-labelledby="admin-menu-title">
+        <span class="visually-hidden" id="admin-menu-title">Yönetim menüsü</span>
         <ul class="pc-navbar">
-          <li class="pc-item"><a class="pc-link" href="../../admin/index.html">Yönetim Paneli</a></li>
-          <li class="pc-item"><a class="pc-link" href="../../admin/site/index.html">Site Ayarları</a></li>
-          <li class="pc-item"><a class="pc-link" href="../../admin/anasayfa/index.html">Ana Sayfa ve Slaytlar</a></li>
-          <li class="pc-item"><a class="pc-link" href="../../admin/hizmetler/index.html">Hizmetler</a></li>
-          <li class="pc-item"><a class="pc-link" href="../../admin/projeler/index.html">Projeler</a></li>
-          <li class="pc-item"><a class="pc-link" href="../../admin/birimler/index.html">Birimler</a></li>
-          <li class="pc-item"><a class="pc-link" href="../../admin/duyurular/index.html">Duyurular</a></li>
-          <li class="pc-item"><a class="pc-link" href="../../admin/hakkimizda/index.html">Hakkımızda</a></li>
-          <li class="pc-item"><a class="pc-link" href="../../admin/istatistikler/index.html">İstatistikler</a></li>
+          <li class="pc-item"><a class="pc-link" data-admin-page="dashboard" href="../../admin/index.html"><span class="pc-micon" aria-hidden="true"><i class="ti ti-dashboard"></i></span>Dashboard</a></li>
+          <li class="platform-admin-menu-group">Hizmetler ve Projeler</li>
+          <li class="pc-item"><a class="pc-link" data-admin-page="services" href="../../admin/hizmetler/index.html"><span class="pc-micon" aria-hidden="true"><i class="ti ti-stack"></i></span>Hizmetler</a></li>
+          <li class="pc-item"><a class="pc-link" data-admin-page="projects" href="../../admin/projeler/index.html"><span class="pc-micon" aria-hidden="true"><i class="ti ti-folders"></i></span>Projeler</a></li>
+          <li class="pc-item"><a class="pc-link" data-admin-page="units" href="../../admin/birimler/index.html"><span class="pc-micon" aria-hidden="true"><i class="ti ti-building"></i></span>Birimler</a></li>
+          <li class="pc-item"><a class="pc-link" data-admin-page="announcements" href="../../admin/duyurular/index.html"><span class="pc-micon" aria-hidden="true"><i class="ti ti-speakerphone"></i></span>Duyurular</a></li>
+          <li class="platform-admin-menu-group">Sayfa İçerikleri / İletişim</li>
+          <li class="pc-item"><a class="pc-link" data-admin-page="home" href="../../admin/anasayfa/index.html"><span class="pc-micon" aria-hidden="true"><i class="ti ti-home"></i></span>Ana Sayfa ve Slaytlar</a></li>
+          <li class="pc-item"><a class="pc-link" data-admin-page="about" href="../../admin/hakkimizda/index.html"><span class="pc-micon" aria-hidden="true"><i class="ti ti-info-circle"></i></span>Hakkımızda</a></li>
+          <li class="pc-item"><a class="pc-link" data-admin-page="site" href="../../admin/site/index.html"><span class="pc-micon" aria-hidden="true"><i class="ti ti-settings"></i></span>Site ve İletişim</a></li>
+          <li class="pc-item"><a class="pc-link" data-admin-page="statistics" href="../../admin/istatistikler/index.html"><span class="pc-micon" aria-hidden="true"><i class="ti ti-chart-bar"></i></span>İstatistikler</a></li>
+          <li class="pc-item platform-admin-return"><a class="pc-link" href="../../index.html"><span class="pc-micon" aria-hidden="true"><i class="ti ti-external-link"></i></span>Ziyaretçi Sitesine Dön</a></li>
         </ul>
-      </div>
+      </nav>
     </div>
-  </nav>
+    <div class="pc-menu-overlay" data-admin-overlay hidden></div>
+  </aside>
 
-  <header class="pc-header">
-    <div class="header-wrapper align-items-center gap-3">
-      <button type="button" id="sidebar-hide" class="btn btn-outline-secondary d-none d-lg-inline">Menüyü aç / kapat</button>
-      <button type="button" id="mobile-collapse" class="btn btn-outline-secondary d-lg-none">Menüyü aç / kapat</button>
-      <a class="btn btn-outline-primary ms-auto" href="../../index.html">Ziyaretçi sitesine dön</a>
+  <header class="pc-header" data-admin-background>
+    <div class="header-wrapper align-items-center gap-2">
+      <button type="button" class="btn btn-outline-secondary" aria-controls="admin-sidebar" aria-expanded="false" data-admin-toggle>
+        <i class="ti ti-menu-2" aria-hidden="true"></i> Menü
+      </button>
+      <div class="platform-admin-topbar-title">
+        <strong>Demo Yönetim Paneli</strong>
+        <span>TBL303 · Herkese açık akademik demo</span>
+      </div>
     </div>
   </header>
-  <div class="pc-container">
-    <main class="pc-content platform-admin">
-      <p class="platform-kicker"><span aria-hidden="true"></span>Demo yönetim alanı</p>
+
+  <div class="pc-container" data-admin-background>
+    <main class="pc-content platform-admin" id="main-content">
       <h1>Birim Yönetimi</h1>
-      <p>Birim düzenleme ekranı daha sonra eklenecek.</p>
-      <div data-page-content></div>
+
+
+      <section class="card mt-3">
+        <div class="card-body">
+          <h2 class="h5">Hazırlık aşamasında</h2>
+          <p class="mb-0 text-muted">Birim düzenleme ekranı daha sonra eklenecek.</p>
+        </div>
+      </section>
+
     </main>
     <footer class="platform-footer">
       <div class="container-xxl">
@@ -85,10 +96,6 @@
     <script type="module" src="../../assets/js/tbl303/render.mjs"></script>
 
   </div>
-  <script src="../../assets/js/plugins/popper.min.js"></script>
-  <script src="../../assets/js/plugins/simplebar.min.js"></script>
-  <script src="../../assets/js/plugins/bootstrap.min.js"></script>
-  <script src="../../assets/js/plugins/feather.min.js"></script>
-  <script src="../../assets/js/pcoded.js"></script>
+  <script type="module" src="../../assets/js/tbl303/admin-navigation.mjs"></script>
 </body>
 </html>

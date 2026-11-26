@@ -17,6 +17,7 @@ const detailCollections = {
   unitDetail: 'units', announcementDetail: 'announcements'
 };
 const contactLabels = { address: 'Açık adres', phone: 'Telefon', email: 'E-posta' };
+const adminEntry = { label: 'Demo Yönetim Paneli', path: 'admin/index.html' };
 const unitCatalog = 'ziyaretci/birimler/index.html';
 const legacyUnitSlugs = { 'urun-tasarimi': 'unit-1', 'veri-ve-bilgi': 'unit-2', 'kalite-ve-test': 'unit-3' };
 const dateFormat = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'long', timeZone: 'UTC' });
@@ -76,7 +77,8 @@ function markCurrent(link) {
 
 function renderHeader(nav) {
   const { page } = document.body.dataset;
-  for (const { label, path, collection } of content.site.header.links) {
+  const links = content.site.header.links.filter(({ path }) => path !== adminEntry.path);
+  for (const { label, path, collection } of [...links, adminEntry]) {
     const row = element('li', '', 'nav-item');
     const catalog = markCurrent(routeLink(label, path));
     catalog.className = 'nav-link';
@@ -115,7 +117,9 @@ function renderSharedLayout() {
   document.querySelector('[data-site-footer]').textContent = site.footer.text;
   document.querySelector('[data-footer-introduction]').textContent = site.footer.introduction;
   document.querySelector('[data-site-designer]').textContent = site.footer.designer ?? 'Demo · Bilgi eklenmedi';
-  document.querySelector('[data-site-links="footer"]').append(...site.footer.links.map(({ label, path }) => routeLink(label, path)));
+  const footerLinks = site.footer.links.filter(({ path }) => path !== adminEntry.path);
+  if (nav) footerLinks.push(adminEntry);
+  document.querySelector('[data-site-links="footer"]').append(...footerLinks.map(({ label, path }) => routeLink(label, path)));
 
   for (const list of document.querySelectorAll('[data-site-contact]')) renderContact(list);
   renderSocial(document.querySelector('[data-site-social]'));
@@ -577,21 +581,75 @@ function renderCatalogDetail(collection) {
   outlet.append(back);
 }
 
+function renderRecentRecords(title, columnLabels, rows, emptyMessage, note = '') {
+  const column = element('div', '', 'col-12 col-xxl-6');
+  const card = element('section', '', 'card mb-0 h-100');
+  const header = element('div', '', 'card-header');
+  header.append(element('h2', title, 'h5 mb-0'));
+  if (note) header.append(element('p', note, 'small text-muted mt-1 mb-0'));
+  card.append(header);
+  column.append(card);
+  if (!rows.length) {
+    card.append(element('p', emptyMessage, 'card-body text-muted mb-0'));
+    return column;
+  }
+
+  const scroll = element('div', '', 'table-responsive');
+  const table = element('table', '', 'table align-middle mb-0');
+  table.append(element('caption', title, 'visually-hidden'));
+  const head = table.createTHead().insertRow();
+  for (const label of columnLabels) {
+    const heading = element('th', label);
+    heading.scope = 'col';
+    head.append(heading);
+  }
+  const body = table.createTBody();
+  for (const [link, detail] of rows) {
+    const row = body.insertRow();
+    const name = element('th');
+    name.scope = 'row';
+    name.append(link);
+    row.append(name);
+    row.insertCell().append(detail);
+  }
+  scroll.append(table);
+  card.append(scroll);
+  return column;
+}
+
 function renderDashboard() {
-  const grid = element('div', '', 'row g-3');
-  for (const [label, entries] of [
-    ['Hizmetler', content.services], ['Projeler', content.projects],
-    ['Birimler', content.units], ['Duyurular', content.announcements]
+  if (!outlet) return;
+  const grid = element('div', '', 'row g-3 mb-3');
+  for (const [label, collection, iconName] of [
+    ['Hizmetler', 'services', 'stack'], ['Projeler', 'projects', 'folders'],
+    ['Birimler', 'units', 'building'], ['Duyurular', 'announcements', 'speakerphone']
   ]) {
     const column = element('div', '', 'col-12 col-sm-6 col-xl-3');
     const card = element('section', '', 'card mb-0 h-100');
-    const cardBody = element('div', '', 'card-body');
-    cardBody.append(element('h2', label, 'h6'), element('p', String(entries.length), 'platform-admin-count mb-0'));
+    const cardBody = element('div', '', 'card-body d-flex align-items-center gap-3');
+    const icon = element('span', '', 'platform-icon');
+    icon.setAttribute('aria-hidden', 'true');
+    icon.append(element('i', '', `ti ti-${iconName}`));
+    const metric = element('div');
+    metric.append(element('h2', label, 'h6 mb-0'),
+      element('p', String(content[collection].length), 'platform-admin-count mb-0'));
+    cardBody.append(icon, metric);
     card.append(cardBody);
     column.append(card);
     grid.append(column);
   }
-  outlet.append(grid);
+  const announcements = newestAnnouncements(content.announcements).slice(0, 5).map(item => [
+    routeLink(item.title, detailRoutes.announcements, item.slug), announcementDate(item.date)
+  ]);
+  const projects = content.projects.slice(-5).reverse().map(item => [
+    routeLink(item.title, detailRoutes.projects, item.slug), statusLabels[item.status]
+  ]);
+  const recent = element('div', '', 'row g-3');
+  recent.append(
+    renderRecentRecords('Son Duyurular', ['Duyuru', 'Yayın Tarihi'], announcements, 'Duyuru kaydı bulunmuyor.'),
+    renderRecentRecords('Son Projeler', ['Proje', 'Durum'], projects, 'Proje kaydı bulunmuyor.', 'Kayıt sırasındaki son beş proje.')
+  );
+  outlet.append(grid, recent);
 }
 
 function renderAbout() {

@@ -16,9 +16,11 @@ Aşağıdaki tablo istekteki gereksinimleri rota ve sonraki teslimle eşler. Kap
 | `/ziyaretci/duyurular/index.html`, `/ziyaretci/duyurular/detay/index.html?slug=demo-platform-acilisi` | `/admin/duyurular/index.html` | Ana sayfa ve arşivde duyuru modalı v0.4.0’da tamamlandı. Doğrudan detay URL’si kullanılabilir. Yönetim formu v0.6.2’de. |
 | `/ziyaretci/hakkimizda/index.html`, `/ziyaretci/misyon-vizyon/index.html` | `/admin/hakkimizda/index.html` | Ayrı kurumsal sayfalar v0.5.0’da tamamlandı. Düzenleme formu sonraki teslimde. |
 | `/ziyaretci/istatistikler/index.html` | `/admin/istatistikler/index.html` | Mevcut ApexCharts ile grafikler ve örnek seri düzenleme |
-| — | `/admin/index.html` | Yönetim özeti ve grafikler. `/dashboard/index.html` aynı iskeleti sunar. |
+| — | `/admin/index.html` | v0.6.0 yönetim özeti. `/dashboard/index.html` aynı ekranı sunar. Grafikler v0.7.0’da. |
 
 Faz 2 kapanışında ana sayfa, Türkçe ortak menü, hizmet ve proje katalogları, duyuru arşivi, kurumsal sayfalar ve iletişim taslağı çalışır. Ana sayfadaki istatistik alanı v0.7.0 için ayrılmıştır. [Faz 2 devir notu](handoff/phase-02.md)
+
+Ziyaretçi menüsündeki ve footer’daki **Demo Yönetim Paneli** bağlantıları aynı girişe gider. Yönetim özeti dört içerik sayısını ortak depodan okur ve en yeni beş duyuruyu yayın tarihine göre gösterir. Proje şemasında tarih alanı bulunmadığı için son beş proje kayıt dizisinin sonundan alınır. Diğer yönetim rotaları hazırlık ekranı gösterir.
 
 ## Veri sözleşmesi
 
