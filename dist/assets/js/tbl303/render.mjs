@@ -2,14 +2,13 @@ import { isAnnouncementAsset, isHttpsUrl, isImagePath, isRoutePath, isSlug } fro
 import { createContentStore } from './content-store.mjs';
 import { announcementSummary, newestAnnouncements } from './announcements.mjs';
 import { createFeedbackDraft, feedbackMailto } from './feedback.mjs';
+import { catalogDetails, legacyUnitSlugs, priceKindLabels, projectKind, projectKindLabels, statusLabels } from './catalog-content.mjs';
 
 const siteRoot = new URL('../../../', import.meta.url);
 const content = createContentStore().read();
 const outlet = document.querySelector('[data-page-content]');
 const detailRoutes = {
-  services: 'ziyaretci/hizmetler/detay/index.html',
-  projects: 'ziyaretci/projeler/detay/index.html',
-  units: 'ziyaretci/birimler/detay/index.html',
+  ...catalogDetails,
   announcements: 'ziyaretci/duyurular/detay/index.html'
 };
 const detailCollections = {
@@ -19,9 +18,7 @@ const detailCollections = {
 const contactLabels = { address: 'Açık adres', phone: 'Telefon', email: 'E-posta' };
 const adminEntry = { label: 'Demo Yönetim Paneli', path: 'admin/index.html' };
 const unitCatalog = 'ziyaretci/birimler/index.html';
-const legacyUnitSlugs = { 'urun-tasarimi': 'unit-1', 'veri-ve-bilgi': 'unit-2', 'kalite-ve-test': 'unit-3' };
 const dateFormat = new Intl.DateTimeFormat('tr-TR', { dateStyle: 'long', timeZone: 'UTC' });
-const statusLabels = { planned: 'Planlandı', 'in-progress': 'Geliştirme aşamasında', completed: 'Tamamlandı' };
 const catalogRoutes = {
   services: { path: 'ziyaretci/hizmetler/index.html', label: 'Hizmetlerimize dön', item: 'Hizmet' },
   projects: { path: 'ziyaretci/projeler/index.html', label: 'Projelere dön', item: 'Proje' }
@@ -149,7 +146,7 @@ function renderHomeCarousel(services) {
     const copy = element('div', '', 'platform-slide-copy');
     copy.append(
       element('h3', service.title, 'platform-slide-title'),
-      element('p', service.description, 'platform-slide-description'),
+      element('p', service.summary ?? service.description, 'platform-slide-description'),
       element('span', 'Hizmet detayını incele', 'platform-slide-action')
     );
     const image = service.images[0] && catalogImage(service.images[0]);
@@ -257,7 +254,7 @@ function renderHome() {
     title.append(routeLink(service.title, detailRoutes.services, service.slug));
     body.append(title, service.features.length
       ? detailList(service.features.slice(0, 2))
-      : element('p', service.description, 'mb-0'));
+      : element('p', service.summary ?? service.description, 'mb-0'));
     card.append(body);
     column.append(card);
     serviceGrid.append(column);
@@ -466,8 +463,7 @@ function projectService(project) {
 }
 
 function projectMeta(project) {
-  return element('p', [project.isDemo ? 'Demo proje' : null, statusLabels[project.status]]
-    .filter(Boolean).join(' · '), 'platform-project-meta');
+  return element('p', `${projectKindLabels[projectKind(project)]} · ${statusLabels[project.status]}`, 'platform-project-meta');
 }
 
 function renderCatalogCards(grid, collection, items, { heading = 'h2', describeImages = false } = {}) {
@@ -488,7 +484,7 @@ function renderCatalogCards(grid, collection, items, { heading = 'h2', describeI
     if (collection === 'projects') {
       body.append(element('p', projectService(item).title, 'mb-2'), projectMeta(item));
     }
-    body.append(element('p', item.description, 'mb-0'));
+    body.append(element('p', item.summary ?? item.description, 'mb-0'));
     card.append(body);
     column.append(card);
     grid.append(column);
@@ -498,6 +494,7 @@ function renderCatalogCards(grid, collection, items, { heading = 'h2', describeI
 function renderCatalog(collection) {
   const grid = element('div', '', 'row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4');
   renderCatalogCards(grid, collection, content[collection]);
+  if (!grid.children.length) grid.append(element('p', 'Henüz kayıt eklenmedi.', 'col'));
   outlet.append(grid);
 }
 
@@ -541,10 +538,13 @@ function renderCatalogDetail(collection) {
     return;
   }
 
-  setDetailHeading(item.title, item.description);
+  setDetailHeading(item.title, item.summary ?? item.description);
   const grid = element('div', '', 'row g-4');
   const main = element('div', '', 'col-12 col-lg-7 d-grid align-content-start gap-4');
   const aside = element('div', '', 'col-12 col-lg-5 d-flex flex-column gap-4');
+  if (item.summary && item.summary !== item.description) {
+    main.append(detailSection('Açıklama', element('p', item.description, 'platform-catalog-description mb-0')));
+  }
   for (const descriptor of item.images) {
     const image = catalogImage(descriptor);
     if (image) {
@@ -557,9 +557,11 @@ function renderCatalogDetail(collection) {
 
   if (collection === 'services') {
     const amount = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 2 }).format(item.price.amount);
-    aside.append(detailSection('Örnek paket fiyatı',
+    const verified = item.price.kind === 'verified';
+    aside.append(detailSection(verified ? priceKindLabels.verified : 'Örnek paket fiyatı',
       element('p', `${amount} TL`, 'platform-package-price mb-1'),
-      element('p', 'TBL303 demo paketi için gösterilen örnek ücrettir.', 'mb-0')));
+      element('p', verified ? 'Doğrulanmış olarak işaretlenen yerel içerik kaydı.'
+        : 'TBL303 demo paketi için gösterilen örnek ücrettir.', 'mb-0')));
 
     const projects = content.projects.filter(project => project.serviceId === item.id);
     aside.append(detailSection('İlgili projeler', projects.length

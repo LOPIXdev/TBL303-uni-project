@@ -53,6 +53,17 @@ test('seed navigation and images are available in the build', () => {
   for (const { path } of images) assert.ok(existsSync(new URL(path, dist)), path);
 });
 
+test('catalog management is available only on the three editing routes', () => {
+  for (const route of admin) {
+    const html = readFileSync(new URL(`${route}/index.html`, dist), 'utf8');
+    const management = ['admin/hizmetler', 'admin/projeler', 'admin/birimler'].includes(route);
+    assert.equal(html.includes('data-catalog-form'), management, route);
+    assert.equal(html.includes('admin-content.mjs'), management, route);
+    if (management) assert.match(html, /Paylaşılan sunucu kaydı oluşmaz/);
+  }
+  assert.ok(existsSync(new URL('assets/js/tbl303/catalog-content.mjs', dist)));
+});
+
 test('announcement archive link and published attachments are available in the build', () => {
   const home = readFileSync(new URL('index.html', dist), 'utf8');
   assert.match(home, /href="[^"]*ziyaretci\/duyurular\/index\.html">Daha Fazla<\/a>/);

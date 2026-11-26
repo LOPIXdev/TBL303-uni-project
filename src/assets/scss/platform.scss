@@ -156,6 +156,8 @@
   line-height: 1.2;
 }
 
+.platform-catalog-description { white-space: pre-wrap; }
+
 .tbl303[data-audience='admin'] {
   .pc-sidebar {
     .navbar-wrapper { block-size: 100%; }
@@ -193,6 +195,21 @@
 
     h1 { font-size: clamp(1.65rem, 3vw, 2rem); }
     .table th, .table td { overflow-wrap: anywhere; }
+    [aria-invalid='true'] { border-color: var(--bs-danger); }
+    .form-check-label { overflow-wrap: anywhere; }
+  }
+
+  .platform-admin-dialog {
+    position: fixed;
+    inset: 0;
+    width: min(28rem, calc(100% - 2rem));
+    max-height: calc(100% - 2rem);
+    margin: auto;
+    overflow: auto;
+    overflow-wrap: anywhere;
+
+    &:not([open]) { display: none; }
+    &::backdrop { background: rgba(25, 34, 56, .55); }
   }
 
   .platform-footer {

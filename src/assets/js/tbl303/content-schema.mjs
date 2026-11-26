@@ -26,16 +26,18 @@ export function isDate(value) {
     Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
 }
 
-const text = value => typeof value === 'string' && value.length <= 4000 && value.trim().length > 0;
+export const isContentText = value => typeof value === 'string' && value.length <= 4000 && value.trim().length > 0;
+const text = isContentText;
 const list = validator => value => Array.isArray(value) && value.length <= 100 && Array.from(value).every(validator);
 const nullable = validator => value => value === null || validator(value);
 const oneOf = (...options) => value => options.includes(value);
 const nonNegative = value => Number.isFinite(value) && value >= 0;
 const size = value => Number.isSafeInteger(value) && value >= 0;
 
-const record = fields => value =>
+const record = (fields, optional = {}) => value =>
   value !== null && typeof value === 'object' && !Array.isArray(value) &&
-  Object.keys(value).length === Object.keys(fields).length &&
+  Object.keys(value).every(key => Object.hasOwn(fields, key) || Object.hasOwn(optional, key)) &&
+  Object.entries(optional).every(([key, validate]) => !Object.hasOwn(value, key) || validate(value[key])) &&
   Object.entries(fields).every(([key, validate]) => Object.hasOwn(value, key) && validate(value[key]));
 
 const item = { id: isSlug, slug: isSlug, title: text };
@@ -54,6 +56,13 @@ const link = record({ label: text, path: isRoutePath });
 const menuGroup = record({ label: text, path: isRoutePath, collection: oneOf('services', 'units') });
 const headerLink = value => link(value) || menuGroup(value);
 const featureItem = { ...describedItem, features: list(text), images: list(image) };
+const servicePrice = record({ amount: nonNegative, currency: oneOf('TRY') }, { kind: oneOf('example', 'verified') });
+const service = record({ ...featureItem, price: servicePrice }, { summary: text });
+const projectFields = {
+  ...featureItem, serviceId: isSlug, status: oneOf('planned', 'in-progress', 'completed'), repoUrl: nullable(isHttpsUrl)
+};
+const legacyProject = record({ ...projectFields, isDemo: oneOf(true, false) }, { summary: text });
+const project = record({ ...projectFields, kind: oneOf('demo', 'concept', 'real') }, { summary: text });
 const attachmentTypes = {
   pdf: 'application/pdf', doc: 'application/msword',
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
@@ -98,11 +107,8 @@ const validateShape = record({
     slides: list(isSlug),
     featuredProjects: list(isSlug)
   }),
-  services: list(record({ ...featureItem, price: record({ amount: nonNegative, currency: oneOf('TRY') }) })),
-  projects: list(record({
-    ...featureItem, serviceId: isSlug, status: oneOf('planned', 'in-progress', 'completed'),
-    isDemo: oneOf(true, false), repoUrl: nullable(isHttpsUrl)
-  })),
+  services: list(service),
+  projects: list(value => legacyProject(value) || project(value)),
   units: list(value => legacyUnit(value) || trackedUnit(value)),
   announcements: list(value => announcement(value) || announcementWithSummary(value)),
   about: record({ description: text, mission: text, vision: text }),

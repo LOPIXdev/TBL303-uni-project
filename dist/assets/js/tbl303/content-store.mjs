@@ -36,23 +36,39 @@ export function createContentStore(storage) {
     return storage === undefined ? globalThis.localStorage : storage;
   }
 
-  function read() {
+  function readFrom(target) {
+    const raw = target?.getItem(STORAGE_KEY);
     try {
-      const raw = getStorage()?.getItem(STORAGE_KEY);
       if (raw && raw.length <= MAX_LENGTH) {
         const content = JSON.parse(raw);
         migrateContent(content);
         if (isContent(content)) return content;
       }
     } catch {
-      // Bozuk JSON veya erişilemeyen depolama demo kaynağına döner.
+      // Bozuk JSON demo kaynağına döner.
     }
 
     return createDemoContent();
   }
 
+  function read() {
+    try {
+      return readFrom(getStorage());
+    } catch {
+      return createDemoContent();
+    }
+  }
+
   function update(change) {
-    const draft = read();
+    let target;
+    let draft;
+    try {
+      target = getStorage();
+      if (!target) return false;
+      draft = readFrom(target);
+    } catch {
+      return false;
+    }
     change(draft);
 
     if (!isContent(draft)) throw new TypeError('Demo içerik şeması geçersiz.');
@@ -61,8 +77,6 @@ export function createContentStore(storage) {
     if (raw.length > MAX_LENGTH) throw new RangeError('Demo içerik boyutu sınırı aşıldı.');
 
     try {
-      const target = getStorage();
-      if (!target) return false;
       target.setItem(STORAGE_KEY, raw);
       return true;
     } catch {

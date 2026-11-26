@@ -5,6 +5,7 @@ import { createContentStore, STORAGE_KEY } from '../src/assets/js/tbl303/content
 import { announcementSummary, newestAnnouncements } from '../src/assets/js/tbl303/announcements.mjs';
 import { createFeedbackDraft, feedbackMailto } from '../src/assets/js/tbl303/feedback.mjs';
 import { isContent, isDate, isImagePath, isRoutePath, isSlug } from '../src/assets/js/tbl303/content-schema.mjs';
+import { projectKind, removeCatalogRecord, saveCatalogRecord } from '../src/assets/js/tbl303/catalog-content.mjs';
 
 function memoryStorage() {
   const values = new Map();
@@ -111,6 +112,80 @@ test('storage access and writes can fail without blocking seed reads', () => {
   assert.ok(isContent(store.read()));
   assert.equal(store.update(() => {}), false);
   assert.equal(store.reset(), false);
+  const unreadable = createContentStore({ getItem: fail, setItem: () => assert.fail('Unread content must not be overwritten.') });
+  assert.equal(unreadable.update(() => assert.fail('The edit must not run.')), false);
+});
+
+const serviceForm = {
+  id: 'svc-editor', slug: 'editor-hizmeti', title: 'Editör Hizmeti',
+  summary: 'Kısa açıklama.', description: 'Uzun açıklama.', features: 'Arama\nÖzetleme',
+  images: [{ path: 'assets/images/tbl303/agent.svg', alt: 'Örnek şema' }],
+  amount: '1250,50', priceKind: 'verified', order: '2', featured: true, featurePosition: '1'
+};
+
+test('catalog edits share one store and retain order, homepage selections and detail identities', () => {
+  const storage = memoryStorage();
+  const store = createContentStore(storage);
+  const seed = store.read();
+  const save = (collection, previous, values) => store.update(draft => saveCatalogRecord(draft, collection, previous, values));
+  assert.equal(save('services', null, serviceForm), true);
+  let content = createContentStore(storage).read();
+  const service = content.services[1];
+  assert.equal(service.slug, 'editor-hizmeti');
+  assert.deepEqual(service.price, { amount: 1250.5, currency: 'TRY', kind: 'verified' });
+  assert.equal(content.home.slides[0], service.id);
+  assert.equal(save('services', service, { ...serviceForm, id: 'changed-id', slug: 'changed-slug', title: 'Yeni ad', order: '1' }), true);
+  content = store.read();
+  assert.deepEqual([content.services[0].id, content.services[0].slug, content.services[0].title], [service.id, service.slug, 'Yeni ad']);
+  assert.throws(() => save('services', service, serviceForm), /başka bir sekmede değişti/);
+
+  const project = {
+    ...serviceForm, id: 'prj-editor', slug: 'editor-projesi', serviceId: service.id, status: 'in-progress',
+    kind: 'concept', repoUrl: 'https://example.test/repo'
+  };
+  const unit = {
+    id: 'unit-editor', slug: 'editor-birimi', title: 'Örnek Birim', description: 'Açıklama.',
+    activities: 'Tasarım\nGeliştirme', serviceIds: [service.id]
+  };
+  assert.equal(save('projects', null, project), true);
+  assert.equal(save('units', null, unit), true);
+  content = store.read();
+  assert.equal(content.home.featuredProjects[0], project.id);
+  assert.equal(projectKind(content.projects.at(-1)), 'concept');
+  assert.equal(projectKind(content.projects[0]), 'demo');
+  assert.deepEqual(content.units.at(-1).activities, ['Tasarım', 'Geliştirme']);
+  const remove = (collection, record) => store.update(draft => removeCatalogRecord(draft, collection, record));
+  assert.throws(() => remove('services', content.services[0]), /bir projeye veya birime bağlı/);
+  assert.equal(remove('projects', content.projects.at(-1)), true);
+  assert.ok(!store.read().home.featuredProjects.includes(project.id));
+  assert.throws(() => remove('services', content.services[0]), /bir projeye veya birime bağlı/);
+  assert.equal(remove('units', content.units.at(-1)), true);
+  assert.equal(remove('services', content.services[0]), true);
+  assert.deepEqual(store.read(), seed);
+  assert.equal(store.reset(), true);
+  assert.equal(storage.getItem(STORAGE_KEY), null);
+});
+
+test('catalog validation preserves the minima and rejects invalid fields without committing changes', () => {
+  const storage = memoryStorage();
+  const store = createContentStore(storage);
+  const seed = store.read();
+  const save = (collection, previous, values) => store.update(draft => saveCatalogRecord(draft, collection, previous, values));
+  for (const [override, field] of [
+    [{ title: ' ' }, 'title'], [{ slug: 'Bad Slug' }, 'slug'], [{ slug: seed.projects[0].slug }, 'slug'],
+    [{ id: seed.announcements[0].id }, 'id'], [{ amount: '-20' }, 'amount'], [{ amount: '5.123' }, 'amount'],
+    [{ images: [{ path: 'data:image/png;base64,blob', alt: 'Test' }] }, 'images'], [{ featured: true, featurePosition: '9' }, 'featurePosition']
+  ]) {
+    assert.throws(() => save('services', null, { ...serviceForm, ...override }), { field });
+  }
+  const project = { ...serviceForm, serviceId: seed.services[0].id, status: 'planned', kind: 'real' };
+  assert.throws(() => save('projects', null, { ...project, repoUrl: 'javascript:alert(1)' }), { field: 'repoUrl' });
+  assert.throws(() => save('projects', null, { ...project, serviceId: 'missing', repoUrl: '' }), { field: 'serviceId' });
+  assert.throws(() => save('services', seed.services[0], { ...serviceForm, featured: false }), { field: 'featured' });
+  assert.throws(() => store.update(draft => removeCatalogRecord(draft, 'services', seed.services[0])), /en az üç hizmet/);
+  assert.throws(() => store.update(draft => removeCatalogRecord(draft, 'units', seed.units[0])), /en az üç birim/);
+  assert.equal(storage.getItem(STORAGE_KEY), null);
+  assert.deepEqual(store.read(), seed);
 });
 
 test('version 2 snapshots retain their edits and gain demo status on read', () => {

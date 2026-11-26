@@ -12,8 +12,11 @@
 @@if (page === 'dashboard') {
       <p class="text-muted">@@description</p>
       <div data-page-content></div>
+}@@if (['services', 'projects', 'units'].includes(page)) {
+      <p class="text-muted">@@description</p>
+      @@include('./catalog-manager.html')
 }
-@@if (page !== 'dashboard') {
+@@if (!['dashboard', 'services', 'projects', 'units'].includes(page)) {
       <section class="card mt-3">
         <div class="card-body">
           <h2 class="h5">Hazırlık aşamasında</h2>
