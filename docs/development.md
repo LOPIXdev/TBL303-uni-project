@@ -1,4 +1,12 @@
-# TBL303 v0.0.2 yerel geliştirme
+# TBL303 yerel geliştirme
+
+## Güncel çalışma akışı
+
+- Temiz kurulum için `npm ci`, yerel geliştirme için `npm start` kullanın. Node testleri `node --test tests/content.test.mjs tests/build.test.mjs` ile çalışır.
+- Üretim doğrulamasından önce yerel geliştirme sunucusunu durdurun. Geliştirme izleyicisi ve `npm run build-prod` aynı `dist/` dizinine yazar. Production çıktısında BrowserSync istemcisi ve kaynak haritası yönergeleri bulunmaz.
+- Şablonun otomatik SSH dağıtım iş akışları v0.9.0’da kaldırıldı. Güncel yayın öncesi durum [son denetim raporunda](final-audit.md) yer alır.
+
+## Şablon başlangıcı ve önceki bulgular
 
 Windows üzerinde Node.js `v26.13.1`, npm `11.20.0` ve Git `2.55.0.windows.5` ile doğrulandı.
 

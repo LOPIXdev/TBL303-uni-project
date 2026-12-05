@@ -40,23 +40,14 @@ Mantis Logo is inspired from the insect name - 'Mantises' as they have triangula
 
 ## Getting Started
 
-1. Clone from Github
+TBL303 LOPIX çalışma kopyasının kökünde:
 
-```
-git clone https://github.com/codedthemes/mantis-free-bootstrap-admin-template.git
-```
-
-2. Install packages
-
-```
-yarn
+```powershell
+npm ci
+npm start
 ```
 
-3. Run project
-
-```
-yarn run start
-```
+Terminaldeki `Local` adresinden ziyaretçi sitesini açın. Yönetim paneli aynı adresin `/admin/` yolundadır. Üretim derlemesi ve testler için [geliştirme notlarına](docs/development.md) bakın.
 
 ## Download
 

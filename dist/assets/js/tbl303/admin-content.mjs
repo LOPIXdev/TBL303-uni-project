@@ -73,7 +73,7 @@ function renderList() {
       info.textContent = related.length ? related.join(', ') : 'Hizmet ilişkisi eklenmedi.';
     }
 
-    const actions = element('div', '', 'd-flex flex-wrap gap-2');
+    const actions = element('div', '', 'platform-catalog-actions');
     const edit = button('Düzenle', 'btn btn-sm btn-outline-primary');
     const remove = button('Sil', 'btn btn-sm btn-outline-danger');
     edit.setAttribute('aria-label', record.title + ' kaydını düzenle');

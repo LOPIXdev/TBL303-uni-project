@@ -82,6 +82,22 @@ function plot(body, options) {
   };
 }
 
+function countAxis(peak) {
+  const step = Math.max(1, Math.ceil(peak / 5));
+  const intervals = Math.max(1, Math.ceil(peak / step));
+  return {
+    min: 0, max: intervals * step, tickAmount: intervals, decimalsInFloat: 0,
+    labels: { formatter: value => number.format(Math.round(value)) }
+  };
+}
+
+function categoryLines(label, fallback) {
+  // ApexCharts reads labels as markup in some paths. Exact names remain available in the HTML data table.
+  const safe = label.replace(/[^\p{L}\p{M}\p{N} ()/+-]/gu, ' ').trim() || fallback;
+  const lines = safe.match(/.{1,18}(?:\s+|$)|.{1,18}/gu).map(part => part.trim()).filter(Boolean);
+  return lines.length > 3 ? [...lines.slice(0, 2), lines[2].slice(0, 15) + '…'] : lines;
+}
+
 function distributionPanel(data, { title, description, category, empty }) {
   const { column, body } = panel(title, description);
   let render;
@@ -90,13 +106,11 @@ function distributionPanel(data, { title, description, category, empty }) {
   } else {
     const visible = [...data].sort((a, b) => b.count - a.count).slice(0, barLimit);
     if (data.length > barLimit) body.append(element('p', 'Grafikte en çok projeye sahip 10 kategori gösteriliyor. Tüm kategoriler tabloda yer alır.', 'small text-muted'));
-    // ApexCharts 3 uses some labels in its own markup. The table retains the exact titles.
-    const safeLabel = label => [...label.replace(/[^\p{L}\p{M}\p{N} ()/+-]/gu, ' ').trim()].slice(0, 33).join('') || 'Hizmet';
+    const categories = visible.map(({ label }) => categoryLines(label, category));
     render = plot(body, {
-      type: 'bar', height: Math.max(220, 55 + 40 * visible.length),
-      xaxis: { categories: visible.map(item => safeLabel(item.label)), min: 0, decimalsInFloat: 0,
-        labels: { formatter: value => Number.isInteger(Number(value)) ? number.format(value) : '' } },
-      yaxis: { labels: { maxWidth: 145 } },
+      type: 'bar', height: Math.max(235, 65 + 53 * visible.length),
+      xaxis: { categories, ...countAxis(visible[0].count) },
+      yaxis: { labels: { maxWidth: 144 } },
       series: [{ name: 'Proje adedi', data: visible.map(item => item.count) }],
       styles: { plotOptions: { bar: { horizontal: true, borderRadius: 3 } } }
     });
@@ -126,12 +140,12 @@ function seriesPanel({ statistics }) {
     legend.append(item);
   }
   body.append(legend);
-  const zero = visible.every(entry => entry.values.every(value => value === 0));
+  const peak = Math.max(...visible.flatMap(entry => entry.values));
+  const zero = peak === 0;
   if (zero) body.append(element('p', 'Grafikte gösterilen döneme ait tüm değerler 0 adettir.', 'small text-muted'));
   const render = plot(body, {
     type: 'line', height: 285, xaxis: { categories: labels, tickAmount: Math.min(labels.length, 5), labels: { rotate: 0 } },
-    yaxis: { min: 0, ...(zero ? { max: 1, tickAmount: 1 } : {}),
-      labels: { formatter: value => number.format(value) } },
+    yaxis: countAxis(peak),
     series: visible.map((entry, index) => ({ name: 'Seri ' + (index + 1), data: entry.values })),
     styles: { stroke: { curve: 'straight', width: 2, dashArray: [0, 5, 2, 8, 3, 6] },
       markers: { size: labels.length <= 12 ? 4 : 0 } }

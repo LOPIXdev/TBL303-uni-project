@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Duyuru Yönetimi | TBL303</title>
   <link rel="icon" type="image/png" href="../../assets/images/tbl303/portfolio/lopix-icon.png">
+  <link rel="icon" type="image/png" media="(prefers-color-scheme: dark)" href="../../assets/images/tbl303/portfolio/lopix-icon-dark.png">
   <link rel="stylesheet" href="../../assets/css/style.css">
   <link rel="stylesheet" href="../../assets/css/style-preset.css">
   <link rel="stylesheet" href="../../assets/fonts/inter/inter.css">
@@ -55,7 +56,7 @@
   </header>
 
   <div class="pc-container" data-admin-background>
-    <main class="pc-content platform-admin" id="main-content">
+    <main class="pc-content platform-admin" id="main-content" tabindex="-1">
       <h1>Duyuru Yönetimi</h1>
       <div class="alert alert-info d-flex flex-wrap align-items-center gap-2 justify-content-between">
         <p class="mb-0">Akademik demo. Değişiklikler bu tarayıcıda, bu site adresi için saklanır. Paylaşılan sunucu kaydı oluşmaz.</p>
@@ -63,10 +64,10 @@
       </div>
       <div data-catalog-message role="status" tabindex="-1" hidden></div>
 
-      <dialog class="platform-admin-dialog card" aria-labelledby="catalog-confirm-title" aria-describedby="catalog-confirm-text" data-catalog-confirm>
+      <dialog class="platform-admin-dialog" aria-labelledby="catalog-confirm-title" aria-describedby="catalog-confirm-text" data-catalog-confirm>
         <div class="card-body">
           <h2 class="h5" id="catalog-confirm-title"></h2>
-          <p id="catalog-confirm-text"></p>
+          <p id="catalog-confirm-text" class="mb-3"></p>
           <form method="dialog" class="d-flex flex-wrap gap-2">
             <button type="submit" value="cancel" class="btn btn-outline-secondary" autofocus>İptal</button>
             <button type="submit" value="confirm" class="btn btn-danger" data-catalog-confirm-action></button>
@@ -84,8 +85,8 @@
             <button type="button" class="btn btn-primary" data-catalog-add>Yeni kayıt</button>
           </div>
         </div>
-        <div class="table-responsive">
-          <table class="table align-middle mb-0">
+        <div class="table-responsive" role="region" aria-label="İçerik kayıtları tablosu" tabindex="0">
+          <table class="table align-middle mb-0 platform-manager-table">
             <caption class="visually-hidden">Yönetilen içerik kayıtları</caption>
             <thead>
               <tr><th scope="col">Kayıt</th><th scope="col">Bilgiler</th><th scope="col">İşlemler</th></tr>
@@ -120,7 +121,7 @@
         <div class="row gy-4">
           <div class="col-sm-6 col-lg-5">
             <p class="platform-footer-brand">
-              <img data-footer-logo src="../../assets/images/tbl303/portfolio/lopix-wordmark-light.webp" alt="LOPIX" width="158" height="38" hidden>
+              <img data-footer-logo src="../../assets/images/tbl303/portfolio/lopix-wordmark-light.webp" alt="LOPIX" width="154" height="45" hidden>
               <span data-site-wordmark>LOPIX</span>
             </p>
             <p data-footer-introduction></p>

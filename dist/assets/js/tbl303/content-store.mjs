@@ -4,12 +4,12 @@ import { isContent } from './content-schema.mjs';
 export const STORAGE_KEY = 'tbl303.demo-content';
 const MAX_LENGTH = 128 * 1024;
 
-// Canonical snapshots from the released v2–v4 seeds. User edits stay on the
+// Canonical snapshots from the released v2–v5 seeds. User edits stay on the
 // migration path, even when they still have the original catalog IDs.
 const legacyFactoryFingerprints = new Set([
   '8255:46f2744bd649235', '10186:d8060c5965db1c8d',
   '9808:55f193a6eeed59c6', '11606:1c61f31e9c19dbc5', '12991:6567dc023d03f93d',
-  '12997:96793eed95663876', '13000:ee997c39140e6dc1'
+  '12997:96793eed95663876', '13000:ee997c39140e6dc1', '29093:3750458bf6a5feb'
 ]);
 
 function isLegacyFactoryContent(content) {
@@ -25,11 +25,7 @@ function isLegacyFactoryContent(content) {
 }
 
 function migrateContent(content) {
-  if (content?.schemaVersion === 4) {
-    content.schemaVersion = SCHEMA_VERSION;
-    return;
-  }
-  if (![2, 3].includes(content?.schemaVersion) || !Array.isArray(content.services) ||
+  if (!Array.isArray(content.services) ||
     !Array.isArray(content.projects) || !Array.isArray(content.home?.slides)) return;
 
   const slides = content.home.slides;
@@ -52,7 +48,6 @@ function migrateContent(content) {
   if (content.schemaVersion === 2) {
     content.projects = content.projects.map(project => ({ ...project, isDemo: true }));
   }
-  content.schemaVersion = SCHEMA_VERSION;
 }
 
 export function createContentStore(storage) {
@@ -65,8 +60,12 @@ export function createContentStore(storage) {
     try {
       if (raw && raw.length <= MAX_LENGTH) {
         const content = JSON.parse(raw);
-        if ([2, 3, 4].includes(content?.schemaVersion) && isLegacyFactoryContent(content)) return createDemoContent();
-        migrateContent(content);
+        if ([2, 3, 4, 5].includes(content?.schemaVersion)) {
+          if (isLegacyFactoryContent(content)) return createDemoContent();
+          if (content.schemaVersion < 4) migrateContent(content);
+          content.schemaVersion = SCHEMA_VERSION;
+          content.previousEdition = true;
+        }
         if (isContent(content)) return content;
       }
     } catch {

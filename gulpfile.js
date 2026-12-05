@@ -3,18 +3,11 @@ var gulp = require("gulp");
 var sass = require('gulp-sass')(require('sass'));
 var del = require('del');
 var sourcemaps = require("gulp-sourcemaps");
-var uglify = require("gulp-uglify");
-var sourcemaps = require("gulp-sourcemaps");
-var cssmin = require("gulp-cssmin");
 var merge = require("merge-stream");
-var babel = require("gulp-babel");
-var npmlodash = require("lodash");
-var smushit = require("gulp-smushit");
 var autoprefixer = require("gulp-autoprefixer");
-var cssbeautify = require("gulp-cssbeautify");
 var fileinclude = require("gulp-file-include");
 var browsersync = require("browser-sync");
-var htmlmin = require("gulp-htmlmin");
+const { Transform } = require("node:stream");
 
 // =======================================================
 // -----------   Mantis Theme Configuration  -----------
@@ -30,18 +23,27 @@ const version = 'v2.0.0';
 
 // =======================================================
 
-//  [ scss compiler ] start
-gulp.task("sass", function () {
-  // main style css
-  return gulp
-    .src("src/assets/scss/*.scss")
-    .pipe(sourcemaps.init())
-    .pipe(sass())
-    .pipe(autoprefixer())
-    .pipe(sourcemaps.write())
-    .pipe(gulp.dest("dist/assets/css"));
-});
-//  [ scss compiler ] end
+function compileSass(withSourceMaps) {
+  var styles = gulp.src("src/assets/scss/*.scss");
+  if (withSourceMaps) styles = styles.pipe(sourcemaps.init());
+  styles = styles.pipe(sass()).pipe(autoprefixer());
+  if (withSourceMaps) styles = styles.pipe(sourcemaps.write());
+  return styles.pipe(gulp.dest("dist/assets/css"));
+}
+
+gulp.task("sass", () => compileSass(true));
+gulp.task("sass-prod", () => compileSass(false));
+
+function withoutMissingSourceMaps() {
+  return new Transform({
+    objectMode: true,
+    transform(file, encoding, callback) {
+      const footer = /\r?\n?(?:\/\/[#@]\s*sourceMappingURL=[^\r\n]+|\/\*[#@]\s*sourceMappingURL=[^\r\n]*?\*\/)\s*$/;
+      if (file.isBuffer()) file.contents = Buffer.from(file.contents.toString().replace(footer, "\n"));
+      callback(null, file);
+    }
+  });
+}
 
 //  [ Copy assets ] start
 gulp.task("build", function () {
@@ -58,19 +60,14 @@ gulp.task("build", function () {
       "node_modules/bootstrap/dist/css/bootstrap.min.css",
     ],
   };
-  npmlodash(required_libs).forEach(function (assets, type) {
-    if (type == "css") {
-      gulp.src(assets).pipe(gulp.dest("dist/assets/css/plugins"));
-    } else {
-      gulp.src(assets).pipe(gulp.dest("dist/assets/js/plugins"));
-    }
-  });
- 
-  var cpyassets = gulp
+  const plugins = Object.entries(required_libs).map(([type, sources]) =>
+    gulp.src(sources).pipe(withoutMissingSourceMaps()).pipe(gulp.dest("dist/assets/" + type + "/plugins"))
+  );
+  const assets = gulp
     .src(["src/assets/**/*.*", "!src/assets/scss/**/*.*"])
     .pipe(gulp.dest("dist/assets"));
- 
-  return merge(cpyassets);
+
+  return merge(assets, ...plugins);
 });
 //  [ Copy assets ] end
 
@@ -121,70 +118,13 @@ gulp.task("build-js", function () {
 });
 //  [ build js ] end
 
-//  [ scss compiler ] start
-gulp.task("mincss", function () {
-  // main style css
-  return gulp
-    .src("src/assets/scss/*.scss")
-    .pipe(sass())
-    .pipe(autoprefixer())
-    .pipe(cssbeautify())
-    .pipe(cssmin())
-    .pipe(gulp.dest("dist/assets/css"));
-});
-//  [ scss compiler ] end
-
-//  [ uglify js ] start
-gulp.task("uglify", function () {
-  var layoutjs = gulp
-    .src("src/assets/js/*.js")
-    .pipe(uglify())
-    .pipe(gulp.dest("dist/assets/js"));
-
-  var pagesjs = gulp
-    .src("src/assets/js/pages/*.js")
-    .pipe(babel())
-    .pipe(uglify())
-    .pipe(gulp.dest("dist/assets/js/pages"));
-
-  return merge(layoutjs, pagesjs);
-});
-//  [ uglify js ] end
-
-//  [ minify html ] start
-gulp.task("htmlmin", function () {
-  return gulp
-    .src(htmlEntries)
-    .pipe(
-      fileinclude({
-        context: { ...layout },
-        prefix: "@@",
-        basepath: "@file",
-        indent: true,
-      })
-    )
-    .pipe(
-      htmlmin({
-        collapseWhitespace: true,
-      })
-    )
-    .pipe(gulp.dest("dist"));
-});
-//  [ minify html ] end
-
-//  [ image optimizer ] start
-gulp.task("imgmin", function () {
-  return gulp
-    .src("src/assets/img/**/*.{jpg,png}")
-    .pipe(smushit())
-    .pipe(gulp.dest("dist/assets/img"));
-});
-//  [ image optimizer ] end
-
 //  [ browser reload ] start
 gulp.task("browserSync", function () {
   browsersync.init({
     server: "dist/",
+    listen: "127.0.0.1",
+    ui: false,
+    notify: false,
   });
 });
 //  [ browser reload ] end
@@ -206,7 +146,7 @@ gulp.task("watch", function () {
     .watch("src/html/**/*.html", gulp.series("build-html"))
     .on("change", browsersync.reload);
   gulp
-    .watch("src/doc/**/*.html", gulp.series("build"))
+    .watch("src/assets/{images,fonts}/**/*", gulp.series("build"))
     .on("change", browsersync.reload);
 });
 //  [ watch ] start
@@ -214,21 +154,12 @@ const compile = gulp.parallel("browserSync", "watch");
 //  [ Default task ] start
 gulp.task(
   "default",
-  gulp.series("cleandist", "build", "sass", "build-js", "build-html", "imgmin", compile)
+  gulp.series("cleandist", "build", "sass", "build-js", "build-html", compile)
 );
 //  [ Default task ] end
-
-//  [ watch minify ] start
-gulp.task("watch-minify", function () {
-  gulp.watch("src/assets/scss/**/*.scss", gulp.series("mincss"));
-  gulp.watch("src/assets/js/**/*.js", gulp.series("uglify"));
-  gulp.watch("src/html/**/*.html", gulp.series("htmlmin"));
-  gulp.watch("src/doc/**/*.html", gulp.series("build"));
-});
-//  [ watch minify ] start
 
 // build in production mode
 gulp.task(
   "build-prod",
-  gulp.series("cleandist", "build", "sass", "build-js", "build-html", "imgmin")
+  gulp.series("cleandist", "build", "sass-prod", "build-js", "build-html")
 );

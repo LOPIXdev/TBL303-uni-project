@@ -31,6 +31,11 @@ export function attachmentSlot({ name, path, mimeType }) {
   return typeFor(path ?? name)?.slot;
 }
 
+export function attachmentLabel(file) {
+  const slot = attachmentSlot(file);
+  return attachmentSlots[slot]?.label ?? (file.mimeType.startsWith('image/') ? 'Görsel' : 'Dosya');
+}
+
 export function isPickedAttachment({ name, mimeType, sizeBytes }) {
   const type = typeFor(name);
   return Boolean(type && mimeType === type.mime && sizeBytes > 0 && sizeBytes <= attachmentSlots[type.slot].max);

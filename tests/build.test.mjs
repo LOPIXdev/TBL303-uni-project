@@ -37,6 +37,14 @@ test('all generated routes have Turkish shells and working relative paths', () =
     }
   }
   assert.equal(existsSync(new URL('_partials/', dist)), false);
+  for (const stylesheet of ['style', 'style-preset', 'platform', 'landing']) {
+    const css = readFileSync(new URL(`assets/css/${stylesheet}.css`, dist), 'utf8');
+    assert.doesNotMatch(css, /sourceMappingURL=data:/i);
+  }
+  for (const vendor of ['js/plugins/bootstrap.min.js', 'js/plugins/popper.min.js',
+    'js/plugins/feather.min.js', 'css/plugins/bootstrap.min.css']) {
+    assert.doesNotMatch(readFileSync(new URL(`assets/${vendor}`, dist), 'utf8'), /sourceMappingURL=/);
+  }
   const home = readFileSync(new URL('index.html', dist), 'utf8');
   assert.match(home, /<h1[^>]*>AI Agent Üretim Platformu<\/h1>/);
   for (const module of ['demo-content', 'content-schema', 'content-store', 'render']) {
@@ -55,6 +63,18 @@ test('seed navigation and images are available in the build', () => {
     if (video) assert.ok(existsSync(new URL(video.path, dist)), video.path);
   }
   assert.equal(existsSync(new URL('temp/', dist)), false);
+});
+
+test('BTWIN.0 keeps a static catalog cover and a separate GIF in the project gallery', () => {
+  const { projects } = createDemoContent();
+  const { images } = projects.find(project => project.slug === 'btwin-0');
+  assert.match(images[0].path, /cover\.webp$/);
+  const animation = images.find(image => image.path.endsWith('.gif'));
+  assert.ok(animation);
+  const gif = readFileSync(new URL(animation.path, dist));
+  assert.equal(gif.subarray(0, 6).toString('ascii'), 'GIF89a');
+  assert.deepEqual([gif.readUInt16LE(6), gif.readUInt16LE(8)], [240, 356]);
+  assert.ok(gif.includes('NETSCAPE2.0'));
 });
 
 test('admin forms are built on their own routes and share reset controls', () => {

@@ -382,13 +382,31 @@ test('the previous factory snapshot advances while edited v4 snapshots survive a
   legacy.projects[0].title += ' · Kişisel düzenleme';
   const editedRaw = JSON.stringify(legacy);
   storage.setItem(STORAGE_KEY, editedRaw);
-  const migrated = { ...legacy, schemaVersion: SCHEMA_VERSION };
+  const migrated = { ...legacy, schemaVersion: SCHEMA_VERSION, previousEdition: true };
   assert.deepEqual(store.read(), migrated);
   assert.equal(storage.getItem(STORAGE_KEY), editedRaw);
   assert.equal(store.update(() => {}), true);
   assert.deepEqual(JSON.parse(storage.getItem(STORAGE_KEY)), migrated);
   assert.equal(store.reset(), true);
   assert.deepEqual(store.read(), factory);
+});
+
+test('the previous-edition notice survives saving migrated v5 edits until the user resets', () => {
+  const storage = memoryStorage();
+  const store = createContentStore(storage);
+  const legacy = { ...previousFactory(), schemaVersion: 5 };
+  legacy.services[0].title = 'TEST1';
+  const raw = JSON.stringify(legacy);
+  storage.setItem(STORAGE_KEY, raw);
+  assert.equal(store.read().previousEdition, true);
+  assert.equal(store.read().services[0].title, 'TEST1');
+  assert.equal(storage.getItem(STORAGE_KEY), raw);
+  assert.equal(store.update(draft => { draft.services[0].title = 'Yerel düzenleme'; }), true);
+  assert.equal(createContentStore(storage).read().previousEdition, true);
+  assert.equal(store.read().services[0].title, 'Yerel düzenleme');
+  assert.equal(store.reset(), true);
+  assert.equal(store.read().previousEdition, undefined);
+  assert.equal(store.read().projects.length, 12);
 });
 
 test('project editing supports no images and persists status, captions and local MP4 metadata', () => {

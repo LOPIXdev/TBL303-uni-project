@@ -4,6 +4,8 @@
 @import 'settings/bootstrap-variables';
 @import 'settings/platform-tokens';
 
+html:has(.tbl303) { scroll-padding-block-start: 5.75rem; }
+
 .tbl303 {
   --platform-ink: #{$platform-ink};
   --platform-muted: #{$platform-muted};
@@ -37,6 +39,11 @@
     outline: 3px solid var(--platform-focus);
     outline-offset: 3px;
     box-shadow: none;
+  }
+
+  [tabindex='0']:focus-visible {
+    outline: 3px solid var(--platform-focus);
+    outline-offset: -3px;
   }
 
   .btn-primary, .btn-outline-primary {
@@ -86,8 +93,27 @@
 }
 
 .platform-brand-icon {
-  background: var(--platform-accent);
-  color: white;
+  object-fit: contain;
+  border-radius: 0;
+}
+
+.tbl303[data-pc-theme='dark'] .pc-sidebar {
+  .platform-brand-icon { filter: invert(1); }
+  .platform-wordmark { color: #fff; }
+}
+
+.platform-content-update {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+}
+
+.landing-page .platform-content-update {
+  max-inline-size: 1320px;
+  margin: 1rem auto;
+  inline-size: calc(100% - 2rem);
 }
 
 .platform-icon {
@@ -234,13 +260,40 @@ html:has([data-statistics]) { scrollbar-gutter: stable; }
     position: fixed;
     inset: 0;
     width: min(28rem, calc(100% - 2rem));
+    height: fit-content;
     max-height: calc(100% - 2rem);
     margin: auto;
+    padding: 1.25rem;
+    border: 1px solid var(--platform-border);
+    border-radius: var(--platform-radius);
+    color: var(--platform-ink);
+    background: var(--platform-surface);
     overflow: auto;
     overflow-wrap: anywhere;
 
     &:not([open]) { display: none; }
     &::backdrop { background: rgba(25, 34, 56, .55); }
+  }
+
+  .platform-catalog-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .45rem;
+  }
+
+  @media (max-width: 575.98px) {
+    .platform-manager-table {
+      table-layout: fixed;
+
+      :is(th, td) { padding-inline: .4rem; }
+      th:last-child { width: 6.25rem; }
+    }
+
+    .platform-catalog-actions {
+      display: grid;
+      justify-items: start;
+      .btn { min-height: 36px; }
+    }
   }
 
   .platform-footer {

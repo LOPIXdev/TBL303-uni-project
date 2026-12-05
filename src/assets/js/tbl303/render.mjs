@@ -2,8 +2,9 @@ import { isAnnouncementAsset, isHttpsUrl, isImagePath, isProjectVideoPath, isRou
 import { createContentStore, STORAGE_KEY } from './content-store.mjs';
 import { recordGroups } from './statistics.mjs';
 import { announcementAttachments, announcementSummary, newestAnnouncements } from './announcements.mjs';
+import { attachmentLabel } from './announcement-files.mjs';
 import { createFeedbackDraft, feedbackMailto, isFeedbackRecipient } from './feedback.mjs';
-import { catalogDetails as detailRoutes, legacyUnitSlugs, priceKindLabels, projectKind, projectKindLabels, statusLabels } from './catalog-content.mjs';
+import { catalogDetails as detailRoutes, legacyUnitSlugs, priceKindLabels, statusLabels } from './catalog-content.mjs';
 import { adminPath, homeAnnouncementIntroduction, siteNavigation } from './page-content.mjs';
 
 const siteRoot = new URL('../../../', import.meta.url);
@@ -112,6 +113,23 @@ function renderHeader(nav) {
 
 function renderSharedLayout() {
   const { site } = content;
+  const main = document.querySelector('main');
+  const previousNotice = main?.querySelector('[data-content-update]');
+  if (content.previousEdition && main && !previousNotice) {
+    const notice = element('div', '', 'alert alert-info platform-content-update');
+    notice.dataset.contentUpdate = '';
+    notice.append(element('p', 'Bu tarayıcıda önceki sürümden düzenlenmiş içerik gösteriliyor. Güncel portföye geçmek için varsayılan içeriği geri yükleyebilirsiniz.', 'mb-0'));
+    if (document.body.dataset.audience === 'visitor') {
+      const link = routeLink('Yönetimde geri yükleme seçeneğini aç', adminPath);
+      link.hash = 'main-content';
+      notice.append(link);
+    }
+    const resetControls = main.querySelector('[data-catalog-reset]')?.closest('.alert');
+    if (resetControls) resetControls.after(notice);
+    else main.prepend(notice);
+  } else if (!content.previousEdition) {
+    previousNotice?.remove();
+  }
   for (const node of document.querySelectorAll('[data-site-wordmark]')) node.textContent = site.wordmark;
   for (const link of document.querySelectorAll('[data-brand-link]')) {
     link.setAttribute('aria-label', `${site.wordmark} · ${site.brand}`);
@@ -301,7 +319,7 @@ async function renderAnnouncementAttachment(container, attachment, signal) {
   const row = element('div', '', 'platform-announcement-attachment');
   const status = element('p', 'Dosya yayımlanmadı. Yalnızca ek bilgileri gösteriliyor.', 'mb-0');
   const size = new Intl.NumberFormat('tr-TR').format(attachment.sizeBytes);
-  row.append(element('p', `Ek · ${attachment.name} · ${attachment.mimeType} · ${size} bayt`, 'fw-semibold mb-1'), status);
+  row.append(element('p', `Ek · ${attachment.name} · ${attachmentLabel(attachment)} · ${size} bayt`, 'fw-semibold mb-1'), status);
   container.append(row);
 
   if (!isAnnouncementAsset(attachment.path, attachment.mimeType)) return;
@@ -483,7 +501,7 @@ function projectService(project) {
 }
 
 function projectMeta(project) {
-  return element('p', `${projectKindLabels[projectKind(project)]} · ${statusLabels[project.status]}`, 'platform-project-meta');
+  return element('p', statusLabels[project.status], 'platform-project-meta');
 }
 
 function renderCatalogCards(grid, collection, items, { heading = 'h2', describeImages = false } = {}) {
@@ -496,6 +514,8 @@ function renderCatalogCards(grid, collection, items, { heading = 'h2', describeI
       if (!describeImages) image.alt = '';
       image.loading = 'lazy';
       card.append(image);
+    } else if (collection === 'projects') {
+      card.classList.add('platform-text-project');
     }
 
     const title = element(heading, '', 'h5 mb-2');
@@ -588,16 +608,48 @@ function renderCatalogDetail(collection) {
   }
 
   setDetailHeading(item.title, item.summary ?? item.description);
-  const grid = element('div', '', 'row g-4');
-  const main = element('div', '', 'col-12 col-lg-7 d-grid align-content-start gap-4');
-  const aside = element('div', '', 'col-12 col-lg-5 d-flex flex-column gap-4');
+  const grid = element('div', '', 'row g-3 g-lg-4');
+  const main = element('div', '', 'col-12 col-lg-8 d-grid align-content-start gap-3');
+  const aside = element('div', '', 'col-12 col-lg-4 d-flex flex-column gap-3');
+  const paragraphs = [];
+  if (item.slogan) paragraphs.push(element('p', item.slogan, 'fw-semibold'));
   if (item.summary && item.summary !== item.description) {
-    const paragraphs = [item.slogan && element('p', item.slogan, 'fw-semibold'),
-      element('p', item.description, 'platform-catalog-description mb-0')].filter(Boolean);
-    main.append(detailSection('Açıklama', ...paragraphs));
+    paragraphs.push(element('p', item.description, 'platform-catalog-description mb-0'));
   }
+  if (paragraphs.length) main.append(detailSection('Açıklama', ...paragraphs));
   if (item.features.length) main.append(detailSection('Özellikler', detailList(item.features)));
+  const gallery = element('div', '', 'platform-project-gallery');
+  if (item.images.length === 1) gallery.classList.add('platform-project-gallery-single');
   for (const descriptor of item.images) {
+    if (collection === 'projects' && isImagePath(descriptor.path)) {
+      const frame = element('figure', '', 'card platform-catalog-card overflow-hidden mb-0');
+      const link = element('a', '', 'd-block');
+      link.href = new URL(descriptor.path, siteRoot).href;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.setAttribute('aria-label', `${descriptor.alt} Tam boyutta aç (yeni sekme)`);
+      const showImage = () => {
+        const image = catalogImage(descriptor);
+        image.loading = 'lazy';
+        image.classList.add('platform-detail-image');
+        link.replaceChildren(image);
+      };
+      if (/\.gif$/i.test(descriptor.path)) {
+        const player = element('details');
+        player.append(element('summary', 'Animasyonu oynat', 'px-3 py-2'), link);
+        player.addEventListener('toggle', () => {
+          if (player.open) showImage();
+          else link.replaceChildren();
+        });
+        frame.append(player);
+      } else {
+        showImage();
+        frame.append(link);
+      }
+      if (descriptor.caption) frame.append(element('figcaption', descriptor.caption, 'small text-muted px-3 py-2'));
+      gallery.append(frame);
+      continue;
+    }
     const image = catalogImage(descriptor);
     if (image) {
       image.loading = 'lazy';
@@ -616,7 +668,7 @@ function renderCatalogDetail(collection) {
     video.src = new URL(item.video.path, siteRoot).href;
     video.setAttribute('aria-label', item.video.caption);
     if (isImagePath(item.images[0]?.path)) video.poster = new URL(item.images[0].path, siteRoot).href;
-    main.append(detailSection('Prototip videosu', video, element('p', item.video.caption, 'small text-muted mt-2 mb-0')));
+    gallery.append(detailSection('Prototip videosu', video, element('p', item.video.caption, 'small text-muted mt-2 mb-0')));
   }
 
   if (collection === 'services') {
@@ -637,14 +689,10 @@ function renderCatalogDetail(collection) {
     aside.append(detailSection('Proje durumu', projectMeta(item), ...stage),
       detailSection('İlgili hizmet', routeLink(service.title, detailRoutes.services, service.slug)));
     if (item.technologies?.length) aside.append(detailSection('Teknolojiler', detailList(item.technologies)));
-    if (isHttpsUrl(item.repoUrl)) {
-      const link = element('a', 'Proje deposunu aç');
-      link.href = item.repoUrl;
-      aside.append(detailSection('Proje deposu', link));
-    }
   }
   grid.append(main, aside);
   outlet.append(grid);
+  if (gallery.childElementCount) outlet.append(gallery);
   back.classList.add('mt-4');
   outlet.append(back);
 }

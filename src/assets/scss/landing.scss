@@ -48,6 +48,13 @@ File: style.css
   }
   .navbar-toggler { min-height: 44px; border-color: var(--platform-border); }
 
+  @media (max-width: 1199.98px) {
+    .navbar-collapse {
+      max-block-size: calc(100dvh - 5rem);
+      overflow-y: auto;
+    }
+  }
+
   .navbar-nav {
     --bs-nav-link-color: var(--platform-ink);
     --bs-nav-link-hover-color: var(--platform-accent);
@@ -554,9 +561,33 @@ article.platform-catalog-card .platform-catalog-image {
   border-bottom: 1px solid var(--platform-border);
 }
 
+.platform-text-project { border-top: 3px solid var(--platform-accent); }
+
+.platform-project-gallery {
+  display: grid;
+  align-items: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-block-start: 1.25rem;
+
+  @media (max-width: 767.98px) { grid-template-columns: minmax(0, 1fr); }
+}
+
+.platform-project-gallery-single {
+  grid-template-columns: minmax(0, 1fr);
+  max-inline-size: 54rem;
+
+  &:has(video) { max-inline-size: none; }
+
+  @media (min-width: 768px) {
+    &:has(video) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+}
+
 .platform-detail-image {
   aspect-ratio: auto 16 / 9;
-  max-height: 52rem;
+  max-height: min(36rem, 75vh);
+  border-radius: 0;
 }
 
 .platform-project-video {

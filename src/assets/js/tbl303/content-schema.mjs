@@ -126,7 +126,7 @@ const validateShape = record({
     periods: list(value => typeof value === 'string' && /^\d{4}-\d{2}$/.test(value) && isDate(`${value}-01`)),
     series: list(record({ id: isSlug, label: text, values: list(nonNegative) }))
   })
-});
+}, { previousEdition: oneOf(true) });
 
 const unique = values => new Set(values).size === values.length;
 

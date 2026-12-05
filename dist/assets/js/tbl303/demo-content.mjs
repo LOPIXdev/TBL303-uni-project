@@ -1,4 +1,4 @@
-export const SCHEMA_VERSION = 5;
+export const SCHEMA_VERSION = 6;
 
 export const siteNavigationDefaults = {
   header: [
@@ -107,18 +107,20 @@ const projects = [
     serviceId: 'svc-1',
     kind: 'real',
     status: 'completed',
-    stage: 'Geliştirilmiş Agent prototipi · çekirdek işlevler',
+    stage: 'Geliştirilmiş Agent prototipi',
     summary: "Uzmanlaşmış kişisel AI Agent'larını ortak bağlam ve raporlama mantığında bir araya getiren merkezi orkestrasyon sistemi.",
     description:
-      "C-LOPAI, farklı görevler için geliştirilen kişisel Agent'ları tek bir merkezi bağlam altında değerlendirmek üzere tasarlanmıştır. MINDER, SHAPER, FORCER, FIXER ve HEALER gibi modüller farklı ihtiyaçlara odaklanırken ana Agent günlük sinyalleri, geçmiş notları ve özetleri anlamlandırır. Telegram tabanlı etkileşim ve VPS üzerinde çalışmaya yönelik mimari, kişisel AI sistemlerinin birbirinden kopuk araçlar yerine birlikte gelişen bir ekosistem olarak düşünülmesini sağlar. Temel tasarımda alt Agent çıktıları kontrollü köprüler aracılığıyla bir araya getirilir; tüm modüllerin üretim düzeyinde uçtan uca entegrasyonu veya sürekli erişilebilirliği iddia edilmez.",
+      'C-LOPAI birden çok kişisel Agent’ın ürettiği bilgileri ortak bağlamda toplar. MINDER hatırlatmaları, FORCER çalışma oturumlarını, SHAPER alışkanlık kayıtlarını, FIXER web kontrollerini ve HEALER kişisel notları ele alır. Merkez Agent, günlük sinyalleri ve geçmiş notları Telegram üzerinden gözden geçirmeyi kolaylaştırır. Tasarımda kısa raporlar ve veri köprüleri, uzman Agent’ları bağımsız geliştirirken ortak bir özet oluşturmayı sağlar.',
     features: ['Merkezi bağlam', 'uzman Agent ağı', 'rapor köprüleri', 'günlük kapanış ve arşiv', 'Telegram etkileşimi'],
     technologies: ['LLM', 'Telegram', 'Agent orchestration', 'Markdown/context', 'VPS'],
     images: [
       {
-        path: 'assets/images/tbl303/portfolio/clopai-architecture.svg',
-        alt: 'Merkez Agent ile uzman Agent’lar arasındaki bağlar',
-        caption: 'C-LOPAI tasarımını açıklayan şema.'
-      }
+        path: 'assets/images/tbl303/portfolio/clopai-original-agent-network.png',
+        alt: 'C-LOPAI botunun uzman Agent ağını anlattığı Telegram konuşması.'
+      },
+      
+      { path: 'assets/images/tbl303/portfolio/IMG_7463.PNG', alt: '' }
+      
     ],
     repoUrl: null
   },
@@ -129,10 +131,10 @@ const projects = [
     serviceId: 'svc-1',
     kind: 'real',
     status: 'completed',
-    stage: 'Geliştirilmiş hatırlatıcı prototipi',
+    stage: 'Geliştirilmiş hatırlatma prototipi',
     summary: 'Doğal dilde hatırlatma kuran ve belirlenen zamanda deterministik bildirimler sunan kişisel Agent.',
     description:
-      "MINDER, günlük işlerin ve randevuların basit bir mesajla zamanlanabilmesi fikrinden doğmuştur. Kullanıcı Telegram üzerinden bir hatırlatma isteği iletir; sistem istekteki zamanı ve içeriği ayırarak bir görev kaydı oluşturur. Bildirimin gönderilmesi LLM'in o anda yeni bir cevap üretmesine bağlı kalmayacak biçimde tasarlanmıştır. Bu ayrım, doğal dilin esnekliğini kurallı zamanlama ile birleştirir. Aktif kayıtların listelenmesi ve geçmiş tek seferlik hatırlatmaların temizlenmesi, sade bir kullanım deneyiminin parçasıdır. Tarihsel ekran görüntüleri eski prototip davranışlarını içerir; güncel çekirdeğin hatasız çalıştığına dair garanti vermez.",
+      'MINDER’da hatırlatıcı kurmak için Telegram’da neyi ne zaman hatırlamak istediğinizi yazarsınız. Agent, mesajdaki saat ve görev bilgisini ayırır. Bildirimi ilgili anda kurallı bir zamanlayıcı gönderir. Tek seferlik ve tekrarlı hatırlatmalar listelenebilir. Süresi dolan tek seferlik görevler otomatik olarak temizlenir.',
     features: [
       'Doğal dille zamanlama',
       'tek seferlik ve tekrarlı hatırlatma',
@@ -143,9 +145,14 @@ const projects = [
     technologies: ['Telegram', 'LLM', 'Scheduler', 'State management'],
     images: [
       {
-        path: 'assets/images/tbl303/portfolio/minder-scheduling.svg',
+        path: 'assets/images/tbl303/portfolio/minder-scheduling.png',
         alt: 'Hatırlatma isteğinden zamanlı bildirime uzanan akış',
         caption: 'MINDER hatırlatma tasarımını açıklayan şema.'
+      },
+      {
+        path: 'assets/images/tbl303/portfolio/IMG_7462.PNG',
+        alt: 'ss',
+        caption: 'ekran goruntusu minder '
       }
     ],
     repoUrl: null
@@ -157,23 +164,23 @@ const projects = [
     serviceId: 'svc-1',
     kind: 'real',
     status: 'completed',
-    stage: 'Geliştirilmiş V3 MVP (belge beyanı)',
+    stage: 'V3 MVP',
     summary: 'Akademik çalışma oturumlarını izleyen, süreleri hesaplayan ve LLM destekli çalışma raporları oluşturan Agent.',
     description:
-      'FORCER, öğrencilerin çalışma sürelerini ve molalarını görünür hale getirmek için tasarlanmış hibrit bir akademik takip sistemidir. Başlatma, mola, devam ve bitirme gibi komutlar kurallı state yönetimiyle işlenirken LLM katmanı günlük verileri yorumlamak ve bir sonraki çalışma adımına yönelik öneri üretmek için kullanılır. Gün sonu raporları, ders bazında süre ve odak dağılımını anlaşılır biçimde sunmayı amaçlar. V3 tanıtım belgesinde temel oturum akışı ve raporlama kullanılabilir MVP olarak aktarılmıştır. C-LOPAI için oluşturulan bridge çıktıları da akademik sinyallerin daha geniş Agent ekosistemine aktarılması için geliştirilmiştir.',
+      'FORCER çalışma oturumlarını başlatma, mola verme, devam etme ve bitirme komutlarıyla takip eder. Kurallı bir durum makinesi süreleri hesaplarken LLM, çalışma verilerinden günlük özetler ve sonraki oturuma yönelik öneriler hazırlar. V3 MVP’nin oturum ve raporlama akışı, derslere ayrılan zamanı görünür kılar. C-LOPAI veri köprüsü, çalışma sinyallerini diğer kişisel Agent’larla bir araya getirir.',
     features: ['Oturum başlatma/bitirme', 'mola ve devam', 'süre hesaplama', 'günlük ve haftalık rapor', 'LLM koçluğu', 'bridge çıktısı'],
     technologies: ['OpenClaw', 'LLM', 'state machine', 'Agent bridge'],
     images: [
       {
-        path: 'assets/images/tbl303/portfolio/forcer-controls.webp',
-        alt: 'Renkli düğmeleri olan çalışma oturumu prototip kutusu',
-        caption: 'FORCER donanım denemesinden kırpılmış kare.'
+        path: 'assets/images/tbl303/portfolio/forcer-video-still.png',
+        alt: 'FORCER deneme videosundaki LED halkası ve devre kartı',
+        caption: 'Korunan FORCER videosundan tam bir kare.'
       }
     ],
     repoUrl: null,
     video: {
       path: 'assets/images/tbl303/portfolio/forcer-circuit.mp4',
-      caption: 'FORCER devre denemesinden sessiz ve kırpılmış kısa kesit.'
+      caption: 'FORCER devre denemesinden kısa kesit.'
     }
   },
   {
@@ -183,18 +190,21 @@ const projects = [
     serviceId: 'svc-1',
     kind: 'real',
     status: 'completed',
-    stage: 'Geliştirilmiş takip prototipi',
+    stage: 'Geliştirilmiş alışkanlık takibi prototipi',
     summary: 'Doğal dil ve giyilebilir arayüzlerle günlük alışkanlık kayıtlarını yapılandıran hibrit kişisel Agent.',
     description:
-      'SHAPER, günlük alışkanlıkların uzun formlar yerine kısa mesajlar ve hızlı cihaz etkileşimleriyle kaydedilmesini hedefler. Kural tabanlı kayıt komutları LLM çağrısından ayrılır; doğal dildeki yemek açıklamaları ve raporlama gibi daha esnek işlerde AI desteğinden yararlanılır. Telegram arayüzü ve fiziksel akıllı saat prototipi, aynı takip deneyimine farklı erişim noktaları sağlar. Tarihsel teknik belgelerde OpenClaw eklentisi ve JSON/JSONL tabanlı veri kayıtları aktarılmıştır. C-LOPAI ile rapor paylaşımı daha büyük sistemin tasarım yönüdür. Bu ürün tıbbi öneri veya klinik fayda iddiası sunmaz.',
+      'SHAPER, alışkanlıkları Telegram’da kısa mesajlarla veya akıllı saatte birkaç dokunuşla kaydetmeyi kolaylaştırır. Belirli komutlar kurallı olarak işlenir. Yapay zekâ, serbest biçimli kayıtları yorumlamaya ve bunları özetlemeye yardımcı olur. Wear OS prototipi bilekten hızlı erişim sunar. Yerel JSON ve JSONL kayıtları, dönemsel özetler ile C-LOPAI’a rapor aktarımı için temel oluşturur.',
     features: ['Doğal dilde kayıt', 'kurallı komut işleme', 'günlük/haftalık özet', 'yerel yapılandırılmış veri', 'Wear OS prototipi'],
     technologies: ['OpenClaw', 'Telegram', 'Wear OS', 'JSON/JSONL', 'LLM'],
     images: [
       {
-        path: 'assets/images/tbl303/portfolio/shaper-watch.webp',
-        alt: 'SHAPER kontrol düğmelerini gösteren akıllı saat',
-        caption: 'Fiziksel Wear OS prototipi.'
-      }
+        path: 'assets/images/tbl303/portfolio/shaper-original-watch-controls.png',
+        alt: 'SHAPER akıllı saat prototipinin kontrol ekranı.'
+      },
+      { path: 'assets/images/tbl303/portfolio/shaper-original-watch-start.webp', alt: 'SHAPER akıllı saat prototipinin başlangıç ekranı.' },
+      { path: 'assets/images/tbl303/portfolio/shaper-original-watch-record.webp', alt: 'SHAPER akıllı saat prototipinin kayıt ekranı.' },
+      { path: 'assets/images/tbl303/portfolio/shaper-original-watch-response.webp', alt: 'SHAPER akıllı saat prototipinin yanıt ekranı.' },
+      { path: 'assets/images/tbl303/portfolio/IMG_7464.PNG', alt: 'eski ekran goruntusu' }
     ],
     repoUrl: null
   },
@@ -205,10 +215,10 @@ const projects = [
     serviceId: 'svc-1',
     kind: 'real',
     status: 'completed',
-    stage: 'Geliştirilmiş kişisel asistan prototipi',
+    stage: 'Geliştirilmiş kişisel not asistanı prototipi',
     summary: 'Kişisel notları, düşünce temalarını ve uzun dönem bağlamı düzenlemeye odaklanan AI farkındalık asistanı.',
     description:
-      'HEALER, günlük notların ve konuşmalarda öne çıkan temaların düzenli biçimde gözden geçirilebilmesini amaçlayan kişisel bir asistan tasarımıdır. Konuşma bağlamını koruma, tekrar eden temaları belirleme ve kullanıcıya kendi düşüncelerini daha okunabilir bir biçimde sunma üzerine kuruludur. Proje, uzun dönem hafıza ve bilgiyle desteklenen yanıt üretimi gibi AI mimarisi fikirlerini inceler. Kullanıcı mahremiyeti nedeniyle özel konuşmalar, kişisel kayıtlar ve tarihsel bilgi arşivleri portföye dahil edilmez. HEALER terapi, teşhis, tedavi veya profesyonel sağlık hizmeti değildir; bu sınır sayfada görünür tutulmalıdır.',
+      'HEALER, konuşma ve günlük notlarda tekrar eden temaları fark etmeye yardımcı olan bir kişisel not asistanıdır. Önceki bağlamı kullanarak notları bir araya getirir ve gözden geçirmeye uygun özetler hazırlar. Uzun dönem hafıza tasarımı, ilgili notları bulmaya ve yeni kayıtlarla ilişkilendirmeye odaklanır. Projenin kapsamı kişisel notların düzenlenmesi ve öz değerlendirmedir. Terapi, teşhis ve tedavi kapsam dışındadır.',
     features: [
       'Konuşma bağlamı',
       'not ve tema düzenleme',
@@ -219,9 +229,14 @@ const projects = [
     technologies: ['LLM', 'Telegram', 'context/memory', 'bilgi destekli yanıt tasarımı'],
     images: [
       {
-        path: 'assets/images/tbl303/portfolio/healer-notes.svg',
+        path: 'assets/images/tbl303/portfolio/healer-notes.png',
         alt: 'Kişisel notları tema ve özet adımlarına bağlayan şema',
         caption: 'HEALER not düzenleme yaklaşımının temsili şeması.'
+      },
+      {
+        path: 'assets/images/tbl303/portfolio/IMG_7466.PNG',
+        alt: '--',
+        caption: 'ekran gpruntusu'
       }
     ],
     repoUrl: null
@@ -233,10 +248,10 @@ const projects = [
     serviceId: 'svc-1',
     kind: 'real',
     status: 'in-progress',
-    stage: 'Geliştirilmiş ilk nesil bot, yeni nesil sistem geliştirme/vizyonu',
+    stage: 'İlk nesil bot geliştirildi · Yeni nesil tasarım sürüyor',
     summary: 'Akademik veriyi ve kişisel bağlamı birleştiren, ders planlaması ve kariyer karar desteği için geliştirilmiş AI asistanı.',
     description:
-      "PACE (Pace Academic & Career Executive), akademik karar yorgunluğunu azaltmak için başlayan modüler bir asistan projesidir. İlk nesil Python tabanlı Telegram botu, Notion'dan ders ve plan verileri almayı ve yerel Markdown bağlamını DeepSeek modeline iletmeyi hedefleyen asenkron servis yapısıyla geliştirilmiştir. Doğal dilin yanı sıra `/bugun` ve `/ders` gibi kısayollar bulunur. Yeni nesil GPT tabanlı sistem tasarımı ise not ortalaması senaryoları, ders önceliklendirme ve uzun vadeli akademik/kariyer hedeflerini kapsar. Bu iki nesil aynı anda çalışan tek bir ürün olarak gösterilmez. Kişisel akademik veriler yayımlanmaz.",
+      'PACE, öğrencilerin ders ve kariyer planlarını gözden geçirmesine yardımcı olmak için geliştirildi. İlk nesil Telegram botu, Python ile Notion ders verilerini ve yerel Markdown notlarını bir araya getirir. Günlük plan ve dersler doğal dille ya da /bugun ve /ders kısayollarıyla sorulabilir. Yeni nesil tasarım, not ortalaması senaryoları, ders öncelikleri ve uzun vadeli kariyer planlaması üzerine kurulu.',
     features: [
       'Notion bağlamı',
       'Telegram komutları',
@@ -248,9 +263,14 @@ const projects = [
     technologies: ['Python 3.10+', 'python-telegram-bot', 'Notion SDK', 'DeepSeek/OpenAI SDK (ilk nesil)', 'GPT (yeni nesil)'],
     images: [
       {
-        path: 'assets/images/tbl303/portfolio/pace-planning.svg',
+        path: 'assets/images/tbl303/portfolio/pace-planning.png',
         alt: 'Ders verisini plan ve hatırlatma adımlarına bağlayan şema',
         caption: 'PACE ilk nesil prototipinin veri akışı.'
+      },
+      {
+        path: 'assets/images/tbl303/portfolio/IMG_7467.PNG',
+        alt: 'Ders verisini plan ',
+        caption: 'PACE SS eski1.'
       }
     ],
     repoUrl: null
@@ -262,10 +282,10 @@ const projects = [
     serviceId: 'svc-2',
     kind: 'real',
     status: 'in-progress',
-    stage: 'Aktif geliştirme / UX ve son doğrulamalar (kullanıcı beyanı: teknik çekirdek tamamlandı)',
+    stage: 'Teknik çekirdek hazır · Kullanıcı deneyimi geliştiriliyor',
     summary: 'Günlük yaşamın küçük parçalarını gerçekleştiği anda yakalayıp kişisel bir zaman çizelgesinde birleştiren AI destekli günlük.',
     description:
-      "Daymote, gün sonunda bütün yaşananları yeniden hatırlamak yerine küçük anları oluştuğu anda kaydetmeye odaklanan bağımsız bir kişisel günlük ürünüdür. Ürün tasarımı; ses, metin, fotoğraf ve video gibi farklı kayıt türlerini mobil, masaüstü ve giyilebilir cihaz deneyimlerinde ortak bir kişisel arşive taşır. Original Timeline ham içeriği korumayı, Refined Journal ise kullanıcıya kendi anlatımını daha okunabilir hale getirme seçeneği sunmayı amaçlar. Yapay zekâ bir yazar değil, anlamı değiştirmeyen editör rolündedir: AI edits your words. It never writes your life. DropI ile ortak teknik kökenden yararlanan ancak bağımsız ürün kimliği taşıyan Daymote'un teknik çekirdeği kullanıcı beyanına göre geliştirilmiştir; bütün planlanan medya ve cihaz akışlarının tamamlandığı bu dokümanla doğrulanmış değildir.",
+      'DAYMOTE, küçük anları yaşandıkları anda kaydetmek ve günün akışını daha sonra hatırlamak için tasarlanmış kişisel bir günlük. Original Timeline kayıtları ilk hâliyle saklar. Refined Journal, kullanıcının anlatımını koruyarak daha okunaklı bir metin hazırlamaya yardımcı olur. Teknik çekirdeğin ardından web, mobil ve giyilebilir cihazlarda ses, metin, fotoğraf ve video kaydetme deneyimleri geliştiriliyor.',
     features: [
       'Ses/metin ve multimedya kayıt tasarımı',
       'kronolojik kişisel arşiv',
@@ -281,11 +301,10 @@ const projects = [
       'LLM editör (mevcut gerçek stack ve özellikler bağımsız doğrulanmadı)'
     ],
     images: [
-      {
-        path: 'assets/images/tbl303/portfolio/daymote-timeline.webp',
-        alt: 'DAYMOTE arayüzünde boş Original Timeline ve Refined Journal sekmeleri',
-        caption: 'DAYMOTE geliştirme arayüzü.'
-      }
+      { path: 'assets/images/tbl303/portfolio/daymote-original-timeline.webp', alt: 'DAYMOTE boş zaman çizelgesi.' },
+      { path: 'assets/images/tbl303/portfolio/daymote-original-sign-in.webp', alt: 'DAYMOTE çalışma alanı giriş ekranı.' },
+      { path: 'assets/images/tbl303/portfolio/daymote-original-text-entry.webp', alt: 'DAYMOTE Türkçe metin kaydı örneği.' },
+      { path: 'assets/images/tbl303/portfolio/daymote-original-audio-entry.webp', alt: 'DAYMOTE ses kaydı ayrıntısı.' }
     ],
     repoUrl: null,
     slogan: 'Little moments. A whole life.'
@@ -297,11 +316,11 @@ const projects = [
     serviceId: 'svc-2',
     kind: 'real',
     status: 'archived',
-    stage: 'Tarihsel proje / mühendislik retrospektifi (arşiv)',
+    stage: 'Mühendislik retrospektifi',
     summary:
       'WhatsApp tabanlı AI yaşam asistanı girişiminden, sürdürülebilir yazılım mimarisi üzerine bir mühendislik deneyimine dönüşen proje.',
     description:
-      'VERA, beslenme ve alışkanlık takibini doğal mesajlaşma yoluyla daha kolay hale getirmek amacıyla başlatılmış bir AI ürün girişimidir. İlk yaklaşım WhatsApp üzerinden kişisel profil, beslenme kayıtları, bağlam hafızası ve raporlama gibi özellikleri bir araya getirmeyi hedeflemiştir. Farklı prototipler, mimari değişiklikler ve hata ayıklama çalışmaları sonrasında ilk girişim hedeflenen ticari ürün sonucuna ulaşmamıştır. Bu süreç, kapsam yönetimi, teknik borç, doğrulama ve sürdürülebilir mimari konusunda önemli bir mühendislik deneyimine dönüşmüştür. VERA G, aynı fikirlerin hazır AI araçları ve daha sade bir kişisel iş akışı ile yeniden değerlendirilmesi yönünde ayrı bir gelişim yaklaşımıdır; eski VERA ile aynı tamamlanmış ürün olarak sunulmaz.',
+      'VERA, beslenme ve alışkanlıkların WhatsApp üzerinden doğal dille takip edilmesini amaçlayan bir ürün girişimiydi. İlk prototipler, kişisel profil, mesajla kayıt, bağlam hafızası ve raporlamayı aynı akışta topladı. VERA ticari ürüne dönüşmeden arşivlendi. Prototipler, kapsam yönetimi, teknik borç ve sürdürülebilir mimari üzerine bir mühendislik deneyimine dönüştü. VERA G, bu deneyimden doğan daha sade bir kişisel iş akışı araştırması.',
     features: [
       'WhatsApp prototip deneyimi',
       'doğal dilde profil/kayıt fikri',
@@ -312,11 +331,11 @@ const projects = [
     ],
     technologies: ['WhatsApp', 'LLM', 'conversational UX', 'context', 'retrospective'],
     images: [
-      {
-        path: 'assets/images/tbl303/portfolio/vera-onboarding.webp',
-        alt: 'Tarihsel VERA WhatsApp prototipinin karşılama ekranı',
-        caption: 'VERA arşivinden ayıklanmış karşılama ekranı.'
-      }
+      { path: 'assets/images/tbl303/portfolio/vera-original-onboarding.png', alt: 'VERA WhatsApp prototipinin karşılama konuşması.' },
+      { path: 'assets/images/tbl303/portfolio/vera-original-onboarding.webp', alt: 'VERA WhatsApp prototipinin karşılama konuşması.' },
+      { path: 'assets/images/tbl303/portfolio/IMG_5373.PNG', alt: 'VERA WhatsApp prototipinin karşılama konuşması.' },
+      { path: 'assets/images/tbl303/portfolio/IMG_5333.PNG', alt: 'VERA WhatsApp prototipinin karşılama konuşması.' },
+      { path: 'assets/images/tbl303/portfolio/IMG_5283.PNG', alt: 'VERA WhatsApp prototipinin karşılama konuşması.' }
     ],
     repoUrl: null
   },
@@ -327,10 +346,10 @@ const projects = [
     serviceId: 'svc-2',
     kind: 'real',
     status: 'in-progress',
-    stage: 'Tasarımı tamamlanmış AI öğrenme iş akışı / geliştirme',
+    stage: 'Öğrenme akışı tasarlandı · Entegrasyonlar geliştiriliyor',
     summary: 'Doğal İngilizce konuşmalarını kişiselleştirilmiş öğrenme döngüsüne dönüştüren sesli AI ve Notion tabanlı sistem.',
     description:
-      'ENGRAM, İngilizce öğrenimini geleneksel ders biçiminden çıkarıp doğal konuşmanın içine yerleştirmek için tasarlanmıştır. Sesli AI etkileşimi sırasında kullanıcı yeni kelimeleri veya ifade etmek istediği fikirleri işaretleyebilir. Oturum sonrası kanıta dayalı analiz, kelime kayıtları ve bir sonraki oturum için öneriler oluşturmayı hedefler. Notion, uzun dönem öğrenme belleği ve oturum analizlerinin düzenli tutulması için kullanılır. Tasarım, kullanıcının kendi sözleri ile AI tarafından oluşturulan örnekleri ayırmayı, transkript hatalarını dikkate almayı ve tekrar eden örüntülere öncelik vermeyi öngörür. Sistem planı ve export protokolü ayrıntılıdır; bütün entegrasyonların çalışma durumu bu kaynaklardan bağımsız doğrulanmamıştır.',
+      'ENGRAM, İngilizce pratiğini doğal konuşmanın içine yerleştirir. Tasarlanan akışta kullanıcı konuşma sırasında yeni bir kelimeyi veya anlatmak istediği bir fikri işaretleyebilir. Oturum sonrasında öne çıkan örnekler, kelimeler ve bir sonraki konuşma için öneriler Notion’da düzenlenir. Kullanıcının kendi ifadeleriyle örnek yanıtları ayrı tutan kayıt düzeni, tekrar eden güçlükleri ve ilerlemeyi izlemeye odaklanır.',
     features: [
       'Sesli pratik',
       'kelime/fikir işaretleme',
@@ -340,7 +359,7 @@ const projects = [
       'uzun vadeli gelişim profili'
     ],
     technologies: ['ChatGPT Live', 'LLM', 'Notion', 'session protocol', 'evidence-based learning'],
-    images: [],
+    images: [{ path: 'assets/images/tbl303/portfolio/og.png', alt: 'engram logo' }],
     repoUrl: null
   },
   {
@@ -350,10 +369,10 @@ const projects = [
     serviceId: 'svc-2',
     kind: 'concept',
     status: 'planned',
-    stage: 'Konsept + donanım ön doğrulaması (PoC; tam entegrasyon beklemede)',
+    stage: 'Bluetooth ses ön denemesi tamamlandı',
     summary: 'Kişisel yapay zekâya ses ve giyilebilir cihazlar üzerinden daha doğal erişim sağlayan arayüz araştırması.',
     description:
-      "LUMA, kullanıcı ile kişisel AI sistemi arasındaki etkileşimi telefon ekranının dışına taşımayı hedefleyen giyilebilir arayüz konseptidir. Bir akıllı gözlük veya saat üzerinden sesli iletişim, doğru kişisel bağlama ulaşma ve gerektiğinde görsel etkileşim fikirlerini araştırır. İlk fiziksel denemede Bluetooth ses iletişimi ön doğrulaması yapılmıştır; bu, bağımsız bir LUMA uygulamasının, kamera entegrasyonunun veya tüm otomasyonların tamamlandığı anlamına gelmez. Mimari tasarım iOS, Android, Wear OS ve ChatGPT tabanlı deneyimleri değerlendirir; geliştirici erişimi ve donanım olgunluğu gelecekteki entegrasyonun önemli koşullarıdır. LUMA'nın temel amacı, AI'a erişmek için devam eden işi bırakma ihtiyacını azaltmaktır.",
+      'LUMA, kişisel yapay zekâya erişimi telefon ekranının dışına taşımayı amaçlayan giyilebilir bir arayüz araştırması. İlk donanım denemesinde akıllı gözlük üzerinden Bluetooth ses bağlantısı doğrulandı. Sonraki tasarım adımları, sesli etkileşimi kişisel bağlamla birleştirmeyi ve saat, gözlük ile mobil cihazlarda görsel etkileşimi incelemeyi kapsıyor.',
     features: [
       'Ses öncelikli giyilebilir arayüz',
       'Bluetooth ses ön doğrulaması',
@@ -363,15 +382,11 @@ const projects = [
     ],
     technologies: ['Wearable Computing', 'Bluetooth', 'ChatGPT', 'iOS/Android/Wear OS', 'Hardware PoC'],
     images: [
+      { path: 'assets/images/tbl303/portfolio/luma-original-companion-app.webp', alt: 'LUMA araştırmasında kullanılan fiziksel akıllı gözlük.' },
       {
-        path: 'assets/images/tbl303/portfolio/luma-glasses.webp',
-        alt: 'Ön doğrulamada kullanılan akıllı gözlüğün yakından görünümü',
-        caption: 'LUMA araştırmasında kullanılan fiziksel akıllı gözlük.'
-      },
-      {
-        path: 'assets/images/tbl303/portfolio/luma-case.webp',
-        alt: 'Akıllı gözlüğün turuncu taşıma kılıfı',
-        caption: 'Donanım denemesinden kırpılmış görüntü.'
+        path: 'assets/images/tbl303/portfolio/luma-original-glasses.webp',
+        alt: 'Gözlüğün yardımcı uygulamasındaki örnek görsel sohbet.',
+        caption: 'Donanım denemesinde kullanılan yardımcı uygulama.'
       }
     ],
     repoUrl: null,
@@ -384,10 +399,10 @@ const projects = [
     serviceId: 'svc-3',
     kind: 'real',
     status: 'completed',
-    stage: 'Geliştirilmiş kontrollü otomasyon prototipi',
+    stage: 'Geliştirilmiş otomasyon prototipi',
     summary: 'Doğal dilde verilen web takip isteklerini kontrollü görevlere dönüştüren ve güvenli okuma testleri yapan Agent.',
     description:
-      "FIXER, tekrar eden web kontrollerini daha düzenli hale getirmek için geliştirilen kişisel otomasyon asistanıdır. Kullanıcı bir takip isteği ilettiğinde sistem görev türü, kaynak, tarih aralığı ve kontrol koşullarını anlamlandırmayı hedefler. Mevcut prototipin uçuş fiyat takibi görev taslağı, kullanıcı onayı, mükerrer kayıt kontrolü ve izinli URL'lerde read-only browser testi gibi işlevleri belgelenmiştir. Tarihsel Telegram örneklerinde web kaynaklarından bilgi getirme ve erişim engelini bildirme davranışları görülür. Sistem satın alma, rezervasyon, ödeme, hesaba giriş veya bot korumasını aşma iddiası taşımaz. Düzenli izleme, izin ve doğrulama gerektiren ayrı bir görev aşamasıdır.",
+      'FIXER, tekrar eden web kontrollerini doğal dille tarif edilen görevlere dönüştürür. Prototip görev türünü, kaynağı, tarihi ve kontrol koşullarını bir taslakta toplar. Kullanıcı onayından sonra mükerrer kayıt kontrolü yapar ve izinli bağlantılarda salt okunur denemeler yürütür. İlk örnekler arasında uçuş fiyatı takip taslağı, kaynağıyla birlikte yanıt verdiği sorgular ve erişim engeli bildirimleri bulunuyor.',
     features: [
       'Doğal dilden görev taslağı',
       'insan onayı',
@@ -399,9 +414,13 @@ const projects = [
     technologies: ['LLM', 'browser automation', 'allowlist', 'workflow', 'human-in-the-loop'],
     images: [
       {
-        path: 'assets/images/tbl303/portfolio/fixer-task.svg',
+        path: 'assets/images/tbl303/portfolio/fixer-original-telegram.png',
+        alt: 'FIXER botunun kaynak gösterdiği tarihsel Telegram konuşması.'
+      },
+      {
+        path: 'assets/images/tbl303/portfolio/IMG_7465.PNG',
         alt: 'Kullanıcı onayından salt okunur kaynak kontrolüne giden görev akışı',
-        caption: 'FIXER çalışmasını açıklayan temsili şema.'
+        caption: 'ekrangoruntu fixer.'
       }
     ],
     repoUrl: null
@@ -413,11 +432,11 @@ const projects = [
     serviceId: 'svc-3',
     kind: 'concept',
     status: 'in-progress',
-    stage: 'Aktif veri toplama / uzun vadeli araştırma',
+    stage: 'Veri toplama sürüyor · Uzun vadeli araştırma',
     summary:
       'Yaklaşık 15 yıllık dijital ayak izini güvenli bir kişisel bilgi arşivine dönüştürerek gelecekteki dijital ikiz araştırmalarına hazırlayan proje.',
     description:
-      'BTWIN.0, bir insanın yıllar içinde biriktirdiği dijital izlerin gelecekte kişiselleştirilmiş yapay zekâ sistemleri açısından nasıl anlamlandırılabileceği sorusuyla başlatılmış uzun vadeli bir araştırma projesidir. İlk aşamada belgeler, notlar, dijital kayıtlar ve medya gibi kaynakların kontrollü biçimde toplanması, kaynak ve tarih bilgisinin korunması ve kişisel veri arşivinin oluşturulması hedeflenir. Kullanıcının beyanına göre yaklaşık 15 yıllık dönemi kapsayan veri toplama çalışmaları başlamış ve 50 GB üzerinde veri birikmiştir; hacim bağımsız ölçülmemiştir. İleriki aşamalar çevrimdışı AI ile analiz, filtreleme, semantik indeksleme, zamansal bilgi belleği ve izole saklama tasarımlarını kapsar. Uzun vadeli vizyon, uygun teknoloji ve etik koşullar oluştuğunda kişisel bilgiye dayalı bir AI dijital ikizi geliştirmektir. Bu hedef, tamamlanmış bir klon, bilinç aktarımı veya eğitilmiş model anlamına gelmez. Üçüncü kişilerin verileri için izin ve veri minimizasyonu gözetilir; gerçek arşiv içeriği yayımlanmaz.',
+      'BTWIN.0, yaklaşık 15 yıllık dijital izi düzenli bir kişisel bilgi arşivinde bir araya getiren uzun vadeli bir araştırma. İlk aşamada belgeler, notlar ve medya, kaynak ve tarih bilgileri korunarak toplanıyor. Proje sahibinin beyanına göre arşiv 50 GB’ı geçti. Sonraki hedefler yerel yapay zekâ ile sınıflandırma, semantik arama ve izole saklama. Uzun vadeli araştırma, bu kişisel bilgi temelinin etik ve teknik koşullar sağlandığında bir dijital ikiz modeline nasıl kaynaklık edebileceğini inceliyor.',
     features: [
       'Aktif veri toplama',
       'tarihsel arşiv düzeni',
@@ -428,6 +447,8 @@ const projects = [
     ],
     technologies: ['Offline AI', 'data engineering', 'semantic indexing', 'digital twin research', 'privacy-by-design'],
     images: [
+      { path: 'assets/images/tbl303/portfolio/btwin-0-animation-cover.webp', alt: 'BTWIN.0 kavramsal animasyonunun ilk karesi.' },
+      { path: 'assets/images/tbl303/portfolio/btwin-0-animation.gif', alt: 'BTWIN.0 dijital ikiz araştırmasının kavramsal animasyonu.' },
       {
         path: 'assets/images/tbl303/portfolio/btwin-0-archive.svg',
         alt: 'Veri kaynaklarından düzenli kişisel arşive uzanan akış',

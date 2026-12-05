@@ -1,5 +1,5 @@
 import { button, element } from './admin-ui.mjs';
-import { attachmentSlot, attachmentSlots, readAttachmentMetadata } from './announcement-files.mjs';
+import { attachmentLabel, attachmentSlot, attachmentSlots, readAttachmentMetadata } from './announcement-files.mjs';
 import { announcementAttachments, editableAnnouncementAttachments } from './announcements.mjs';
 import { CatalogFieldError } from './catalog-content.mjs';
 
@@ -46,7 +46,7 @@ export function attachmentFields(record) {
     function describe() {
       remove.hidden = !current && !pending;
       info.textContent = current
-        ? current.name + ' · ' + current.mimeType + ' · ' + sizes.format(current.sizeBytes) + ' bayt'
+        ? current.name + ' · ' + attachmentLabel(current) + ' · ' + sizes.format(current.sizeBytes) + ' bayt'
         : 'Ek seçilmedi.';
     }
 
@@ -149,7 +149,7 @@ export function attachmentFields(record) {
   if (legacy) {
     const previous = element('div', '', 'mt-3');
     const remove = button('Önceki eki kaldır', 'btn btn-sm btn-outline-danger');
-    previous.append(element('p', 'Önceki ek · ' + legacy.name + ' · ' + legacy.mimeType + ' · ' +
+    previous.append(element('p', 'Önceki ek · ' + legacy.name + ' · ' + attachmentLabel(legacy) + ' · ' +
       sizes.format(legacy.sizeBytes) + ' bayt', 'small mb-1'), remove);
     remove.addEventListener('click', () => {
       legacy = undefined;
