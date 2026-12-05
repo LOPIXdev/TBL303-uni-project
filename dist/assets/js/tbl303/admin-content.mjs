@@ -113,7 +113,7 @@ function imagesField(images) {
   const add = button('Görsel ekle', 'btn btn-sm btn-outline-primary mt-2');
   let number = 0;
 
-  function addImage({ path = '', alt = '' } = {}, focus = false) {
+  function addImage({ path = '', alt = '', caption = '' } = {}, focus = false) {
     number++;
     const item = element('div', '', 'card card-body mb-0');
     const grid = element('div', '', 'row gy-2');
@@ -127,7 +127,7 @@ function imagesField(images) {
       add.focus();
     });
     item.dataset.imageEntry = '';
-    grid.append(pathField, altField);
+    grid.append(pathField, altField, field('imageCaption-' + number, 'Altyazı (isteğe bağlı)', caption, { maxLength: 4000 }));
     item.append(grid, remove);
     gallery.append(item);
     add.disabled = gallery.children.length >= 100;
@@ -136,7 +136,7 @@ function imagesField(images) {
 
   group.append(gallery, add);
   if (images.length) images.forEach(image => addImage(image));
-  else addImage();
+  else if (collection === 'services') addImage();
   add.addEventListener('click', () => addImage({}, true));
   return group;
 }
@@ -258,6 +258,13 @@ function catalogFields(content, record, previous) {
         field('serviceId', 'Kategori / ilişkili hizmet', record.serviceId ?? '', { size: half, type: 'select', required: true, choices }),
         field('kind', 'Proje türü', previous ? projectKind(record) : 'demo', { size: half, type: 'select', choices: projectKindLabels }),
         field('status', 'Geliştirme durumu', record.status ?? 'planned', { size: half, type: 'select', choices: statusLabels }),
+        field('stage', 'Durum açıklaması', record.stage ?? '', { size: half, maxLength: 4000 }),
+        field('slogan', 'Slogan', record.slogan ?? '', { size: half, maxLength: 4000 }),
+        field('technologies', 'Teknolojiler', (record.technologies ?? []).join('\n'), { ...textarea, help: 'Her satıra bir teknoloji etiketi yazın.' }),
+        field('videoPath', 'Yerel MP4 yolu', record.video?.path ?? '', {
+          size: half, maxLength: 2048, spellcheck: false, help: 'İsteğe bağlı, assets/images/tbl303/portfolio/ altında.'
+        }),
+        field('videoCaption', 'Video açıklaması', record.video?.caption ?? '', { size: half, maxLength: 4000 }),
         field('repoUrl', 'Depo adresi', record.repoUrl ?? '', {
           size: half, type: 'url', maxLength: 2048, spellcheck: false, help: 'İsteğe bağlı HTTPS adresi.'
         })
@@ -285,7 +292,8 @@ function formValues() {
   values.serviceIds = data.getAll('serviceIds');
   values.images = [...fields.querySelectorAll('[data-image-entry]')].map(row => ({
     path: row.querySelector('[name^="imagePath-"]').value.trim(),
-    alt: row.querySelector('[name^="imageAlt-"]').value.trim()
+    alt: row.querySelector('[name^="imageAlt-"]').value.trim(),
+    caption: row.querySelector('[name^="imageCaption-"]').value.trim()
   }));
   return values;
 }
@@ -307,6 +315,16 @@ async function verifyImage(path) {
   }
 }
 
+async function verifyVideo(path) {
+  try {
+    const response = await fetch(new URL(path, siteRoot), { method: 'HEAD', redirect: 'error', signal: AbortSignal.timeout(5000) });
+    if (response.ok && response.headers.get('content-type')?.split(';')[0] === 'video/mp4') return;
+  } catch {
+    // The static asset must be reachable at its configured local path.
+  }
+  throw new CatalogFieldError('Video bulunamadı veya sunucu MP4 türünü bildirmedi.', 'videoPath');
+}
+
 form.addEventListener('submit', async event => {
   event.preventDefault();
   if (save.disabled) return;
@@ -322,9 +340,12 @@ form.addEventListener('submit', async event => {
     } else {
       const existingImages = new Set((editing?.images ?? []).map(({ path }) => path));
       const paths = new Set(values.images.map(({ path }) => path).filter(path => !existingImages.has(path)));
-      if (paths.size) {
+      const newVideo = values.videoPath && values.videoPath !== editing?.video?.path;
+      if (paths.size || newVideo) {
         saveCatalogRecord(store.read(), collection, editing, values);
-        await Promise.all([...paths].map(verifyImage));
+        const checks = [...paths].map(verifyImage);
+        if (newVideo) checks.push(verifyVideo(values.videoPath));
+        await Promise.all(checks);
       }
       if (revision !== formRevision) return;
       if (!store.update(draft => saveCatalogRecord(draft, collection, editing, values))) throw new CatalogFieldError(unavailable);

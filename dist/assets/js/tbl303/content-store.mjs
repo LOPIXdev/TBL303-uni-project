@@ -4,7 +4,31 @@ import { isContent } from './content-schema.mjs';
 export const STORAGE_KEY = 'tbl303.demo-content';
 const MAX_LENGTH = 128 * 1024;
 
+// Canonical snapshots from the released v2–v4 seeds. User edits stay on the
+// migration path, even when they still have the original catalog IDs.
+const legacyFactoryFingerprints = new Set([
+  '8255:46f2744bd649235', '10186:d8060c5965db1c8d',
+  '9808:55f193a6eeed59c6', '11606:1c61f31e9c19dbc5', '12991:6567dc023d03f93d',
+  '12997:96793eed95663876', '13000:ee997c39140e6dc1'
+]);
+
+function isLegacyFactoryContent(content) {
+  const json = JSON.stringify(content, (_, value) => {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
+    return Object.fromEntries(Object.keys(value).sort().map(key => [key, value[key]]));
+  });
+  let hash = 0xcbf29ce484222325n;
+  for (let index = 0; index < json.length; index++) {
+    hash = BigInt.asUintN(64, (hash ^ BigInt(json.charCodeAt(index))) * 0x100000001b3n);
+  }
+  return legacyFactoryFingerprints.has(json.length + ':' + hash.toString(16));
+}
+
 function migrateContent(content) {
+  if (content?.schemaVersion === 4) {
+    content.schemaVersion = SCHEMA_VERSION;
+    return;
+  }
   if (![2, 3].includes(content?.schemaVersion) || !Array.isArray(content.services) ||
     !Array.isArray(content.projects) || !Array.isArray(content.home?.slides)) return;
 
@@ -41,6 +65,7 @@ export function createContentStore(storage) {
     try {
       if (raw && raw.length <= MAX_LENGTH) {
         const content = JSON.parse(raw);
+        if ([2, 3, 4].includes(content?.schemaVersion) && isLegacyFactoryContent(content)) return createDemoContent();
         migrateContent(content);
         if (isContent(content)) return content;
       }

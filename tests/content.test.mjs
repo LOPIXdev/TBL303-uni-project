@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { SCHEMA_VERSION } from '../src/assets/js/tbl303/demo-content.mjs';
 import { createContentStore, STORAGE_KEY } from '../src/assets/js/tbl303/content-store.mjs';
 import { announcementAttachments, announcementSummary, newestAnnouncements, removeAnnouncement, saveAnnouncement } from '../src/assets/js/tbl303/announcements.mjs';
@@ -8,7 +9,9 @@ import { isContent, isDate, isImagePath, isRoutePath, isSlug } from '../src/asse
 import { projectKind, removeCatalogRecord, saveCatalogRecord } from '../src/assets/js/tbl303/catalog-content.mjs';
 import { readAttachmentMetadata } from '../src/assets/js/tbl303/announcement-files.mjs';
 import { savePageContent, siteNavigation } from '../src/assets/js/tbl303/page-content.mjs';
-import { projectDistribution, saveExampleStatistics } from '../src/assets/js/tbl303/statistics.mjs';
+import { projectDistribution, projectStatusDistribution, saveExampleStatistics } from '../src/assets/js/tbl303/statistics.mjs';
+
+const previousFactory = () => JSON.parse(readFileSync(new URL('fixtures/v4-factory.json', import.meta.url), 'utf8'));
 
 function memoryStorage() {
   const values = new Map();
@@ -21,9 +24,10 @@ function memoryStorage() {
 
 test('project distribution follows real catalog relations and includes zero-count services', () => {
   const seed = createContentStore(null).read();
-  assert.deepEqual(projectDistribution(seed).map(item => item.count), [3, 5, 2]);
+  assert.deepEqual(projectDistribution(seed).map(item => item.count), [6, 4, 2]);
+  assert.deepEqual(projectStatusDistribution(seed).map(item => item.count), [1, 4, 6, 1]);
   seed.projects[0].serviceId = seed.services[1].id;
-  assert.deepEqual(projectDistribution(seed).map(item => item.count), [2, 6, 2]);
+  assert.deepEqual(projectDistribution(seed).map(item => item.count), [5, 5, 2]);
   seed.projects = [];
   assert.deepEqual(projectDistribution(seed).map(item => item.count), [0, 0, 0]);
   assert.deepEqual(projectDistribution({ services: [], projects: [] }), []);
@@ -60,12 +64,16 @@ test('seed has the expected schema, counts and independent records', () => {
   assert.equal(seed.home.title, seed.site.brand);
   assert.doesNotMatch(JSON.stringify(seed), /\bajan\w*/i);
   assert.deepEqual(seed.site.header.links.flatMap(link => link.collection ? [link.collection] : []), ['services', 'units']);
-  assert.equal(seed.site.contact.email, null);
-  assert.equal(seed.site.contact.phone, null);
-  assert.equal(seed.site.contact.feedbackRecipient, null);
+  assert.equal(seed.site.contact.email, 'bberksacti@gmail.com');
+  assert.equal(seed.site.contact.phone, '+90 539 338 06 18');
+  assert.equal(seed.site.contact.feedbackRecipient, seed.site.contact.email);
   assert.equal(seed.site.contact.map.isDemo, true);
   assert.match(seed.site.contact.address, /Umuttepe Yerleşkesi/);
-  assert.deepEqual([seed.services.length, seed.projects.length, seed.units.length, seed.announcements.length], [3, 10, 3, 6]);
+  assert.deepEqual([seed.services.length, seed.projects.length, seed.units.length, seed.announcements.length], [3, 12, 3, 6]);
+  assert.deepEqual(seed.home.featuredProjects, ['prj-clopai', 'prj-daymote', 'prj-luma']);
+  assert.deepEqual(seed.projects.filter(project => !project.images.length).map(project => project.slug), ['engram']);
+  assert.ok(seed.projects.every(project => project.repoUrl === null));
+  assert.equal(seed.projects.find(project => project.slug === 'vera').status, 'archived');
   seed.services[0].images[0].alt = 'Yerel değişiklik';
   assert.notEqual(seed.services[1].images[0].alt, 'Yerel değişiklik');
   assert.notEqual(store.read().services[0].images[0].alt, 'Yerel değişiklik');
@@ -104,7 +112,11 @@ test('announcements sort by ISO date with stable ties and keep legacy summaries'
   const records = createContentStore(null).read().announcements;
   assert.ok(records.every(item => isDate(item.date) && item.summary));
   assert.equal(new Set(records.map(item => item.id)).size, records.length);
-  assert.deepEqual(newestAnnouncements(records).map(item => item.id),
+  assert.ok(records.every(item => item.date === '2026-12-05'));
+  assert.deepEqual(newestAnnouncements(records).map(item => item.slug),
+    ['portfoy-vitrini', 'daymote-gelistirme', 'agent-ekosistemi', 'luma-arastirma', 'akademik-ai', 'btwin-veri']);
+  const previousRecords = previousFactory().announcements;
+  assert.deepEqual(newestAnnouncements(previousRecords).map(item => item.id),
     ['ann-6', 'ann-5', 'ann-4', 'ann-3', 'ann-2', 'ann-1']);
   const tied = [
     { id: 'older', date: '2025-12-31' },
@@ -146,7 +158,7 @@ test('announcement edits keep URLs stable, metadata only, order and the five-rec
   const storage = memoryStorage();
   const store = createContentStore(storage);
   const seed = store.read();
-  const values = { title: 'İş Birliği', date: '2026-12-01', category: 'Genel', summary: 'Özet', content: 'Duyuru metni' };
+  const values = { title: 'İş Birliği', date: '2026-12-06', category: 'Genel', summary: 'Özet', content: 'Duyuru metni' };
   const files = [
     { name: 'test.pdf', mimeType: 'application/pdf', sizeBytes: 20 },
     { name: 'test.webp', mimeType: 'image/webp', sizeBytes: 80 }
@@ -155,7 +167,8 @@ test('announcement edits keep URLs stable, metadata only, order and the five-rec
   const record = newestAnnouncements(createContentStore(storage).read().announcements)[0];
   assert.equal(record.slug, 'is-birligi');
   assert.deepEqual(announcementAttachments(record), files);
-  assert.equal(announcementAttachments(seed.announcements.at(-1))[0].path, 'assets/images/tbl303/agent.svg');
+  assert.equal(announcementAttachments(seed.announcements.find(item => item.slug === 'agent-ekosistemi'))[0].path,
+    'assets/images/tbl303/agent.svg');
   assert.equal(store.update(draft => saveAnnouncement(draft, record, { ...values, title: 'Düzenlendi', date: '2026-11-01' }, [])), true);
   const updated = newestAnnouncements(store.read().announcements).at(-1);
   assert.equal(updated.slug, record.slug);
@@ -277,7 +290,7 @@ test('catalog edits share one store and retain order, homepage selections and de
   content = store.read();
   assert.equal(content.home.featuredProjects[0], project.id);
   assert.equal(projectKind(content.projects.at(-1)), 'concept');
-  assert.equal(projectKind(content.projects[0]), 'demo');
+  assert.equal(projectKind(content.projects[0]), 'real');
   assert.deepEqual(content.units.at(-1).activities, ['Tasarım', 'Geliştirme']);
   const remove = (collection, record) => store.update(draft => removeCatalogRecord(draft, collection, record));
   assert.throws(() => remove('services', content.services[0]), /bir projeye veya birime bağlı/);
@@ -299,7 +312,8 @@ test('catalog validation preserves the minima and rejects invalid fields without
   for (const [override, field] of [
     [{ title: ' ' }, 'title'], [{ slug: 'Bad Slug' }, 'slug'], [{ slug: seed.projects[0].slug }, 'slug'],
     [{ id: seed.announcements[0].id }, 'id'], [{ amount: '-20' }, 'amount'], [{ amount: '5.123' }, 'amount'],
-    [{ images: [{ path: 'data:image/png;base64,blob', alt: 'Test' }] }, 'images'], [{ featured: true, featurePosition: '9' }, 'featurePosition']
+    [{ images: [] }, 'images'], [{ images: [{ path: 'data:image/png;base64,blob', alt: 'Test' }] }, 'images'],
+    [{ featured: true, featurePosition: '9' }, 'featurePosition']
   ]) {
     assert.throws(() => save('services', null, { ...serviceForm, ...override }), { field });
   }
@@ -316,7 +330,7 @@ test('catalog validation preserves the minima and rejects invalid fields without
 test('version 2 snapshots retain their edits and gain demo status on read', () => {
   const storage = memoryStorage();
   const store = createContentStore(storage);
-  const legacy = store.read();
+  const legacy = previousFactory();
   legacy.schemaVersion = 2;
   legacy.home.slides = [{ target: { collection: 'services', id: 'svc-1' } }];
   delete legacy.home.featuredProjects;
@@ -337,7 +351,7 @@ test('version 2 snapshots retain their edits and gain demo status on read', () =
 test('version 3 homepage targets migrate in order and retain edited service content', () => {
   const storage = memoryStorage();
   const store = createContentStore(storage);
-  const legacy = store.read();
+  const legacy = previousFactory();
   legacy.schemaVersion = 3;
   legacy.home.slides = [
     { target: { collection: 'services', id: 'svc-2' } },
@@ -355,6 +369,62 @@ test('version 3 homepage targets migrate in order and retain edited service cont
   assert.deepEqual(migrated.services, legacy.services);
 });
 
+test('the previous factory snapshot advances while edited v4 snapshots survive and can reset', () => {
+  const storage = memoryStorage();
+  const store = createContentStore(storage);
+  const factory = createContentStore(null).read();
+  const legacy = previousFactory();
+  const previousRaw = JSON.stringify({ ...legacy, home: Object.fromEntries(Object.entries(legacy.home).reverse()) });
+  storage.setItem(STORAGE_KEY, previousRaw);
+  assert.deepEqual(store.read(), factory);
+  assert.equal(storage.getItem(STORAGE_KEY), previousRaw);
+
+  legacy.projects[0].title += ' · Kişisel düzenleme';
+  const editedRaw = JSON.stringify(legacy);
+  storage.setItem(STORAGE_KEY, editedRaw);
+  const migrated = { ...legacy, schemaVersion: SCHEMA_VERSION };
+  assert.deepEqual(store.read(), migrated);
+  assert.equal(storage.getItem(STORAGE_KEY), editedRaw);
+  assert.equal(store.update(() => {}), true);
+  assert.deepEqual(JSON.parse(storage.getItem(STORAGE_KEY)), migrated);
+  assert.equal(store.reset(), true);
+  assert.deepEqual(store.read(), factory);
+});
+
+test('project editing supports no images and persists status, captions and local MP4 metadata', () => {
+  const storage = memoryStorage();
+  const store = createContentStore(storage);
+  const seed = store.read();
+  const forcer = seed.projects.find(record => record.slug === 'forcer');
+  const values = {
+    ...serviceForm, ...forcer, repoUrl: '', features: forcer.features.join('\n'),
+    technologies: forcer.technologies.join('\n'), featured: false, status: 'archived',
+    videoPath: forcer.video.path, videoCaption: forcer.video.caption
+  };
+  const edit = override => store.update(draft => saveCatalogRecord(draft, 'projects', forcer, { ...values, ...override }));
+  for (const videoPath of ['https://example.test/video.mp4', 'assets/images/tbl303/portfolio/../video.mp4',
+    'assets/images/tbl303/portfolio/%2e%2e/video.mp4', 'assets/images/tbl303/portfolio/video.mp4?test=1']) {
+    assert.throws(() => edit({ videoPath }), { field: 'videoPath' });
+  }
+  assert.throws(() => edit({ videoCaption: ' ' }), { field: 'videoCaption' });
+  assert.equal(edit({}), true);
+  const edited = createContentStore(storage).read().projects.find(record => record.slug === forcer.slug);
+  assert.equal(edited.status, 'archived');
+  assert.deepEqual(edited.video, forcer.video);
+  assert.deepEqual(edited.images, forcer.images);
+  assert.deepEqual(edited.technologies, forcer.technologies);
+  assert.deepEqual(projectStatusDistribution(store.read()).map(item => item.count), [1, 4, 5, 2]);
+
+  const engram = seed.projects.find(record => record.slug === 'engram');
+  assert.equal(store.update(draft => saveCatalogRecord(draft, 'projects', engram, {
+    ...values, ...engram, features: engram.features.join('\n'), technologies: engram.technologies.join('\n'),
+    videoPath: '', repoUrl: ''
+  })), true);
+  assert.deepEqual(store.read().projects.find(record => record.slug === engram.slug).images, []);
+  assert.equal(store.reset(), true);
+  assert.deepEqual(store.read(), seed);
+});
+
 test('invalid dates, duplicate IDs and slugs, broken references and unsafe URLs are rejected', () => {
   const storage = memoryStorage();
   const store = createContentStore(storage);
@@ -369,8 +439,8 @@ test('invalid dates, duplicate IDs and slugs, broken references and unsafe URLs 
   for (const edit of [
     draft => { draft.announcements[0].date = '2026-02-30'; },
     draft => { draft.announcements[1].id = draft.announcements[0].id; },
-    draft => { draft.announcements[5].attachment.path = 'assets/images/tbl303/../agent.svg'; },
-    draft => { draft.announcements[5].attachment.mimeType = 'application/pdf'; },
+    draft => { draft.announcements[2].attachment.path = 'assets/images/tbl303/../agent.svg'; },
+    draft => { draft.announcements[2].attachment.mimeType = 'application/pdf'; },
     draft => { draft.units[0].id = draft.projects[0].id; },
     draft => { draft.units[0].serviceIds = ['missing']; },
     draft => { draft.units[0].serviceIds = ['svc-1', 'svc-1']; },
@@ -384,7 +454,7 @@ test('invalid dates, duplicate IDs and slugs, broken references and unsafe URLs 
     draft => { draft.home.featuredProjects[0] = 'missing'; },
     draft => { draft.site.footer.social.push({ label: 'Demo', url: 'https://user:password@example.invalid' }); },
     draft => { draft.site.header.links[0].collection = 'projects'; },
-    draft => { draft.announcements[4].attachment.bytes = 'dGVzdA=='; },
+    draft => { draft.announcements[2].attachment.bytes = 'dGVzdA=='; },
     draft => { delete draft.units[0]; },
     draft => { draft.statistics.periods.reverse(); },
     draft => { draft.statistics.series[0].values.pop(); }

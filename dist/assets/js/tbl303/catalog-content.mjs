@@ -1,6 +1,6 @@
-import { isContentText, isHttpsUrl, isImagePath, isSlug } from './content-schema.mjs';
+import { isContentText, isHttpsUrl, isImagePath, isProjectVideoPath, isSlug } from './content-schema.mjs';
 
-export const statusLabels = { planned: 'Planlandı', 'in-progress': 'Geliştirme aşamasında', completed: 'Tamamlandı' };
+export const statusLabels = { planned: 'Plan / konsept', 'in-progress': 'Geliştirme / araştırma', completed: 'Prototip tamamlandı', archived: 'Arşiv' };
 export const projectKindLabels = { demo: 'Demo proje', concept: 'Kavramsal proje', real: 'Gerçek proje' };
 export const priceKindLabels = { example: 'Örnek ücret', verified: 'Doğrulanmış ücret' };
 export const catalogDetails = {
@@ -73,15 +73,17 @@ export function ensureCurrent(records, previous) {
   return index;
 }
 
-function featureFields(values) {
-  if (!values.images.length || values.images.length > maxEntries) {
-    throw new CatalogFieldError('1–100 yerel görsel ekleyin.', 'images');
+function featureFields(values, collection) {
+  if (values.images.length > maxEntries || (collection === 'services' && !values.images.length)) {
+    throw new CatalogFieldError(collection === 'services' ? '1–100 yerel görsel ekleyin.' : 'En fazla 100 yerel görsel ekleyin.', 'images');
   }
-  const images = values.images.map(({ path, alt }) => {
+  const images = values.images.map(({ path, alt, caption }) => {
     if (!isImagePath(path)) {
       throw new CatalogFieldError('Görsel yolu assets/images/ altında bir görsel dosyası olmalı.', 'images');
     }
-    return { path, alt: requiredText(alt, 'images', 'Görsel alternatif metni') };
+    const image = { path, alt: requiredText(alt, 'images', 'Görsel alternatif metni') };
+    if (caption) image.caption = requiredText(caption, 'images', 'Görsel altyazısı');
+    return image;
   });
   return {
     summary: requiredText(values.summary, 'summary', 'Kısa açıklama'),
@@ -122,7 +124,7 @@ export function saveCatalogRecord(draft, collection, previous, values) {
     record.activities = lines(values.activities, 'activities', 'Faaliyet alanları');
     record.serviceIds = values.serviceIds;
   } else {
-    Object.assign(record, featureFields(values));
+    Object.assign(record, featureFields(values, collection));
     if (collection === 'services') {
       const amount = Number(values.amount.replace(',', '.'));
       if (!/^\d+(?:[.,]\d{1,2})?$/.test(values.amount) || !Number.isSafeInteger(Math.round(amount * 100))) {
@@ -141,6 +143,16 @@ export function saveCatalogRecord(draft, collection, previous, values) {
       record.kind = choice(values.kind, projectKindLabels, 'kind', 'Proje türünü seçin.');
       record.status = choice(values.status, statusLabels, 'status', 'Proje durumunu seçin.');
       record.repoUrl = values.repoUrl || null;
+      for (const [key, label] of [['stage', 'Durum açıklaması'], ['slogan', 'Slogan']]) {
+        if (values[key]) record[key] = requiredText(values[key], key, label);
+      }
+      if (values.technologies) record.technologies = lines(values.technologies, 'technologies', 'Teknolojiler');
+      if (values.videoPath) {
+        if (!isProjectVideoPath(values.videoPath)) {
+          throw new CatalogFieldError('Video yolu assets/images/tbl303/portfolio/ altında bir MP4 dosyası olmalı.', 'videoPath');
+        }
+        record.video = { path: values.videoPath, caption: requiredText(values.videoCaption, 'videoCaption', 'Video açıklaması') };
+      }
     }
     updateSelection(draft, collection, record.id, values);
   }

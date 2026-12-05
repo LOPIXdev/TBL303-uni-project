@@ -1,5 +1,5 @@
 import { createContentStore, STORAGE_KEY } from './content-store.mjs';
-import { projectDistribution, recordGroups } from './statistics.mjs';
+import { projectDistribution, projectStatusDistribution, recordGroups } from './statistics.mjs';
 
 const root = document.querySelector('[data-statistics]');
 const store = createContentStore();
@@ -82,12 +82,11 @@ function plot(body, options) {
   };
 }
 
-function distributionPanel(content) {
-  const data = projectDistribution(content);
-  const { column, body } = panel('Hizmete göre proje dağılımı', 'Katalogdaki proje kayıtları bağlı oldukları hizmete göre sayılır. Birim proje adedidir.');
+function distributionPanel(data, { title, description, category, empty }) {
+  const { column, body } = panel(title, description);
   let render;
   if (!data.length || data.every(({ count }) => count === 0)) {
-    body.append(element('p', data.length ? 'Hizmetlere bağlı proje kaydı bulunmuyor. Tüm kategoriler 0 proje gösteriyor.' : 'Henüz hizmet kategorisi bulunmuyor.'));
+    body.append(element('p', empty));
   } else {
     const visible = [...data].sort((a, b) => b.count - a.count).slice(0, barLimit);
     if (data.length > barLimit) body.append(element('p', 'Grafikte en çok projeye sahip 10 kategori gösteriliyor. Tüm kategoriler tabloda yer alır.', 'small text-muted'));
@@ -102,13 +101,13 @@ function distributionPanel(content) {
       styles: { plotOptions: { bar: { horizontal: true, borderRadius: 3 } } }
     });
   }
-  if (data.length) body.append(dataTable('Hizmetlere göre proje adedi', ['Hizmet', 'Proje adedi'], data.map(({ label, count }) => [label, count])));
+  if (data.length) body.append(dataTable(title, [category, 'Proje adedi'], data.map(({ label, count }) => [label, count])));
   return { column, render };
 }
 
 function seriesPanel({ statistics }) {
   const { periods, series } = statistics;
-  const { column, body } = panel('Aylık örnek senaryolar', 'Temsili demo istatistiği. Değerler adet cinsindedir ve örnek iş akışı veya test senaryosu hacmini gösterir.');
+  const { column, body } = panel('Temsili geliştirme senaryosu', 'Örnek iş akışı ve test senaryosu adetleri.');
   if (!periods.length || !series.length) {
     body.append(element('p', 'Henüz dönemsel örnek veri bulunmuyor.'));
     return { column };
@@ -162,7 +161,17 @@ function refresh() {
   pending = pending.then(async () => {
     destroy();
     const content = store.read();
-    const panels = [distributionPanel(content), seriesPanel(content)];
+    const panels = [
+      distributionPanel(projectDistribution(content), {
+        title: 'Hizmete göre proje dağılımı', description: 'Kayıtlar bağlı oldukları hizmete göre sayılır.',
+        category: 'Hizmet', empty: 'Hizmetlere bağlı proje kaydı bulunmuyor.'
+      }),
+      seriesPanel(content),
+      distributionPanel(projectStatusDistribution(content), {
+        title: 'Duruma göre proje dağılımı', description: 'Arşiv kayıtları ve tamamlanan prototip çekirdekleri ayrı sayılır.',
+        category: 'Durum', empty: 'Henüz proje kaydı bulunmuyor.'
+      })
+    ];
     const row = element('div', '', 'row g-3');
     row.append(...panels.map(panel => panel.column));
     root.replaceChildren(...(document.body.dataset.audience === 'visitor' ? [counts(content)] : []), row);

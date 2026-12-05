@@ -5,11 +5,13 @@ import { attachmentSlot, isPickedAttachment } from './announcement-files.mjs';
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const ROUTE = /^(?:[a-z0-9-]+\/)*index\.html$/;
 const IMAGE = /^assets\/images\/(?:[a-z0-9_-]+\/)*[a-z0-9_-]+\.(?:avif|gif|jpe?g|png|svg|webp)$/i;
+const VIDEO = /^assets\/images\/tbl303\/portfolio\/[a-z0-9-]+\.mp4$/;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 
 export const isSlug = value => typeof value === 'string' && value.length <= 80 && SLUG.test(value);
 export const isRoutePath = value => typeof value === 'string' && ROUTE.test(value);
 export const isImagePath = value => typeof value === 'string' && IMAGE.test(value);
+export const isProjectVideoPath = value => typeof value === 'string' && VIDEO.test(value);
 
 export const isHttpsUrl = value => {
   if (typeof value !== 'string' || value.length > 2048 || !/^https:\/\/[^\s\\]+$/i.test(value)) return false;
@@ -52,18 +54,21 @@ const contactWithMap = record({
 }, { feedbackRepresentative: nullable(text) });
 const legacyUnit = record(describedItem);
 const trackedUnit = record({ ...describedItem, activities: list(text), serviceIds: list(isSlug) });
-const image = record({ path: isImagePath, alt: text });
+const image = record({ path: isImagePath, alt: text }, { caption: text });
 const link = record({ label: text, path: isRoutePath });
 const menuGroup = record({ label: text, path: isRoutePath, collection: oneOf('services', 'units') });
 const headerLink = value => link(value) || menuGroup(value);
 const featureItem = { ...describedItem, features: list(text), images: list(image) };
 const servicePrice = record({ amount: nonNegative, currency: oneOf('TRY') }, { kind: oneOf('example', 'verified') });
 const service = record({ ...featureItem, price: servicePrice }, { summary: text });
+const projectStatuses = ['planned', 'in-progress', 'completed', 'archived'];
 const projectFields = {
-  ...featureItem, serviceId: isSlug, status: oneOf('planned', 'in-progress', 'completed'), repoUrl: nullable(isHttpsUrl)
+  ...featureItem, serviceId: isSlug, status: oneOf(...projectStatuses), repoUrl: nullable(isHttpsUrl)
 };
-const legacyProject = record({ ...projectFields, isDemo: oneOf(true, false) }, { summary: text });
-const project = record({ ...projectFields, kind: oneOf('demo', 'concept', 'real') }, { summary: text });
+const projectDetails = { summary: text, stage: text, slogan: text, technologies: list(text),
+  video: record({ path: isProjectVideoPath, caption: text }) };
+const legacyProject = record({ ...projectFields, isDemo: oneOf(true, false) }, projectDetails);
+const project = record({ ...projectFields, kind: oneOf('demo', 'concept', 'real') }, projectDetails);
 const attachmentTypes = {
   pdf: 'application/pdf', doc: 'application/msword',
   docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
@@ -104,7 +109,7 @@ const validateShape = record({
     footer: record({
       text, introduction: text, designer: nullable(text), links: list(link),
       social: list(record({ label: text, url: isHttpsUrl }))
-    })
+    }, { designerUrl: nullable(isHttpsUrl) })
   }),
   home: record({
     title: text,
@@ -116,7 +121,7 @@ const validateShape = record({
   projects: list(value => legacyProject(value) || project(value)),
   units: list(value => legacyUnit(value) || trackedUnit(value)),
   announcements: list(value => legacyAnnouncement(value) || announcement(value)),
-  about: record({ description: text, mission: text, vision: text }),
+  about: record({ description: text, mission: text, vision: text }, { principles: list(text) }),
   statistics: record({
     periods: list(value => typeof value === 'string' && /^\d{4}-\d{2}$/.test(value) && isDate(`${value}-01`)),
     series: list(record({ id: isSlug, label: text, values: list(nonNegative) }))

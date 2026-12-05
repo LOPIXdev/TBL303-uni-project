@@ -554,6 +554,19 @@ article.platform-catalog-card .platform-catalog-image {
   border-bottom: 1px solid var(--platform-border);
 }
 
+.platform-detail-image {
+  aspect-ratio: auto 16 / 9;
+  max-height: 52rem;
+}
+
+.platform-project-video {
+  display: block;
+  inline-size: 100%;
+  max-height: 32rem;
+  background: var(--platform-ink);
+  border-radius: .5rem;
+}
+
 .platform-detail-list {
   padding-inline-start: 1.25rem;
 

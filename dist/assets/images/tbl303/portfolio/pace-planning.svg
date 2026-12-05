@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <title>PACE · Akademik planlama</title>
+  <rect width="640" height="360" rx="16" fill="#eeebfd"/>
+  <g font-family="Arial, sans-serif" fill="#211940">
+    <text x="32" y="63" font-size="32" font-weight="700">PACE</text>
+    <text x="32" y="94" font-size="20">Akademik planlama</text>
+    <g stroke="#6451cd" stroke-width="3" fill="none">
+      <path d="M 194 192 H 239 m -12 -7 l 12 7 -12 7 M 401 192 H 446 m -12 -7 l 12 7 -12 7 M 527 222 V 264 H 320 V 284"/>
+    </g>
+    <g font-size="17"><rect x="32" y="162" width="162" height="60" rx="12" fill="#fff"/><text x="113" y="198" text-anchor="middle">Ders verisi</text><rect x="239" y="162" width="162" height="60" rx="12" fill="#fff"/><text x="320" y="198" text-anchor="middle">Günlük plan</text><rect x="446" y="162" width="162" height="60" rx="12" fill="#fff"/><text x="527" y="198" text-anchor="middle">Hatırlatma</text></g>
+    <rect x="189" y="283" width="262" height="48" rx="12" fill="#6451cd"/>
+    <text x="320" y="313" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">Akademik bağlam</text>
+  </g>
+</svg>

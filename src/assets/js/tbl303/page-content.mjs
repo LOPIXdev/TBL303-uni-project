@@ -42,11 +42,16 @@ function configuredMap(values) {
 
 export function savePageContent(draft, page, values) {
   if (page === 'about') {
-    draft.about = {
+    Object.assign(draft.about, {
       description: requiredText(values.description, 'description', 'Hakkımızda'),
       mission: requiredText(values.mission, 'mission', 'Misyon'),
       vision: requiredText(values.vision, 'vision', 'Vizyon')
-    };
+    });
+    if (values.principles !== undefined) {
+      const principles = values.principles.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+      if (principles.length > 100) throw new CatalogFieldError('En fazla 100 ilke belirleyin.', 'principles');
+      draft.about.principles = principles.map(line => requiredText(line, 'principles', 'İlke'));
+    }
     return;
   }
   if (page === 'home') {
@@ -75,6 +80,12 @@ export function savePageContent(draft, page, values) {
   site.footer.text = requiredText(values.footerText, 'footerText', 'Alt bilgi metni');
   site.footer.introduction = requiredText(values.footerIntroduction, 'footerIntroduction', 'Alt bilgi tanıtımı');
   site.footer.designer = limitedText(values.designer, 'designer', 'Tasarımcı bilgisi', 160, true);
+  if (values.designerUrl !== undefined) {
+    if (values.designerUrl && !isHttpsUrl(values.designerUrl)) {
+      throw new CatalogFieldError('Tasarımcı için geçerli bir HTTPS bağlantısı girin.', 'designerUrl');
+    }
+    site.footer.designerUrl = values.designerUrl || null;
+  }
   if (values.social.length > 100) throw new CatalogFieldError('En fazla 100 sosyal bağlantı ekleyin.', 'social');
   site.footer.social = values.social.map(({ label, url, id }) => {
     if (!isHttpsUrl(url)) {

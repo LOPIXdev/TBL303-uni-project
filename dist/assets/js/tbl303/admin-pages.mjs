@@ -71,6 +71,7 @@ function renderSite({ site }) {
   section('Marka ve alt bilgi').append(
     field('wordmark', 'Üst ve alt bilgi marka adı', site.wordmark, { size: half, maxLength: 24, required: true }),
     field('designer', 'Tasarımcı bilgisi', footer.designer ?? '', { size: half, maxLength: 160 }),
+    field('designerUrl', 'Tasarımcı bağlantısı', footer.designerUrl ?? '', { type: 'url', maxLength: 2048 }),
     field('footerIntroduction', 'Alt bilgi tanıtımı', footer.introduction, paragraph),
     field('footerText', 'Alt bilgi metni', footer.text, { maxLength: 4000, required: true })
   );
@@ -129,7 +130,10 @@ function renderAbout({ about }) {
   section('Kurumsal metinler').append(
     field('description', 'Hakkımızda', about.description, paragraph),
     field('mission', 'Misyon', about.mission, paragraph),
-    field('vision', 'Vizyon', about.vision, paragraph)
+    field('vision', 'Vizyon', about.vision, paragraph),
+    field('principles', 'İlkeler', (about.principles ?? []).join('\n'), {
+      ...paragraph, required: false, help: 'Her satıra bir ilke yazın.'
+    })
   );
 }
 

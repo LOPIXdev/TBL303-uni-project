@@ -51,6 +51,10 @@ test('seed navigation and images are available in the build', () => {
   }
   const images = [...services, ...projects].flatMap(item => item.images);
   for (const { path } of images) assert.ok(existsSync(new URL(path, dist)), path);
+  for (const { video } of projects) {
+    if (video) assert.ok(existsSync(new URL(video.path, dist)), video.path);
+  }
+  assert.equal(existsSync(new URL('temp/', dist)), false);
 });
 
 test('admin forms are built on their own routes and share reset controls', () => {

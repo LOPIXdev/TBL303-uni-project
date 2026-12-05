@@ -129,6 +129,8 @@
   color: var(--platform-ink);
   font-weight: 800;
   letter-spacing: .09em;
+
+  img { object-fit: contain; }
 }
 
 .platform-footer-bottom {

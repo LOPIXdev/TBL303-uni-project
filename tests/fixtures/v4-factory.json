@@ -1,0 +1,514 @@
+{
+  "schemaVersion": 4,
+  "site": {
+    "brand": "AI Agent Üretim Platformu",
+    "wordmark": "LOPIX",
+    "contact": {
+      "email": null,
+      "phone": null,
+      "address": "Kocaeli Üniversitesi Umuttepe Yerleşkesi, Kabaoğlu Mahallesi, Baki Komsuoğlu Bulvarı No: 515, 41001 İzmit/Kocaeli",
+      "map": {
+        "label": "Kocaeli Üniversitesi Umuttepe Yerleşkesi",
+        "query": "Kocaeli Üniversitesi Umuttepe Yerleşkesi Rektörlük, İzmit, Kocaeli",
+        "isDemo": true
+      },
+      "feedbackRecipient": null
+    },
+    "header": {
+      "links": [
+        {
+          "label": "Ana Sayfa",
+          "path": "index.html"
+        },
+        {
+          "label": "Hakkımızda",
+          "path": "ziyaretci/hakkimizda/index.html"
+        },
+        {
+          "label": "Misyon-Vizyon",
+          "path": "ziyaretci/misyon-vizyon/index.html"
+        },
+        {
+          "label": "Hizmetlerimiz",
+          "path": "ziyaretci/hizmetler/index.html",
+          "collection": "services"
+        },
+        {
+          "label": "Birimlerimiz",
+          "path": "ziyaretci/birimler/index.html",
+          "collection": "units"
+        },
+        {
+          "label": "Projeler",
+          "path": "ziyaretci/projeler/index.html"
+        },
+        {
+          "label": "Duyurular",
+          "path": "ziyaretci/duyurular/index.html"
+        },
+        {
+          "label": "Sayılarla Platform",
+          "path": "ziyaretci/istatistikler/index.html"
+        },
+        {
+          "label": "İletişim",
+          "path": "ziyaretci/iletisim/index.html"
+        }
+      ]
+    },
+    "footer": {
+      "text": "TBL303 ders projesi · Demo içerik",
+      "introduction": "AI Agent sistemleri, LLM uygulamaları ve akıllı otomasyon için bir teknoloji platformu.",
+      "designer": null,
+      "social": [],
+      "links": [
+        {
+          "label": "İletişim",
+          "path": "ziyaretci/iletisim/index.html"
+        },
+        {
+          "label": "Demo Yönetim Paneli",
+          "path": "admin/index.html"
+        }
+      ]
+    }
+  },
+  "home": {
+    "title": "AI Agent Üretim Platformu",
+    "introduction": "AI Agent ve LLM sistemlerini veriye, araçlara ve yazılıma bağlayarak akıllı iş akışları ve yapay zekâ destekli uygulamalar geliştiriyoruz.",
+    "slides": [
+      "svc-1",
+      "svc-2",
+      "svc-3"
+    ],
+    "featuredProjects": [
+      "prj-1",
+      "prj-2",
+      "prj-3"
+    ]
+  },
+  "services": [
+    {
+      "id": "svc-1",
+      "slug": "ai-agent-sistemleri",
+      "title": "AI Agent ve LLM Sistemleri",
+      "description": "Çok adımlı görevler için AI Agent sistemleri, akıllı asistanlar ve üretken yapay zekâ prototipleri tasarlıyoruz. Bir asistan, soruyu yorumlayabilir, ilgili kaynağı arayabilir ve kullanıcıya bulduğu kaynakla birlikte yanıt sunabilir.",
+      "features": [
+        "Görev planlama ve araç çağrıları",
+        "Akıllı asistanlar ve LLM entegrasyonu",
+        "Kaynak gösteren üretken yapay zekâ yanıtları",
+        "Kritik adımlarda insan onayı"
+      ],
+      "price": {
+        "amount": 1500,
+        "currency": "TRY"
+      },
+      "images": [
+        {
+          "path": "assets/images/tbl303/agent.svg",
+          "alt": "Bir AI Agent, kullanıcı isteğini belge arama ve API araçlarına bağlıyor."
+        }
+      ]
+    },
+    {
+      "id": "svc-2",
+      "slug": "llm-ve-ai-uygulamalari",
+      "title": "AI Destekli Yazılımlar",
+      "description": "Web, mobil ve masaüstü yazılımlarına belge arama, özetleme ve metin üretme gibi yapay zekâ işlevleri ekliyoruz. Geliştirici araçları ve API entegrasyonları, bu işlevlerin mevcut sistemlerden de kullanılmasını sağlar.",
+      "features": [
+        "Web, mobil ve masaüstü yazılım prototipleri",
+        "Ürün içi LLM ve API entegrasyonu",
+        "AI destekli editörler ve belge arama",
+        "Geliştirici araçları ve örnek entegrasyonlar"
+      ],
+      "price": {
+        "amount": 2200,
+        "currency": "TRY"
+      },
+      "images": [
+        {
+          "path": "assets/images/tbl303/yazilim.svg",
+          "alt": "Kullanıcı, AI uygulaması üzerinden LLM işlevine ve geliştirici API’sine bağlanıyor."
+        }
+      ]
+    },
+    {
+      "id": "svc-3",
+      "slug": "otomasyon-ve-veri-isleme",
+      "title": "Otomasyon ve Veri İşleme",
+      "description": "Tekrarlanan görevler için Workflow otomasyonu ve üretkenlik araçları tasarlıyoruz. Örneğin bir başvuruyu alıp alanlarını doğrulayan, veriyi sınıflandıran ve sonucu ilgili ekibe ileten bir akış kurulabilir.",
+      "features": [
+        "Workflow ve görev otomasyonu",
+        "Veri temizleme, doğrulama ve dönüştürme",
+        "API ile kayıt aktarımı",
+        "İş takibi ve üretkenlik panoları"
+      ],
+      "price": {
+        "amount": 1800,
+        "currency": "TRY"
+      },
+      "images": [
+        {
+          "path": "assets/images/tbl303/otomasyon.svg",
+          "alt": "Bir Workflow, giriş verisini doğrulayıp iki ayrı çıktı adımına yönlendiriyor."
+        }
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "id": "prj-1",
+      "slug": "kampus-rehberi",
+      "title": "Kampüs Rehberi",
+      "serviceId": "svc-1",
+      "status": "completed",
+      "description": "Örnek kampüs konumları hakkında soruları yanıtlayan bir akıllı asistan senaryosu.",
+      "features": [
+        "Konum ve birim arama",
+        "Yanıtta kaynak gösterme"
+      ],
+      "images": [
+        {
+          "path": "assets/images/tbl303/kampus-rehberi.svg",
+          "alt": "Kampüs Rehberi için örnek uygulama ekranı."
+        }
+      ],
+      "isDemo": true,
+      "repoUrl": null
+    },
+    {
+      "id": "prj-2",
+      "slug": "talep-asistani",
+      "title": "Talep Asistanı",
+      "serviceId": "svc-3",
+      "status": "in-progress",
+      "description": "Örnek başvuruları sınıflandırıp ilgili Workflow adımına ileten bir otomasyon senaryosu.",
+      "features": [
+        "Talep sınıflandırma",
+        "Eksik alan kontrolü ve yönlendirme"
+      ],
+      "images": [
+        {
+          "path": "assets/images/tbl303/talep-asistani.svg",
+          "alt": "Talep Asistanı için örnek uygulama ekranı."
+        }
+      ],
+      "isDemo": true,
+      "repoUrl": null
+    },
+    {
+      "id": "prj-3",
+      "slug": "toplanti-ozeti",
+      "title": "Toplantı Özeti",
+      "serviceId": "svc-2",
+      "status": "planned",
+      "description": "LLM ile örnek notlardan gündem, karar ve görev özeti çıkaran bir yazılım taslağı.",
+      "features": [
+        "Gündem ve karar özeti",
+        "Sorumlu ve teslim tarihi çıkarımı"
+      ],
+      "images": [
+        {
+          "path": "assets/images/tbl303/toplanti-ozeti.svg",
+          "alt": "Toplantı Özeti için örnek uygulama ekranı."
+        }
+      ],
+      "isDemo": true,
+      "repoUrl": null
+    },
+    {
+      "id": "prj-4",
+      "slug": "belge-katalogu",
+      "title": "Belge Kataloğu",
+      "serviceId": "svc-2",
+      "status": "completed",
+      "description": "Sentetik belgeleri konu ve tarihe göre keşfetmeyi sağlayan bir katalog senaryosu.",
+      "features": [
+        "Belge arama",
+        "Konu ve tarih filtreleri"
+      ],
+      "images": [
+        {
+          "path": "assets/images/tbl303/belge-katalogu.svg",
+          "alt": "Belge Kataloğu için örnek uygulama ekranı."
+        }
+      ],
+      "isDemo": true,
+      "repoUrl": null
+    },
+    {
+      "id": "prj-5",
+      "slug": "soru-bankasi",
+      "title": "Soru Bankası",
+      "serviceId": "svc-2",
+      "status": "in-progress",
+      "description": "Örnek ders sorularını etiketleyen ve çalışma listelerinde bir araya getiren bir uygulama taslağı.",
+      "features": [
+        "Konu etiketleri",
+        "Çalışma listeleri"
+      ],
+      "images": [
+        {
+          "path": "assets/images/tbl303/soru-bankasi.svg",
+          "alt": "Soru Bankası için örnek uygulama ekranı."
+        }
+      ],
+      "isDemo": true,
+      "repoUrl": null
+    },
+    {
+      "id": "prj-6",
+      "slug": "staj-rehberi",
+      "title": "Staj Rehberi",
+      "serviceId": "svc-2",
+      "status": "planned",
+      "description": "Örnek staj belgelerinden işlem sırasını ve ilgili kaynakları gösteren bir rehber taslağı.",
+      "features": [
+        "Kaynak eşleştirme",
+        "Belge teslim adımlarını listeleme"
+      ],
+      "images": [
+        {
+          "path": "assets/images/tbl303/staj-rehberi.svg",
+          "alt": "Staj Rehberi için örnek uygulama ekranı."
+        }
+      ],
+      "isDemo": true,
+      "repoUrl": null
+    },
+    {
+      "id": "prj-7",
+      "slug": "yanit-kalite-panosu",
+      "title": "Yanıt Kalite Panosu",
+      "serviceId": "svc-3",
+      "status": "completed",
+      "description": "Sentetik yanıtların puanlarını ölçüte göre karşılaştıran bir pano senaryosu.",
+      "features": [
+        "Puan karşılaştırma",
+        "Eksik değerlendirmeleri işaretleme"
+      ],
+      "images": [
+        {
+          "path": "assets/images/tbl303/yanit-kalite-panosu.svg",
+          "alt": "Yanıt Kalite Panosu için örnek uygulama ekranı."
+        }
+      ],
+      "isDemo": true,
+      "repoUrl": null
+    },
+    {
+      "id": "prj-8",
+      "slug": "senaryo-kontrolu",
+      "title": "Senaryo Kontrolü",
+      "serviceId": "svc-1",
+      "status": "in-progress",
+      "description": "Örnek AI Agent görevlerindeki araç çağrılarını beklenen sonuçlarla karşılaştıran bir test senaryosu.",
+      "features": [
+        "Araç çağrısı kaydı",
+        "Beklenen ve gerçekleşen sonuç karşılaştırması"
+      ],
+      "images": [
+        {
+          "path": "assets/images/tbl303/senaryo-kontrolu.svg",
+          "alt": "Senaryo Kontrolü için örnek uygulama ekranı."
+        }
+      ],
+      "isDemo": true,
+      "repoUrl": null
+    },
+    {
+      "id": "prj-9",
+      "slug": "icerik-okunabilirligi",
+      "title": "İçerik Okunabilirliği",
+      "serviceId": "svc-2",
+      "status": "planned",
+      "description": "AI destekli bir editörde örnek metinlerin okunabilirliğini inceleyen bir yazılım taslağı.",
+      "features": [
+        "Cümle uzunluğu değerlendirmesi",
+        "Sadeleştirme önerileri"
+      ],
+      "images": [
+        {
+          "path": "assets/images/tbl303/icerik-okunabilirligi.svg",
+          "alt": "İçerik Okunabilirliği için örnek uygulama ekranı."
+        }
+      ],
+      "isDemo": true,
+      "repoUrl": null
+    },
+    {
+      "id": "prj-10",
+      "slug": "etkinlik-yardimcisi",
+      "title": "Etkinlik Yardımcısı",
+      "serviceId": "svc-1",
+      "status": "planned",
+      "description": "Örnek bir etkinlik programından katılımcının ilgi alanına göre oturum öneren bir asistan senaryosu.",
+      "features": [
+        "Program tarama",
+        "Çakışan oturumları işaretleme"
+      ],
+      "images": [
+        {
+          "path": "assets/images/tbl303/etkinlik-yardimcisi.svg",
+          "alt": "Etkinlik Yardımcısı için örnek uygulama ekranı."
+        }
+      ],
+      "isDemo": true,
+      "repoUrl": null
+    }
+  ],
+  "units": [
+    {
+      "id": "unit-1",
+      "slug": "urun-ve-ar-ge",
+      "title": "Ürün ve Ar-Ge",
+      "description": "Kullanıcı ihtiyacını tanımlar, AI Agent ve LLM prototiplerini karşılaştırır ve ürün kararları için değerlendirme ölçütleri geliştirir.",
+      "activities": [
+        "Kampüs asistanı için görev ve araç kullanım senaryoları hazırlama",
+        "Örnek yanıtların kaynak tutarlılığını değerlendirme"
+      ],
+      "serviceIds": [
+        "svc-1",
+        "svc-2"
+      ]
+    },
+    {
+      "id": "unit-2",
+      "slug": "otomasyon-sistemleri",
+      "title": "Otomasyon Sistemleri",
+      "description": "Tekrarlanan iş adımlarını güvenilir Workflow’lara dönüştürür. Veri doğrulama, sınıflandırma, API bağlantıları ve insan onayı gerektiren noktaları tasarlar.",
+      "activities": [
+        "Örnek başvuruları eksik alan kontrolünden geçirip ilgili kuyruğa yönlendirme",
+        "Akış hatalarını ve inceleme adımlarını izleme"
+      ],
+      "serviceIds": [
+        "svc-3",
+        "svc-1"
+      ]
+    },
+    {
+      "id": "unit-3",
+      "slug": "yazilim-ve-entegrasyon",
+      "title": "Yazılım ve Entegrasyon",
+      "description": "Web, mobil ve masaüstü yazılımları için AI destekli özellikler, geliştirici araçları ve mevcut sistemlerle güvenli API entegrasyonları tasarlar.",
+      "activities": [
+        "Bir belge kataloğuna LLM destekli arama ekleme",
+        "Örnek istemci ve API sözleşmesi hazırlama"
+      ],
+      "serviceIds": [
+        "svc-2",
+        "svc-3"
+      ]
+    }
+  ],
+  "announcements": [
+    {
+      "id": "ann-1",
+      "slug": "demo-platform-acilisi",
+      "date": "2026-11-10",
+      "title": "Demo Platform Açılışı",
+      "summary": "Hizmet ve proje katalogları incelemeye açıldı.",
+      "content": "TBL303 demo platformunda üç çözüm alanı ve on örnek proje senaryosu yer alıyor. Hizmet sayfalarında örnek paket kapsamları, proje detaylarında ise ilgili hizmet bağlantıları bulunuyor.",
+      "category": "Genel",
+      "attachment": null
+    },
+    {
+      "id": "ann-2",
+      "slug": "prototip-atolyesi",
+      "date": "2026-11-12",
+      "title": "Prototip Atölyesi Taslağı",
+      "summary": "Bir AI Agent görevini planlama ve araç çağrılarına ayıran örnek bir çalışma hazırlandı.",
+      "content": "Atölye taslağı, bir belge sorgusunu görev adımlarına ayırmayı ve araç çağrısının sonucunu denetlemeyi ele alıyor. Katılımcı senaryosu sentetik kampüs kayıtları üzerine kurulu.",
+      "category": "Etkinlik",
+      "attachment": {
+        "name": "atolye-taslagi.docx",
+        "mimeType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "sizeBytes": 16384
+      }
+    },
+    {
+      "id": "ann-3",
+      "slug": "belge-katalogu-guncellemesi",
+      "date": "2026-11-15",
+      "title": "Belge Kataloğu Güncellemesi",
+      "summary": "Demo kataloğa konu ve tarih filtrelerini açıklayan yeni örnekler eklendi.",
+      "content": "Belge Kataloğu senaryosu, sentetik ders yönergeleri ve teslim takvimleri üzerinden aramanın nasıl daraltılabileceğini gösteriyor. Örnek kayıtlar konu etiketleri ve tarih alanıyla düzenleniyor.",
+      "category": "Proje",
+      "attachment": null
+    },
+    {
+      "id": "ann-4",
+      "slug": "degerlendirme-ornekleri",
+      "date": "2026-11-18",
+      "title": "Değerlendirme Örnekleri",
+      "summary": "Örnek Agent yanıtları için kaynak ve kapsam ölçütleri belirlendi.",
+      "content": "Demo değerlendirme, yanıtın soruyu karşılayıp karşılamadığını ve verdiği kaynağın yanıtı destekleyip desteklemediğini inceliyor. Eksik kaynak ve eksik kapsam durumları ayrı senaryolarda ele alınıyor.",
+      "category": "Genel",
+      "attachment": null
+    },
+    {
+      "id": "ann-5",
+      "slug": "demo-sunum-taslagi",
+      "date": "2026-11-21",
+      "title": "Demo Sunum Taslağı",
+      "summary": "Sunum akışı, hizmet kataloğu ve üç uygulama senaryosunu kapsıyor.",
+      "content": "Örnek sunum, kampüs asistanı, toplantı özeti ve başvuru yönlendirme senaryolarını ele alıyor. Her senaryo için kullanılan veri, beklenen çıktı ve doğrulama adımları konuşulacak.",
+      "category": "Etkinlik",
+      "attachment": {
+        "name": "sunum-taslagi.pdf",
+        "mimeType": "application/pdf",
+        "sizeBytes": 24576
+      }
+    },
+    {
+      "id": "ann-6",
+      "slug": "agent-sistem-semasi",
+      "date": "2026-11-23",
+      "title": "AI Agent Sistem Şeması",
+      "summary": "Kullanıcı isteğinin belge arama ve API araçlarına nasıl yönlendirildiğini gösteren örnek şema yayımlandı.",
+      "content": "Şema, kullanıcı isteğinden başlayan basit bir Agent akışını gösteriyor. Agent, isteğe göre belge arama veya API aracını seçiyor.\n\nHizmet kataloğundaki bu örnek görseli duyuru ekinden de indirebilirsiniz.",
+      "category": "Hizmet",
+      "attachment": {
+        "name": "ai-agent-sistem-semasi.svg",
+        "mimeType": "image/svg+xml",
+        "sizeBytes": 1155,
+        "path": "assets/images/tbl303/agent.svg"
+      }
+    }
+  ],
+  "about": {
+    "description": "AI Agent Üretim Platformu, TBL303 kapsamında geliştirilen bir teknoloji ve yazılım projesidir. AI Agent geliştirme ana faaliyet alanımızdır. LLM tabanlı sistemler, AI destekli yazılımlar, akıllı otomasyon, geliştirici araçları ve yeni yazılım çözümleri de platformun kapsamına girer.",
+    "mission": "AI Agent ve LLM sistemlerini veri kaynaklarına, API’lere ve kullanıcıların günlük iş akışlarına bağlayan çözümler tasarlamak. Prototipleri açık kullanım senaryoları ve doğrulanabilir kabul ölçütleriyle değerlendirmek.",
+    "vision": "Yapay zekâ entegrasyonunun farklı yazılım ortamlarında erişilebilir, ölçülebilir ve sürdürülebilir olduğu bir geliştirme yaklaşımı oluşturmak. Yeniden kullanılabilir araçlarla yeni uygulamaların denenmesini ve geliştirilmesini kolaylaştırmak."
+  },
+  "statistics": {
+    "periods": [
+      "2026-08",
+      "2026-09",
+      "2026-10",
+      "2026-11"
+    ],
+    "series": [
+      {
+        "id": "stat-1",
+        "label": "Örnek iş akışı sayısı",
+        "values": [
+          2,
+          4,
+          7,
+          10
+        ]
+      },
+      {
+        "id": "stat-2",
+        "label": "Örnek test senaryosu",
+        "values": [
+          4,
+          9,
+          13,
+          21
+        ]
+      }
+    ]
+  }
+}

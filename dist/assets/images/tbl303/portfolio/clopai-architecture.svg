@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360">
+  <title>C-LOPAI · Koordinasyon</title>
+  <rect width="640" height="360" rx="16" fill="#eeebfd"/>
+  <g font-family="Arial, sans-serif" fill="#211940">
+    <text x="32" y="63" font-size="32" font-weight="700">C-LOPAI</text>
+    <text x="32" y="94" font-size="20">Koordinasyon</text>
+    <g stroke="#6451cd" stroke-width="3" fill="none">
+      <path d="M 113 222 V 260 H 527 V 222 M 320 222 V 284"/>
+    </g>
+    <g font-size="17"><rect x="32" y="162" width="162" height="60" rx="12" fill="#fff"/><text x="113" y="198" text-anchor="middle">MINDER</text><rect x="239" y="162" width="162" height="60" rx="12" fill="#fff"/><text x="320" y="198" text-anchor="middle">FORCER</text><rect x="446" y="162" width="162" height="60" rx="12" fill="#fff"/><text x="527" y="198" text-anchor="middle">SHAPER</text></g>
+    <rect x="189" y="283" width="262" height="48" rx="12" fill="#6451cd"/>
+    <text x="320" y="313" text-anchor="middle" font-size="18" font-weight="700" fill="#fff">Ortak bağlam</text>
+  </g>
+</svg>

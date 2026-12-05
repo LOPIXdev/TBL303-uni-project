@@ -1,8 +1,8 @@
-import { isAnnouncementAsset, isHttpsUrl, isImagePath, isRoutePath, isSlug } from './content-schema.mjs';
+import { isAnnouncementAsset, isHttpsUrl, isImagePath, isProjectVideoPath, isRoutePath, isSlug } from './content-schema.mjs';
 import { createContentStore, STORAGE_KEY } from './content-store.mjs';
 import { recordGroups } from './statistics.mjs';
 import { announcementAttachments, announcementSummary, newestAnnouncements } from './announcements.mjs';
-import { createFeedbackDraft, feedbackMailto } from './feedback.mjs';
+import { createFeedbackDraft, feedbackMailto, isFeedbackRecipient } from './feedback.mjs';
 import { catalogDetails as detailRoutes, legacyUnitSlugs, priceKindLabels, projectKind, projectKindLabels, statusLabels } from './catalog-content.mjs';
 import { adminPath, homeAnnouncementIntroduction, siteNavigation } from './page-content.mjs';
 
@@ -42,10 +42,19 @@ function routeLink(label, path, slug) {
 function renderContact(list) {
   list.replaceChildren();
   const contact = content.site.contact;
+  const phone = contact.phone?.replace(/[^\d+]/g, '');
   for (const [key, label] of Object.entries(contactLabels)) {
     const value = contact[key] ?? 'Demo · Onaylı bilgi eklenmedi';
     const prefix = key === 'address' && contact.address && contact.map?.isDemo ? 'Demo konum · ' : '';
-    list.append(element('dt', label), element('dd', prefix + value));
+    const entry = element('dd', prefix + value);
+    const href = key === 'phone' && /^\+?\d{7,15}$/.test(phone) ? `tel:${phone}`
+      : key === 'email' && isFeedbackRecipient(contact.email) ? `mailto:${contact.email}` : null;
+    if (href) {
+      const link = element('a', value);
+      link.href = href;
+      entry.replaceChildren(link);
+    }
+    list.append(element('dt', label), entry);
   }
 }
 
@@ -112,7 +121,19 @@ function renderSharedLayout() {
 
   document.querySelector('[data-site-footer]').textContent = site.footer.text;
   document.querySelector('[data-footer-introduction]').textContent = site.footer.introduction;
-  document.querySelector('[data-site-designer]').textContent = site.footer.designer ?? 'Demo · Bilgi eklenmedi';
+  const logo = document.querySelector('[data-footer-logo]');
+  logo.hidden = site.wordmark !== 'LOPIX';
+  logo.nextElementSibling.hidden = !logo.hidden;
+  const designer = document.querySelector('[data-site-designer]');
+  designer.hidden = !site.footer.designer;
+  designer.textContent = site.footer.designer ? ' · Tasarım: ' : '';
+  if (site.footer.designer && isHttpsUrl(site.footer.designerUrl)) {
+    const link = element('a', site.footer.designer);
+    link.href = site.footer.designerUrl;
+    designer.append(link);
+  } else if (site.footer.designer) {
+    designer.append(site.footer.designer);
+  }
   const footerLinks = siteNavigation(site, 'footer').filter(({ path }) => nav || path !== adminPath);
   document.querySelector('[data-site-links="footer"]').replaceChildren(...footerLinks.map(({ label, path }) => routeLink(label, path)));
 
@@ -492,8 +513,37 @@ function renderCatalogCards(grid, collection, items, { heading = 'h2', describeI
 
 function renderCatalog(collection) {
   const grid = element('div', '', 'row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4');
-  renderCatalogCards(grid, collection, content[collection]);
-  if (!grid.children.length) grid.append(element('p', 'Henüz kayıt eklenmedi.', 'col'));
+  if (collection === 'projects') {
+    const filters = element('div', '', 'row g-3 mb-4');
+    const filter = (label, id, all, options) => {
+      const wrapper = element('div', '', 'col-12 col-sm-6 col-xl-4');
+      const caption = element('label', label, 'form-label');
+      caption.htmlFor = id;
+      const select = element('select', '', 'form-select');
+      select.id = id;
+      for (const [value, name] of [['', all], ...options]) select.add(new Option(name, value));
+      wrapper.append(caption, select);
+      filters.append(wrapper);
+      return select;
+    };
+    const service = filter('Hizmet', 'project-service', 'Tüm hizmetler', content.services.map(({ id, title }) => [id, title]));
+    const status = filter('Durum', 'project-status', 'Tüm durumlar', Object.entries(statusLabels));
+    const count = element('p', '', 'text-muted small');
+    count.setAttribute('role', 'status');
+    const update = () => {
+      const items = content.projects.filter(project => (!service.value || project.serviceId === service.value)
+        && (!status.value || project.status === status.value));
+      grid.replaceChildren();
+      renderCatalogCards(grid, collection, items, { describeImages: true });
+      count.textContent = items.length ? `${items.length} proje` : 'Bu seçime uygun proje bulunamadı.';
+    };
+    filters.addEventListener('change', update);
+    outlet.append(filters, count);
+    update();
+  } else {
+    renderCatalogCards(grid, collection, content[collection]);
+    if (!grid.children.length) grid.append(element('p', 'Henüz kayıt eklenmedi.', 'col'));
+  }
   outlet.append(grid);
 }
 
@@ -542,22 +592,37 @@ function renderCatalogDetail(collection) {
   const main = element('div', '', 'col-12 col-lg-7 d-grid align-content-start gap-4');
   const aside = element('div', '', 'col-12 col-lg-5 d-flex flex-column gap-4');
   if (item.summary && item.summary !== item.description) {
-    main.append(detailSection('Açıklama', element('p', item.description, 'platform-catalog-description mb-0')));
+    const paragraphs = [item.slogan && element('p', item.slogan, 'fw-semibold'),
+      element('p', item.description, 'platform-catalog-description mb-0')].filter(Boolean);
+    main.append(detailSection('Açıklama', ...paragraphs));
   }
+  if (item.features.length) main.append(detailSection('Özellikler', detailList(item.features)));
   for (const descriptor of item.images) {
     const image = catalogImage(descriptor);
     if (image) {
-      const frame = element('figure', '', 'card platform-catalog-card mb-0');
+      image.loading = 'lazy';
+      image.classList.add('platform-detail-image');
+      const frame = element('figure', '', 'card platform-catalog-card overflow-hidden mb-0');
       frame.append(image);
+      if (descriptor.caption) frame.append(element('figcaption', descriptor.caption, 'small text-muted px-3 py-2'));
       main.append(frame);
     }
   }
-  if (item.features.length) main.append(detailSection('Özellikler', detailList(item.features)));
+  if (collection === 'projects' && isProjectVideoPath(item.video?.path)) {
+    const video = element('video', '', 'platform-project-video');
+    video.controls = true;
+    video.preload = 'metadata';
+    video.playsInline = true;
+    video.src = new URL(item.video.path, siteRoot).href;
+    video.setAttribute('aria-label', item.video.caption);
+    if (isImagePath(item.images[0]?.path)) video.poster = new URL(item.images[0].path, siteRoot).href;
+    main.append(detailSection('Prototip videosu', video, element('p', item.video.caption, 'small text-muted mt-2 mb-0')));
+  }
 
   if (collection === 'services') {
     const amount = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 2 }).format(item.price.amount);
     const verified = item.price.kind === 'verified';
-    aside.append(detailSection(verified ? priceKindLabels.verified : 'Örnek paket fiyatı',
+    aside.append(detailSection(verified ? priceKindLabels.verified : 'Temsili paket bedeli',
       element('p', `${amount} TL`, 'platform-package-price mb-1'),
       element('p', verified ? 'Doğrulanmış olarak işaretlenen yerel içerik kaydı.'
         : 'TBL303 demo paketi için gösterilen örnek ücrettir.', 'mb-0')));
@@ -568,8 +633,10 @@ function renderCatalogDetail(collection) {
       : element('p', 'Bu hizmete bağlı proje henüz eklenmedi.', 'mb-0')));
   } else {
     const service = projectService(item);
-    aside.append(detailSection('Proje durumu', projectMeta(item)),
+    const stage = item.stage ? [element('p', item.stage, 'mb-0')] : [];
+    aside.append(detailSection('Proje durumu', projectMeta(item), ...stage),
       detailSection('İlgili hizmet', routeLink(service.title, detailRoutes.services, service.slug)));
+    if (item.technologies?.length) aside.append(detailSection('Teknolojiler', detailList(item.technologies)));
     if (isHttpsUrl(item.repoUrl)) {
       const link = element('a', 'Proje deposunu aç');
       link.href = item.repoUrl;
@@ -656,13 +723,9 @@ function renderAbout() {
     routeLink('Hizmetlerimizi incele', catalogRoutes.services.path),
     routeLink('Birimlerimizi tanı', unitCatalog)
   ];
-  outlet.append(contentCard(
-    element('h2', 'Teknoloji kapsamı', 'h5'),
-    element('p', content.about.description),
-    element('h2', 'Çalışma yaklaşımı', 'h5 mt-4'),
-    element('p', 'Bir kullanım senaryosundan başlayıp veri, araç ve entegrasyon ihtiyaçlarını belirliyoruz. Örnek projeler, bu yaklaşımın prototip ve test adımlarını gösteriyor.'),
-    detailList(links)
-  ));
+  const paragraphs = content.about.description.split(/\n\s*\n/).map(paragraph => element('p', paragraph));
+  const about = contentCard(...paragraphs, detailList(links));
+  outlet.append(about);
 }
 
 function renderMissionVision() {
@@ -671,6 +734,7 @@ function renderMissionVision() {
     detailSection('Misyon', element('p', content.about.mission, 'mb-0')),
     detailSection('Vizyon', element('p', content.about.vision, 'mb-0'))
   );
+  if (content.about.principles?.length) layout.append(detailSection('İlkeler', detailList(content.about.principles)));
   outlet.append(layout);
 }
 
@@ -757,7 +821,7 @@ function renderFeedbackForm(recipient, representative) {
 
     const draft = createFeedbackDraft(Object.fromEntries(new FormData(form)));
     const href = feedbackMailto(recipient, draft);
-    heading.textContent = href ? 'Müşteri ilişkilerine e-posta taslağı' : 'Demo önizleme';
+    heading.textContent = href ? 'E-posta taslağı' : 'Demo önizleme';
     const address = representative && href ? `${representative} <${recipient}>` : recipient;
     draftText.textContent = `Alıcı: ${href ? address : 'Onay bekliyor'}\nBaşlık: ${draft.subject}\n\n${draft.body}`;
     note.textContent = href
@@ -796,9 +860,7 @@ function renderContactPage() {
     mapFrame.referrerPolicy = 'no-referrer';
     mapFrame.src = embedUrl.href;
     information.firstElementChild.append(element('h3', map.isDemo ? 'Demo konum' : 'Konum', 'h6 mt-4'),
-      element('p', map.isDemo
-        ? `${map.label}, bu akademik demo için örnek konum olarak gösteriliyor.`
-        : map.label), mapFrame, mapLink);
+      element('p', map.label), mapFrame, mapLink);
   }
   const feedback = detailSection('Şikâyet ve öneri',
     element('p', feedbackRecipient

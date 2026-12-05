@@ -1,74 +1,4 @@
-export const SCHEMA_VERSION = 4;
-
-const image = (path, alt) => ({ path: `assets/images/${path}`, alt });
-const catalogImage = (name, alt) => image(`tbl303/${name}.svg`, alt);
-
-const services = [
-  {
-    id: 'svc-1', slug: 'ai-agent-sistemleri', title: 'AI Agent ve LLM Sistemleri',
-    description: 'Çok adımlı görevler için AI Agent sistemleri, akıllı asistanlar ve üretken yapay zekâ prototipleri tasarlıyoruz. Bir asistan, soruyu yorumlayabilir, ilgili kaynağı arayabilir ve kullanıcıya bulduğu kaynakla birlikte yanıt sunabilir.',
-    features: ['Görev planlama ve araç çağrıları', 'Akıllı asistanlar ve LLM entegrasyonu', 'Kaynak gösteren üretken yapay zekâ yanıtları', 'Kritik adımlarda insan onayı'],
-    price: { amount: 1500, currency: 'TRY' },
-    images: [catalogImage('agent', 'Bir AI Agent, kullanıcı isteğini belge arama ve API araçlarına bağlıyor.')]
-  },
-  {
-    id: 'svc-2', slug: 'llm-ve-ai-uygulamalari', title: 'AI Destekli Yazılımlar',
-    description: 'Web, mobil ve masaüstü yazılımlarına belge arama, özetleme ve metin üretme gibi yapay zekâ işlevleri ekliyoruz. Geliştirici araçları ve API entegrasyonları, bu işlevlerin mevcut sistemlerden de kullanılmasını sağlar.',
-    features: ['Web, mobil ve masaüstü yazılım prototipleri', 'Ürün içi LLM ve API entegrasyonu', 'AI destekli editörler ve belge arama', 'Geliştirici araçları ve örnek entegrasyonlar'],
-    price: { amount: 2200, currency: 'TRY' },
-    images: [catalogImage('yazilim', 'Kullanıcı, AI uygulaması üzerinden LLM işlevine ve geliştirici API’sine bağlanıyor.')]
-  },
-  {
-    id: 'svc-3', slug: 'otomasyon-ve-veri-isleme', title: 'Otomasyon ve Veri İşleme',
-    description: 'Tekrarlanan görevler için Workflow otomasyonu ve üretkenlik araçları tasarlıyoruz. Örneğin bir başvuruyu alıp alanlarını doğrulayan, veriyi sınıflandıran ve sonucu ilgili ekibe ileten bir akış kurulabilir.',
-    features: ['Workflow ve görev otomasyonu', 'Veri temizleme, doğrulama ve dönüştürme', 'API ile kayıt aktarımı', 'İş takibi ve üretkenlik panoları'],
-    price: { amount: 1800, currency: 'TRY' },
-    images: [catalogImage('otomasyon', 'Bir Workflow, giriş verisini doğrulayıp iki ayrı çıktı adımına yönlendiriyor.')]
-  }
-];
-
-const projects = [
-  ['prj-1', 'kampus-rehberi', 'Kampüs Rehberi', 'svc-1', 'completed', 'Örnek kampüs konumları hakkında soruları yanıtlayan bir akıllı asistan senaryosu.', ['Konum ve birim arama', 'Yanıtta kaynak gösterme']],
-  ['prj-2', 'talep-asistani', 'Talep Asistanı', 'svc-3', 'in-progress', 'Örnek başvuruları sınıflandırıp ilgili Workflow adımına ileten bir otomasyon senaryosu.', ['Talep sınıflandırma', 'Eksik alan kontrolü ve yönlendirme']],
-  ['prj-3', 'toplanti-ozeti', 'Toplantı Özeti', 'svc-2', 'planned', 'LLM ile örnek notlardan gündem, karar ve görev özeti çıkaran bir yazılım taslağı.', ['Gündem ve karar özeti', 'Sorumlu ve teslim tarihi çıkarımı']],
-  ['prj-4', 'belge-katalogu', 'Belge Kataloğu', 'svc-2', 'completed', 'Sentetik belgeleri konu ve tarihe göre keşfetmeyi sağlayan bir katalog senaryosu.', ['Belge arama', 'Konu ve tarih filtreleri']],
-  ['prj-5', 'soru-bankasi', 'Soru Bankası', 'svc-2', 'in-progress', 'Örnek ders sorularını etiketleyen ve çalışma listelerinde bir araya getiren bir uygulama taslağı.', ['Konu etiketleri', 'Çalışma listeleri']],
-  ['prj-6', 'staj-rehberi', 'Staj Rehberi', 'svc-2', 'planned', 'Örnek staj belgelerinden işlem sırasını ve ilgili kaynakları gösteren bir rehber taslağı.', ['Kaynak eşleştirme', 'Belge teslim adımlarını listeleme']],
-  ['prj-7', 'yanit-kalite-panosu', 'Yanıt Kalite Panosu', 'svc-3', 'completed', 'Sentetik yanıtların puanlarını ölçüte göre karşılaştıran bir pano senaryosu.', ['Puan karşılaştırma', 'Eksik değerlendirmeleri işaretleme']],
-  ['prj-8', 'senaryo-kontrolu', 'Senaryo Kontrolü', 'svc-1', 'in-progress', 'Örnek AI Agent görevlerindeki araç çağrılarını beklenen sonuçlarla karşılaştıran bir test senaryosu.', ['Araç çağrısı kaydı', 'Beklenen ve gerçekleşen sonuç karşılaştırması']],
-  ['prj-9', 'icerik-okunabilirligi', 'İçerik Okunabilirliği', 'svc-2', 'planned', 'AI destekli bir editörde örnek metinlerin okunabilirliğini inceleyen bir yazılım taslağı.', ['Cümle uzunluğu değerlendirmesi', 'Sadeleştirme önerileri']],
-  ['prj-10', 'etkinlik-yardimcisi', 'Etkinlik Yardımcısı', 'svc-1', 'planned', 'Örnek bir etkinlik programından katılımcının ilgi alanına göre oturum öneren bir asistan senaryosu.', ['Program tarama', 'Çakışan oturumları işaretleme']]
-].map(([id, slug, title, serviceId, status, description, features]) => ({
-  id, slug, title, serviceId, status, description, features,
-  images: [catalogImage(slug, `${title} için örnek uygulama ekranı.`)],
-  isDemo: true, repoUrl: null
-}));
-
-const announcements = [
-  ['ann-1', '2026-11-10', 'demo-platform-acilisi', 'Demo Platform Açılışı',
-    'Hizmet ve proje katalogları incelemeye açıldı.',
-    'TBL303 demo platformunda üç çözüm alanı ve on örnek proje senaryosu yer alıyor. Hizmet sayfalarında örnek paket kapsamları, proje detaylarında ise ilgili hizmet bağlantıları bulunuyor.', 'Genel'],
-  ['ann-2', '2026-11-12', 'prototip-atolyesi', 'Prototip Atölyesi Taslağı',
-    'Bir AI Agent görevini planlama ve araç çağrılarına ayıran örnek bir çalışma hazırlandı.',
-    'Atölye taslağı, bir belge sorgusunu görev adımlarına ayırmayı ve araç çağrısının sonucunu denetlemeyi ele alıyor. Katılımcı senaryosu sentetik kampüs kayıtları üzerine kurulu.', 'Etkinlik',
-    { name: 'atolye-taslagi.docx', mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', sizeBytes: 16384 }],
-  ['ann-3', '2026-11-15', 'belge-katalogu-guncellemesi', 'Belge Kataloğu Güncellemesi',
-    'Demo kataloğa konu ve tarih filtrelerini açıklayan yeni örnekler eklendi.',
-    'Belge Kataloğu senaryosu, sentetik ders yönergeleri ve teslim takvimleri üzerinden aramanın nasıl daraltılabileceğini gösteriyor. Örnek kayıtlar konu etiketleri ve tarih alanıyla düzenleniyor.', 'Proje'],
-  ['ann-4', '2026-11-18', 'degerlendirme-ornekleri', 'Değerlendirme Örnekleri',
-    'Örnek Agent yanıtları için kaynak ve kapsam ölçütleri belirlendi.',
-    'Demo değerlendirme, yanıtın soruyu karşılayıp karşılamadığını ve verdiği kaynağın yanıtı destekleyip desteklemediğini inceliyor. Eksik kaynak ve eksik kapsam durumları ayrı senaryolarda ele alınıyor.', 'Genel'],
-  ['ann-5', '2026-11-21', 'demo-sunum-taslagi', 'Demo Sunum Taslağı',
-    'Sunum akışı, hizmet kataloğu ve üç uygulama senaryosunu kapsıyor.',
-    'Örnek sunum, kampüs asistanı, toplantı özeti ve başvuru yönlendirme senaryolarını ele alıyor. Her senaryo için kullanılan veri, beklenen çıktı ve doğrulama adımları konuşulacak.', 'Etkinlik',
-    { name: 'sunum-taslagi.pdf', mimeType: 'application/pdf', sizeBytes: 24576 }],
-  ['ann-6', '2026-11-23', 'agent-sistem-semasi', 'AI Agent Sistem Şeması',
-    'Kullanıcı isteğinin belge arama ve API araçlarına nasıl yönlendirildiğini gösteren örnek şema yayımlandı.',
-    'Şema, kullanıcı isteğinden başlayan basit bir Agent akışını gösteriyor. Agent, isteğe göre belge arama veya API aracını seçiyor.\n\nHizmet kataloğundaki bu örnek görseli duyuru ekinden de indirebilirsiniz.', 'Hizmet',
-    { name: 'ai-agent-sistem-semasi.svg', mimeType: 'image/svg+xml', sizeBytes: 1155, path: 'assets/images/tbl303/agent.svg' }]
-].map(([id, date, slug, title, summary, content, category, attachment = null]) => ({
-  id, slug, date, title, summary, content, category, attachment
-}));
+export const SCHEMA_VERSION = 5;
 
 export const siteNavigationDefaults = {
   header: [
@@ -88,6 +18,550 @@ export const siteNavigationDefaults = {
   ]
 };
 
+const services = [
+  {
+    id: 'svc-1',
+    slug: 'ai-agent-sistemleri',
+    title: 'AI Agent ve LLM Sistemleri',
+    summary: 'Doğal dili, kişisel bağlamı ve görevleri bir araya getiren akıllı asistanlar.',
+    description:
+      "Belirli işlere odaklanan AI Agent'ları, LLM tabanlı asistanları ve çoklu Agent koordinasyonunu tasarlıyoruz. Doğal dilin yorumlandığı katman ile kritik işlemlerin yürütüldüğü deterministik yazılım katmanını ayırarak kontrol edilebilir sistemler hedefliyoruz. Kişisel hatırlatma, çalışma yönetimi ve uzmanlaşmış Agent ağları portföydeki örnek uygulamalardır.",
+    features: [
+      'Doğal dil ve bağlam yönetimi',
+      'LLM entegrasyonu',
+      'çoklu Agent orkestrasyonu',
+      'deterministik görev yürütme',
+      'onay ve doğrulama akışları'
+    ],
+    price: {
+      amount: 1500,
+      currency: 'TRY',
+      kind: 'example'
+    },
+    images: [
+      {
+        path: 'assets/images/tbl303/agent.svg',
+        alt: 'Bir AI Agent, isteği belge arama ve API araçlarına bağlıyor.'
+      }
+    ]
+  },
+  {
+    id: 'svc-2',
+    slug: 'llm-ve-ai-uygulamalari',
+    title: 'AI Destekli Yazılımlar',
+    summary: 'Yapay zekâ ile güçlendirilmiş web, mobil ve giyilebilir cihaz deneyimleri.',
+    description:
+      'Kullanıcının günlük akışına uyum sağlayan yazılım prototipleri geliştiriyoruz. AI destekli metin düzenleme, kişiselleştirilmiş öğrenme, doğal dil arayüzleri ve farklı cihazlardan veri yakalama gibi ihtiyaçlara odaklanıyoruz. Yapay zekâ uygulamanın bütün sorumluluğunu üstlenmek yerine, anlamlandırma ve editoryal destek gibi belirli işlerde kullanılır.',
+    features: [
+      'Web ve mobil arayüzler',
+      'sesli/multimedya etkileşim',
+      'kontrollü LLM editörleri',
+      'kişiselleştirilmiş öğrenme deneyimi',
+      'giyilebilir arayüz araştırmaları'
+    ],
+    price: {
+      amount: 2200,
+      currency: 'TRY',
+      kind: 'example'
+    },
+    images: [
+      {
+        path: 'assets/images/tbl303/yazilim.svg',
+        alt: 'Kullanıcı, AI uygulaması üzerinden LLM işlevine ve API’ye bağlanıyor.'
+      }
+    ]
+  },
+  {
+    id: 'svc-3',
+    slug: 'otomasyon-ve-veri-isleme',
+    title: 'Otomasyon ve Veri İşleme',
+    summary: 'Tekrarlayan süreçleri düzenli, izlenebilir ve güvenli veri akışlarına dönüştüren çözümler.',
+    description:
+      'Web kaynaklarını izleme, görev tanımlama, yapılandırılmış veri oluşturma ve kişisel arşivleme gibi süreçler için otomasyon prototipleri ve araştırma tasarımları oluşturuyoruz. Güvenli okuma, kaynak kontrolü, gerektiğinde kullanıcı onayı ve verilerin kontrollü saklanması temel yaklaşımımızdır.',
+    features: [
+      'Workflow ve web otomasyonu',
+      'veri sınıflandırma ve temizleme',
+      'zamanlanmış görev tasarımları',
+      'read-only kontrol',
+      'yerel veri arşivleme araştırmaları'
+    ],
+    price: {
+      amount: 1800,
+      currency: 'TRY',
+      kind: 'example'
+    },
+    images: [
+      {
+        path: 'assets/images/tbl303/otomasyon.svg',
+        alt: 'Bir iş akışı, giriş verisini doğrulayıp iki çıktı adımına yönlendiriyor.'
+      }
+    ]
+  }
+];
+
+const projects = [
+  {
+    id: 'prj-clopai',
+    slug: 'clopai',
+    title: 'C-LOPAI',
+    serviceId: 'svc-1',
+    kind: 'real',
+    status: 'completed',
+    stage: 'Geliştirilmiş Agent prototipi · çekirdek işlevler',
+    summary: "Uzmanlaşmış kişisel AI Agent'larını ortak bağlam ve raporlama mantığında bir araya getiren merkezi orkestrasyon sistemi.",
+    description:
+      "C-LOPAI, farklı görevler için geliştirilen kişisel Agent'ları tek bir merkezi bağlam altında değerlendirmek üzere tasarlanmıştır. MINDER, SHAPER, FORCER, FIXER ve HEALER gibi modüller farklı ihtiyaçlara odaklanırken ana Agent günlük sinyalleri, geçmiş notları ve özetleri anlamlandırır. Telegram tabanlı etkileşim ve VPS üzerinde çalışmaya yönelik mimari, kişisel AI sistemlerinin birbirinden kopuk araçlar yerine birlikte gelişen bir ekosistem olarak düşünülmesini sağlar. Temel tasarımda alt Agent çıktıları kontrollü köprüler aracılığıyla bir araya getirilir; tüm modüllerin üretim düzeyinde uçtan uca entegrasyonu veya sürekli erişilebilirliği iddia edilmez.",
+    features: ['Merkezi bağlam', 'uzman Agent ağı', 'rapor köprüleri', 'günlük kapanış ve arşiv', 'Telegram etkileşimi'],
+    technologies: ['LLM', 'Telegram', 'Agent orchestration', 'Markdown/context', 'VPS'],
+    images: [
+      {
+        path: 'assets/images/tbl303/portfolio/clopai-architecture.svg',
+        alt: 'Merkez Agent ile uzman Agent’lar arasındaki bağlar',
+        caption: 'C-LOPAI tasarımını açıklayan şema.'
+      }
+    ],
+    repoUrl: null
+  },
+  {
+    id: 'prj-minder',
+    slug: 'minder',
+    title: 'MINDER',
+    serviceId: 'svc-1',
+    kind: 'real',
+    status: 'completed',
+    stage: 'Geliştirilmiş hatırlatıcı prototipi',
+    summary: 'Doğal dilde hatırlatma kuran ve belirlenen zamanda deterministik bildirimler sunan kişisel Agent.',
+    description:
+      "MINDER, günlük işlerin ve randevuların basit bir mesajla zamanlanabilmesi fikrinden doğmuştur. Kullanıcı Telegram üzerinden bir hatırlatma isteği iletir; sistem istekteki zamanı ve içeriği ayırarak bir görev kaydı oluşturur. Bildirimin gönderilmesi LLM'in o anda yeni bir cevap üretmesine bağlı kalmayacak biçimde tasarlanmıştır. Bu ayrım, doğal dilin esnekliğini kurallı zamanlama ile birleştirir. Aktif kayıtların listelenmesi ve geçmiş tek seferlik hatırlatmaların temizlenmesi, sade bir kullanım deneyiminin parçasıdır. Tarihsel ekran görüntüleri eski prototip davranışlarını içerir; güncel çekirdeğin hatasız çalıştığına dair garanti vermez.",
+    features: [
+      'Doğal dille zamanlama',
+      'tek seferlik ve tekrarlı hatırlatma',
+      'kayıt listesi',
+      'deterministik bildirim',
+      'otomatik temizlik'
+    ],
+    technologies: ['Telegram', 'LLM', 'Scheduler', 'State management'],
+    images: [
+      {
+        path: 'assets/images/tbl303/portfolio/minder-scheduling.svg',
+        alt: 'Hatırlatma isteğinden zamanlı bildirime uzanan akış',
+        caption: 'MINDER hatırlatma tasarımını açıklayan şema.'
+      }
+    ],
+    repoUrl: null
+  },
+  {
+    id: 'prj-forcer',
+    slug: 'forcer',
+    title: 'FORCER',
+    serviceId: 'svc-1',
+    kind: 'real',
+    status: 'completed',
+    stage: 'Geliştirilmiş V3 MVP (belge beyanı)',
+    summary: 'Akademik çalışma oturumlarını izleyen, süreleri hesaplayan ve LLM destekli çalışma raporları oluşturan Agent.',
+    description:
+      'FORCER, öğrencilerin çalışma sürelerini ve molalarını görünür hale getirmek için tasarlanmış hibrit bir akademik takip sistemidir. Başlatma, mola, devam ve bitirme gibi komutlar kurallı state yönetimiyle işlenirken LLM katmanı günlük verileri yorumlamak ve bir sonraki çalışma adımına yönelik öneri üretmek için kullanılır. Gün sonu raporları, ders bazında süre ve odak dağılımını anlaşılır biçimde sunmayı amaçlar. V3 tanıtım belgesinde temel oturum akışı ve raporlama kullanılabilir MVP olarak aktarılmıştır. C-LOPAI için oluşturulan bridge çıktıları da akademik sinyallerin daha geniş Agent ekosistemine aktarılması için geliştirilmiştir.',
+    features: ['Oturum başlatma/bitirme', 'mola ve devam', 'süre hesaplama', 'günlük ve haftalık rapor', 'LLM koçluğu', 'bridge çıktısı'],
+    technologies: ['OpenClaw', 'LLM', 'state machine', 'Agent bridge'],
+    images: [
+      {
+        path: 'assets/images/tbl303/portfolio/forcer-controls.webp',
+        alt: 'Renkli düğmeleri olan çalışma oturumu prototip kutusu',
+        caption: 'FORCER donanım denemesinden kırpılmış kare.'
+      }
+    ],
+    repoUrl: null,
+    video: {
+      path: 'assets/images/tbl303/portfolio/forcer-circuit.mp4',
+      caption: 'FORCER devre denemesinden sessiz ve kırpılmış kısa kesit.'
+    }
+  },
+  {
+    id: 'prj-shaper',
+    slug: 'shaper',
+    title: 'SHAPER',
+    serviceId: 'svc-1',
+    kind: 'real',
+    status: 'completed',
+    stage: 'Geliştirilmiş takip prototipi',
+    summary: 'Doğal dil ve giyilebilir arayüzlerle günlük alışkanlık kayıtlarını yapılandıran hibrit kişisel Agent.',
+    description:
+      'SHAPER, günlük alışkanlıkların uzun formlar yerine kısa mesajlar ve hızlı cihaz etkileşimleriyle kaydedilmesini hedefler. Kural tabanlı kayıt komutları LLM çağrısından ayrılır; doğal dildeki yemek açıklamaları ve raporlama gibi daha esnek işlerde AI desteğinden yararlanılır. Telegram arayüzü ve fiziksel akıllı saat prototipi, aynı takip deneyimine farklı erişim noktaları sağlar. Tarihsel teknik belgelerde OpenClaw eklentisi ve JSON/JSONL tabanlı veri kayıtları aktarılmıştır. C-LOPAI ile rapor paylaşımı daha büyük sistemin tasarım yönüdür. Bu ürün tıbbi öneri veya klinik fayda iddiası sunmaz.',
+    features: ['Doğal dilde kayıt', 'kurallı komut işleme', 'günlük/haftalık özet', 'yerel yapılandırılmış veri', 'Wear OS prototipi'],
+    technologies: ['OpenClaw', 'Telegram', 'Wear OS', 'JSON/JSONL', 'LLM'],
+    images: [
+      {
+        path: 'assets/images/tbl303/portfolio/shaper-watch.webp',
+        alt: 'SHAPER kontrol düğmelerini gösteren akıllı saat',
+        caption: 'Fiziksel Wear OS prototipi.'
+      }
+    ],
+    repoUrl: null
+  },
+  {
+    id: 'prj-healer',
+    slug: 'healer',
+    title: 'HEALER',
+    serviceId: 'svc-1',
+    kind: 'real',
+    status: 'completed',
+    stage: 'Geliştirilmiş kişisel asistan prototipi',
+    summary: 'Kişisel notları, düşünce temalarını ve uzun dönem bağlamı düzenlemeye odaklanan AI farkındalık asistanı.',
+    description:
+      'HEALER, günlük notların ve konuşmalarda öne çıkan temaların düzenli biçimde gözden geçirilebilmesini amaçlayan kişisel bir asistan tasarımıdır. Konuşma bağlamını koruma, tekrar eden temaları belirleme ve kullanıcıya kendi düşüncelerini daha okunabilir bir biçimde sunma üzerine kuruludur. Proje, uzun dönem hafıza ve bilgiyle desteklenen yanıt üretimi gibi AI mimarisi fikirlerini inceler. Kullanıcı mahremiyeti nedeniyle özel konuşmalar, kişisel kayıtlar ve tarihsel bilgi arşivleri portföye dahil edilmez. HEALER terapi, teşhis, tedavi veya profesyonel sağlık hizmeti değildir; bu sınır sayfada görünür tutulmalıdır.',
+    features: [
+      'Konuşma bağlamı',
+      'not ve tema düzenleme',
+      'uzun dönem hafıza tasarımı',
+      'yapılandırılmış kişisel özet',
+      'kullanıcı kontrolü'
+    ],
+    technologies: ['LLM', 'Telegram', 'context/memory', 'bilgi destekli yanıt tasarımı'],
+    images: [
+      {
+        path: 'assets/images/tbl303/portfolio/healer-notes.svg',
+        alt: 'Kişisel notları tema ve özet adımlarına bağlayan şema',
+        caption: 'HEALER not düzenleme yaklaşımının temsili şeması.'
+      }
+    ],
+    repoUrl: null
+  },
+  {
+    id: 'prj-pace',
+    slug: 'pace',
+    title: 'PACE',
+    serviceId: 'svc-1',
+    kind: 'real',
+    status: 'in-progress',
+    stage: 'Geliştirilmiş ilk nesil bot, yeni nesil sistem geliştirme/vizyonu',
+    summary: 'Akademik veriyi ve kişisel bağlamı birleştiren, ders planlaması ve kariyer karar desteği için geliştirilmiş AI asistanı.',
+    description:
+      "PACE (Pace Academic & Career Executive), akademik karar yorgunluğunu azaltmak için başlayan modüler bir asistan projesidir. İlk nesil Python tabanlı Telegram botu, Notion'dan ders ve plan verileri almayı ve yerel Markdown bağlamını DeepSeek modeline iletmeyi hedefleyen asenkron servis yapısıyla geliştirilmiştir. Doğal dilin yanı sıra `/bugun` ve `/ders` gibi kısayollar bulunur. Yeni nesil GPT tabanlı sistem tasarımı ise not ortalaması senaryoları, ders önceliklendirme ve uzun vadeli akademik/kariyer hedeflerini kapsar. Bu iki nesil aynı anda çalışan tek bir ürün olarak gösterilmez. Kişisel akademik veriler yayımlanmaz.",
+    features: [
+      'Notion bağlamı',
+      'Telegram komutları',
+      'asenkron Python servisleri',
+      'yerel Markdown belleği',
+      'GNO senaryoları (yeni nesil)',
+      'ders ve kariyer planlama (yeni nesil)'
+    ],
+    technologies: ['Python 3.10+', 'python-telegram-bot', 'Notion SDK', 'DeepSeek/OpenAI SDK (ilk nesil)', 'GPT (yeni nesil)'],
+    images: [
+      {
+        path: 'assets/images/tbl303/portfolio/pace-planning.svg',
+        alt: 'Ders verisini plan ve hatırlatma adımlarına bağlayan şema',
+        caption: 'PACE ilk nesil prototipinin veri akışı.'
+      }
+    ],
+    repoUrl: null
+  },
+  {
+    id: 'prj-daymote',
+    slug: 'daymote',
+    title: 'DAYMOTE',
+    serviceId: 'svc-2',
+    kind: 'real',
+    status: 'in-progress',
+    stage: 'Aktif geliştirme / UX ve son doğrulamalar (kullanıcı beyanı: teknik çekirdek tamamlandı)',
+    summary: 'Günlük yaşamın küçük parçalarını gerçekleştiği anda yakalayıp kişisel bir zaman çizelgesinde birleştiren AI destekli günlük.',
+    description:
+      "Daymote, gün sonunda bütün yaşananları yeniden hatırlamak yerine küçük anları oluştuğu anda kaydetmeye odaklanan bağımsız bir kişisel günlük ürünüdür. Ürün tasarımı; ses, metin, fotoğraf ve video gibi farklı kayıt türlerini mobil, masaüstü ve giyilebilir cihaz deneyimlerinde ortak bir kişisel arşive taşır. Original Timeline ham içeriği korumayı, Refined Journal ise kullanıcıya kendi anlatımını daha okunabilir hale getirme seçeneği sunmayı amaçlar. Yapay zekâ bir yazar değil, anlamı değiştirmeyen editör rolündedir: AI edits your words. It never writes your life. DropI ile ortak teknik kökenden yararlanan ancak bağımsız ürün kimliği taşıyan Daymote'un teknik çekirdeği kullanıcı beyanına göre geliştirilmiştir; bütün planlanan medya ve cihaz akışlarının tamamlandığı bu dokümanla doğrulanmış değildir.",
+    features: [
+      'Ses/metin ve multimedya kayıt tasarımı',
+      'kronolojik kişisel arşiv',
+      'Original Timeline/Refined Journal',
+      'kontrollü AI editörü',
+      'farklı cihazlara uyum',
+      'kullanıcı kontrolü'
+    ],
+    technologies: [
+      'Web/PWA',
+      'Wear OS',
+      'FastAPI/SQLite altyapı yönü',
+      'LLM editör (mevcut gerçek stack ve özellikler bağımsız doğrulanmadı)'
+    ],
+    images: [
+      {
+        path: 'assets/images/tbl303/portfolio/daymote-timeline.webp',
+        alt: 'DAYMOTE arayüzünde boş Original Timeline ve Refined Journal sekmeleri',
+        caption: 'DAYMOTE geliştirme arayüzü.'
+      }
+    ],
+    repoUrl: null,
+    slogan: 'Little moments. A whole life.'
+  },
+  {
+    id: 'prj-vera',
+    slug: 'vera',
+    title: 'VERA',
+    serviceId: 'svc-2',
+    kind: 'real',
+    status: 'archived',
+    stage: 'Tarihsel proje / mühendislik retrospektifi (arşiv)',
+    summary:
+      'WhatsApp tabanlı AI yaşam asistanı girişiminden, sürdürülebilir yazılım mimarisi üzerine bir mühendislik deneyimine dönüşen proje.',
+    description:
+      'VERA, beslenme ve alışkanlık takibini doğal mesajlaşma yoluyla daha kolay hale getirmek amacıyla başlatılmış bir AI ürün girişimidir. İlk yaklaşım WhatsApp üzerinden kişisel profil, beslenme kayıtları, bağlam hafızası ve raporlama gibi özellikleri bir araya getirmeyi hedeflemiştir. Farklı prototipler, mimari değişiklikler ve hata ayıklama çalışmaları sonrasında ilk girişim hedeflenen ticari ürün sonucuna ulaşmamıştır. Bu süreç, kapsam yönetimi, teknik borç, doğrulama ve sürdürülebilir mimari konusunda önemli bir mühendislik deneyimine dönüşmüştür. VERA G, aynı fikirlerin hazır AI araçları ve daha sade bir kişisel iş akışı ile yeniden değerlendirilmesi yönünde ayrı bir gelişim yaklaşımıdır; eski VERA ile aynı tamamlanmış ürün olarak sunulmaz.',
+    features: [
+      'WhatsApp prototip deneyimi',
+      'doğal dilde profil/kayıt fikri',
+      'kişisel hafıza',
+      'kontrollü kayıt tasarımı',
+      'mühendislik retrospektifi',
+      'sadeleştirme vizyonu'
+    ],
+    technologies: ['WhatsApp', 'LLM', 'conversational UX', 'context', 'retrospective'],
+    images: [
+      {
+        path: 'assets/images/tbl303/portfolio/vera-onboarding.webp',
+        alt: 'Tarihsel VERA WhatsApp prototipinin karşılama ekranı',
+        caption: 'VERA arşivinden ayıklanmış karşılama ekranı.'
+      }
+    ],
+    repoUrl: null
+  },
+  {
+    id: 'prj-engram',
+    slug: 'engram',
+    title: 'ENGRAM',
+    serviceId: 'svc-2',
+    kind: 'real',
+    status: 'in-progress',
+    stage: 'Tasarımı tamamlanmış AI öğrenme iş akışı / geliştirme',
+    summary: 'Doğal İngilizce konuşmalarını kişiselleştirilmiş öğrenme döngüsüne dönüştüren sesli AI ve Notion tabanlı sistem.',
+    description:
+      'ENGRAM, İngilizce öğrenimini geleneksel ders biçiminden çıkarıp doğal konuşmanın içine yerleştirmek için tasarlanmıştır. Sesli AI etkileşimi sırasında kullanıcı yeni kelimeleri veya ifade etmek istediği fikirleri işaretleyebilir. Oturum sonrası kanıta dayalı analiz, kelime kayıtları ve bir sonraki oturum için öneriler oluşturmayı hedefler. Notion, uzun dönem öğrenme belleği ve oturum analizlerinin düzenli tutulması için kullanılır. Tasarım, kullanıcının kendi sözleri ile AI tarafından oluşturulan örnekleri ayırmayı, transkript hatalarını dikkate almayı ve tekrar eden örüntülere öncelik vermeyi öngörür. Sistem planı ve export protokolü ayrıntılıdır; bütün entegrasyonların çalışma durumu bu kaynaklardan bağımsız doğrulanmamıştır.',
+    features: [
+      'Sesli pratik',
+      'kelime/fikir işaretleme',
+      'oturum sonrası analiz',
+      'Notion öğrenme belleği',
+      'mükerrer kayıt önleme tasarımı',
+      'uzun vadeli gelişim profili'
+    ],
+    technologies: ['ChatGPT Live', 'LLM', 'Notion', 'session protocol', 'evidence-based learning'],
+    images: [],
+    repoUrl: null
+  },
+  {
+    id: 'prj-luma',
+    slug: 'luma',
+    title: 'LUMA',
+    serviceId: 'svc-2',
+    kind: 'concept',
+    status: 'planned',
+    stage: 'Konsept + donanım ön doğrulaması (PoC; tam entegrasyon beklemede)',
+    summary: 'Kişisel yapay zekâya ses ve giyilebilir cihazlar üzerinden daha doğal erişim sağlayan arayüz araştırması.',
+    description:
+      "LUMA, kullanıcı ile kişisel AI sistemi arasındaki etkileşimi telefon ekranının dışına taşımayı hedefleyen giyilebilir arayüz konseptidir. Bir akıllı gözlük veya saat üzerinden sesli iletişim, doğru kişisel bağlama ulaşma ve gerektiğinde görsel etkileşim fikirlerini araştırır. İlk fiziksel denemede Bluetooth ses iletişimi ön doğrulaması yapılmıştır; bu, bağımsız bir LUMA uygulamasının, kamera entegrasyonunun veya tüm otomasyonların tamamlandığı anlamına gelmez. Mimari tasarım iOS, Android, Wear OS ve ChatGPT tabanlı deneyimleri değerlendirir; geliştirici erişimi ve donanım olgunluğu gelecekteki entegrasyonun önemli koşullarıdır. LUMA'nın temel amacı, AI'a erişmek için devam eden işi bırakma ihtiyacını azaltmaktır.",
+    features: [
+      'Ses öncelikli giyilebilir arayüz',
+      'Bluetooth ses ön doğrulaması',
+      'doğru bağlama erişim tasarımı',
+      'cihazlar arası etkileşim vizyonu',
+      'multimodal gelecek senaryoları'
+    ],
+    technologies: ['Wearable Computing', 'Bluetooth', 'ChatGPT', 'iOS/Android/Wear OS', 'Hardware PoC'],
+    images: [
+      {
+        path: 'assets/images/tbl303/portfolio/luma-glasses.webp',
+        alt: 'Ön doğrulamada kullanılan akıllı gözlüğün yakından görünümü',
+        caption: 'LUMA araştırmasında kullanılan fiziksel akıllı gözlük.'
+      },
+      {
+        path: 'assets/images/tbl303/portfolio/luma-case.webp',
+        alt: 'Akıllı gözlüğün turuncu taşıma kılıfı',
+        caption: 'Donanım denemesinden kırpılmış görüntü.'
+      }
+    ],
+    repoUrl: null,
+    slogan: 'AI within reach. Life uninterrupted.'
+  },
+  {
+    id: 'prj-fixer',
+    slug: 'fixer',
+    title: 'FIXER',
+    serviceId: 'svc-3',
+    kind: 'real',
+    status: 'completed',
+    stage: 'Geliştirilmiş kontrollü otomasyon prototipi',
+    summary: 'Doğal dilde verilen web takip isteklerini kontrollü görevlere dönüştüren ve güvenli okuma testleri yapan Agent.',
+    description:
+      "FIXER, tekrar eden web kontrollerini daha düzenli hale getirmek için geliştirilen kişisel otomasyon asistanıdır. Kullanıcı bir takip isteği ilettiğinde sistem görev türü, kaynak, tarih aralığı ve kontrol koşullarını anlamlandırmayı hedefler. Mevcut prototipin uçuş fiyat takibi görev taslağı, kullanıcı onayı, mükerrer kayıt kontrolü ve izinli URL'lerde read-only browser testi gibi işlevleri belgelenmiştir. Tarihsel Telegram örneklerinde web kaynaklarından bilgi getirme ve erişim engelini bildirme davranışları görülür. Sistem satın alma, rezervasyon, ödeme, hesaba giriş veya bot korumasını aşma iddiası taşımaz. Düzenli izleme, izin ve doğrulama gerektiren ayrı bir görev aşamasıdır.",
+    features: [
+      'Doğal dilden görev taslağı',
+      'insan onayı',
+      'mükerrer görev kontrolü',
+      'read-only browser planı',
+      'erişim anomalisi bildirimi',
+      'kaynak bağlantıları'
+    ],
+    technologies: ['LLM', 'browser automation', 'allowlist', 'workflow', 'human-in-the-loop'],
+    images: [
+      {
+        path: 'assets/images/tbl303/portfolio/fixer-task.svg',
+        alt: 'Kullanıcı onayından salt okunur kaynak kontrolüne giden görev akışı',
+        caption: 'FIXER çalışmasını açıklayan temsili şema.'
+      }
+    ],
+    repoUrl: null
+  },
+  {
+    id: 'prj-btwin-0',
+    slug: 'btwin-0',
+    title: 'BTWIN.0',
+    serviceId: 'svc-3',
+    kind: 'concept',
+    status: 'in-progress',
+    stage: 'Aktif veri toplama / uzun vadeli araştırma',
+    summary:
+      'Yaklaşık 15 yıllık dijital ayak izini güvenli bir kişisel bilgi arşivine dönüştürerek gelecekteki dijital ikiz araştırmalarına hazırlayan proje.',
+    description:
+      'BTWIN.0, bir insanın yıllar içinde biriktirdiği dijital izlerin gelecekte kişiselleştirilmiş yapay zekâ sistemleri açısından nasıl anlamlandırılabileceği sorusuyla başlatılmış uzun vadeli bir araştırma projesidir. İlk aşamada belgeler, notlar, dijital kayıtlar ve medya gibi kaynakların kontrollü biçimde toplanması, kaynak ve tarih bilgisinin korunması ve kişisel veri arşivinin oluşturulması hedeflenir. Kullanıcının beyanına göre yaklaşık 15 yıllık dönemi kapsayan veri toplama çalışmaları başlamış ve 50 GB üzerinde veri birikmiştir; hacim bağımsız ölçülmemiştir. İleriki aşamalar çevrimdışı AI ile analiz, filtreleme, semantik indeksleme, zamansal bilgi belleği ve izole saklama tasarımlarını kapsar. Uzun vadeli vizyon, uygun teknoloji ve etik koşullar oluştuğunda kişisel bilgiye dayalı bir AI dijital ikizi geliştirmektir. Bu hedef, tamamlanmış bir klon, bilinç aktarımı veya eğitilmiş model anlamına gelmez. Üçüncü kişilerin verileri için izin ve veri minimizasyonu gözetilir; gerçek arşiv içeriği yayımlanmaz.',
+    features: [
+      'Aktif veri toplama',
+      'tarihsel arşiv düzeni',
+      'yerel AI ile sınıflandırma (hedef)',
+      'semantik arama ve bilgi grafiği (hedef)',
+      'izole saklama ve anonimleştirme (hedef)',
+      'kişiselleştirilmiş model araştırması (uzun vade)'
+    ],
+    technologies: ['Offline AI', 'data engineering', 'semantic indexing', 'digital twin research', 'privacy-by-design'],
+    images: [
+      {
+        path: 'assets/images/tbl303/portfolio/btwin-0-archive.svg',
+        alt: 'Veri kaynaklarından düzenli kişisel arşive uzanan akış',
+        caption: 'BTWIN.0 için kavramsal veri akışı.'
+      }
+    ],
+    repoUrl: null
+  }
+];
+
+const units = [
+  {
+    id: 'unit-1',
+    slug: 'urun-ve-ar-ge',
+    title: 'Ürün ve Ar-Ge',
+    description:
+      'Kişisel Agent fikirlerinin araştırılması, kullanım senaryolarının tanımlanması ve yeni prototiplerin geliştirilmesine odaklanan birim.',
+    activities: ['Agent davranış tasarımı', 'LLM değerlendirmesi', 'LUMA ve BTWIN.0 gibi araştırma fikirleri', 'prototip kabul kriterleri'],
+    serviceIds: ['svc-1', 'svc-2']
+  },
+  {
+    id: 'unit-2',
+    slug: 'otomasyon-sistemleri',
+    title: 'Otomasyon ve Veri Sistemleri',
+    description:
+      'Veri kaynaklarının güvenli biçimde işlenmesi, tekrarlayan işlerin tanımlanması ve sistemlerin kontrollü biçimde bağlanması üzerine odaklanan birim.',
+    activities: ['doğal dilden görev tanımı', 'veri sınıflandırma', 'read-only web kontrolü', 'arşiv ve bağlam akışları'],
+    serviceIds: ['svc-1', 'svc-3']
+  },
+  {
+    id: 'unit-3',
+    slug: 'yazilim-ve-entegrasyon',
+    title: 'Yazılım ve Kullanıcı Deneyimi',
+    description:
+      'AI destekli yazılımların erişilebilir, anlaşılır ve farklı ekranlara uyumlu deneyimler olarak tasarlanmasına odaklanan birim.',
+    activities: ['responsive web, mobil/giyilebilir arayüz, kayıt deneyimleri, UI/UX ve test'],
+    serviceIds: ['svc-2', 'svc-3']
+  }
+];
+
+const announcements = [
+  {
+    id: 'ann-portfoy-vitrini',
+    slug: 'portfoy-vitrini',
+    date: '2026-12-05',
+    category: 'Genel',
+    title: 'LOPIX Proje Vitrini Hazırlandı',
+    summary: '12 proje, üç hizmet alanında tanıtılıyor.',
+    content:
+      'LOPIX projesi kapsamında geliştirilen prototipler, tarihsel mühendislik deneyimleri ve araştırma konseptleri üç hizmet kategorisinde bir araya getirildi. Her proje kendi amacı, özellikleri ve geliştirme durumuyla tanıtılıyor. Site bir TBL303 ders projesi vitrini ve içerik yönetimi demosudur.',
+    attachment: null
+  },
+  {
+    id: 'ann-daymote-gelistirme',
+    slug: 'daymote-gelistirme',
+    date: '2026-12-05',
+    category: 'Proje',
+    title: 'DAYMOTE Ürün Geliştirme Süreci',
+    summary: 'Anlık kişisel kayıt ve AI düzenleme deneyimi.',
+    content:
+      'Günlük yaşamın küçük parçalarını gerçekleştiği anda kaydetmeye odaklanan Daymote, orijinal içeriği koruyan bir zaman çizelgesi ve kontrollü AI editörü yaklaşımıyla tasarlandı. Teknik çekirdekten sonra kullanıcı deneyimi ve son doğrulamalar üzerinde çalışılıyor.',
+    attachment: null
+  },
+  {
+    id: 'ann-agent-ekosistemi',
+    slug: 'agent-ekosistemi',
+    date: '2026-12-05',
+    category: 'Hizmet',
+    title: 'Kişisel AI Agent Ekosistemi',
+    summary: "C-LOPAI ve uzmanlaşmış Agent'lar.",
+    content:
+      "C-LOPAI, MINDER, FORCER, SHAPER, FIXER ve HEALER gibi farklı ihtiyaçlara odaklanan Agent'ları ortak bağlam ve uzmanlaşma fikri altında değerlendiriyor. Doğal dil ve deterministik yazılım mantığının ayrılması, tasarımın önemli ilkelerinden biri.",
+    attachment: {
+      name: 'ai-agent-sistem-semasi.svg',
+      mimeType: 'image/svg+xml',
+      sizeBytes: 1155,
+      path: 'assets/images/tbl303/agent.svg'
+    }
+  },
+  {
+    id: 'ann-luma-arastirma',
+    slug: 'luma-arastirma',
+    date: '2026-12-05',
+    category: 'Proje',
+    title: 'LUMA Giyilebilir AI Araştırması',
+    summary: 'Donanım ön doğrulaması ve gelecek arayüz vizyonu.',
+    content:
+      'LUMA araştırması, giyilebilir cihazlar üzerinden kişisel AI sistemlerine daha az adımla erişmeyi hedefliyor. İlk ses iletişimi ön doğrulaması, gelecekteki donanım ve platform entegrasyonlarının araştırılması için bir başlangıç niteliğinde.',
+    attachment: null
+  },
+  {
+    id: 'ann-akademik-ai',
+    slug: 'akademik-ai',
+    date: '2026-12-05',
+    category: 'Proje',
+    title: 'Akademik AI Sistemleri',
+    summary: "PACE, FORCER ve ENGRAM'ın öğrenme/çalışma yaklaşımı.",
+    content:
+      'PACE akademik planlama, FORCER çalışma ritmi ve ENGRAM doğal konuşma tabanlı dil öğrenimi üzerine odaklanıyor. Üç ayrı proje, kişiselleştirilmiş bağlam ve kullanıcının kendi verisiyle anlamlı karar desteği üretme fikrini farklı yönlerden ele alıyor.',
+    attachment: null
+  },
+  {
+    id: 'ann-btwin-veri',
+    slug: 'btwin-veri',
+    date: '2026-12-05',
+    category: 'Genel',
+    title: 'BTWIN.0 Veri Arşivi Araştırması',
+    summary: 'Uzun vadeli kişisel AI belleği için veri toplama.',
+    content:
+      'Gelecekteki kişisel AI sistemleri için dijital izlerin düzenli ve mahremiyete duyarlı biçimde arşivlenmesi üzerine bir araştırma yürütülüyor. Kullanıcı beyanına göre 50 GB üzerinde veri biriktirilen çalışmada yerel AI analizi ve güvenli bilgi belleği sonraki araştırma adımlarıdır.',
+    attachment: null
+  }
+];
+
+const about = {
+  description:
+    "LOPIX, yapay zekâ ve yazılım mühendisliğinin kişisel üretkenlik, öğrenme, veri yönetimi ve günlük deneyimlerle buluştuğu bir geliştirme ekosistemidir. Çıkış noktamız, yapay zekânın yalnızca sorulara cevap veren bir araç olarak değil, belirli görevleri anlayan, gerektiğinde veriyle çalışan ve kullanıcı kontrolünü koruyan bir yazılım bileşeni olarak kullanılabilmesidir.\n\nPortföyümüzde doğal dil tabanlı hatırlatıcılar, akademik asistanlar, kişisel takip Agent'ları, çoklu Agent orkestrasyonu, giyilebilir arayüzler ve kişisel veri arşivleme araştırmaları yer alır. Bazıları geliştirilen prototipler, bazıları geçmiş mühendislik deneyimleri, bazıları ise geleceğe dönük araştırma vizyonlarıdır.\n\nYaklaşımımız; karmaşık problemleri küçük, test edilebilir modüllere ayırmak, kritik işlemlerde deterministik yazılım mantığını kullanmak ve yapay zekâyı bağlam gerektiren noktalara yerleştirmektir. Kullanıcı kontrolü, veri mahremiyeti ve sürdürülebilir geliştirme bu yaklaşımın temel parçalarıdır.\n\nBu web sitesi, Kocaeli Üniversitesi TBL303 Web Tasarımı dersi kapsamında hazırlanmış akademik bir platform vitrini ve içerik yönetimi demosudur.",
+  mission:
+    'Yapay zekâ teknolojilerini anlaşılır, erişilebilir ve kullanıcı odaklı yazılımlara dönüştürmek; tekrarlayan görevleri azaltan, bilgiyi anlamlandıran ve insanların kendi dijital süreçleri üzerindeki kontrolünü güçlendiren çözümler tasarlamak.',
+  vision:
+    'Kişisel AI Agent sistemleri, güvenli veri işleme ve farklı cihazlara uyum sağlayan yazılımlar arasında bütünlüklü bir ekosistem geliştirmek. Uzun vadede yapay zekânın insanın düşünme, öğrenme ve üretme süreçlerini destekleyen, mahremiyete duyarlı bir teknoloji katmanı olmasına katkıda bulunmak.',
+  principles: ['Modüler geliştirme', 'İnsan kontrolü', 'Veriye sadakat', 'Mahremiyet odaklı tasarım', 'Sürekli öğrenme ve doğrulama']
+};
+
+const home = {
+  title: 'AI Agent Üretim Platformu',
+  introduction: 'Yapay zekâyı günlük hayatın, yazılımın ve iş akışlarının doğal bir parçasına dönüştüren modüler sistemler geliştiriyoruz.',
+  aboutIntroduction:
+    "LOPIX; kişisel AI Agent'ları, yapay zekâ destekli uygulamaları ve veri otomasyonunu aynı geliştirme yaklaşımı altında buluşturan bir proje platformudur. Gerçek prototiplerden uzun vadeli araştırma fikirlerine uzanan portföyümüzü keşfedin.",
+  announcementIntroduction: 'Portföyden ve araştırma çalışmalarından güncellemeler.',
+  slides: ['svc-1', 'svc-2', 'svc-3'],
+  featuredProjects: ['prj-clopai', 'prj-daymote', 'prj-luma']
+};
+
 export function createDemoContent() {
   return structuredClone({
     schemaVersion: SCHEMA_VERSION,
@@ -95,47 +569,37 @@ export function createDemoContent() {
       brand: 'AI Agent Üretim Platformu',
       wordmark: 'LOPIX',
       contact: {
-        email: null, phone: null,
-        address: 'Kocaeli Üniversitesi Umuttepe Yerleşkesi, Kabaoğlu Mahallesi, Baki Komsuoğlu Bulvarı No: 515, 41001 İzmit/Kocaeli',
-        map: { label: 'Kocaeli Üniversitesi Umuttepe Yerleşkesi', query: 'Kocaeli Üniversitesi Umuttepe Yerleşkesi Rektörlük, İzmit, Kocaeli', isDemo: true },
-        feedbackRecipient: null
+        email: 'bberksacti@gmail.com',
+        phone: '+90 539 338 06 18',
+        address: 'Kocaeli Üniversitesi, Umuttepe Yerleşkesi, İzmit/Kocaeli, Türkiye',
+        map: {
+          label: 'Umuttepe Yerleşkesi — akademik demo konumu',
+          query: 'Kocaeli Üniversitesi Umuttepe Yerleşkesi, İzmit, Kocaeli',
+          isDemo: true
+        },
+        feedbackRecipient: 'bberksacti@gmail.com'
       },
       header: { links: siteNavigationDefaults.header },
-      footer: { text: 'TBL303 ders projesi · Demo içerik',
-        introduction: 'AI Agent sistemleri, LLM uygulamaları ve akıllı otomasyon için bir teknoloji platformu.',
-        designer: null,
-        social: [],
+      footer: {
+        text: '© 2026 LOPIX · TBL303 Web Tasarımı ders projesi',
+        introduction:
+          'LOPIX, yapay zekâ destekli yazılımlar, kişisel Agent sistemleri ve akıllı otomasyon üzerine geliştirilen bir proje ve Ar-Ge vitrini.',
+        designer: 'Bilal Berk Saçtı',
+        designerUrl: 'https://www.linkedin.com/in/berksacti/',
+        social: [
+          { label: 'LinkedIn', url: 'https://www.linkedin.com/in/berksacti/' },
+          { label: 'GitHub', url: 'https://github.com/LOPIXdev' },
+          { label: 'Web', url: 'https://lopix.dev' }
+        ],
         links: siteNavigationDefaults.footer
       }
     },
-    home: {
-      title: 'AI Agent Üretim Platformu',
-      introduction: 'AI Agent ve LLM sistemlerini veriye, araçlara ve yazılıma bağlayarak akıllı iş akışları ve yapay zekâ destekli uygulamalar geliştiriyoruz.',
-      slides: ['svc-1', 'svc-2', 'svc-3'],
-      featuredProjects: ['prj-1', 'prj-2', 'prj-3']
-    },
+    home,
     services,
     projects,
-    units: [
-      { id: 'unit-1', slug: 'urun-ve-ar-ge', title: 'Ürün ve Ar-Ge',
-        description: 'Kullanıcı ihtiyacını tanımlar, AI Agent ve LLM prototiplerini karşılaştırır ve ürün kararları için değerlendirme ölçütleri geliştirir.',
-        activities: ['Kampüs asistanı için görev ve araç kullanım senaryoları hazırlama', 'Örnek yanıtların kaynak tutarlılığını değerlendirme'],
-        serviceIds: ['svc-1', 'svc-2'] },
-      { id: 'unit-2', slug: 'otomasyon-sistemleri', title: 'Otomasyon Sistemleri',
-        description: 'Tekrarlanan iş adımlarını güvenilir Workflow’lara dönüştürür. Veri doğrulama, sınıflandırma, API bağlantıları ve insan onayı gerektiren noktaları tasarlar.',
-        activities: ['Örnek başvuruları eksik alan kontrolünden geçirip ilgili kuyruğa yönlendirme', 'Akış hatalarını ve inceleme adımlarını izleme'],
-        serviceIds: ['svc-3', 'svc-1'] },
-      { id: 'unit-3', slug: 'yazilim-ve-entegrasyon', title: 'Yazılım ve Entegrasyon',
-        description: 'Web, mobil ve masaüstü yazılımları için AI destekli özellikler, geliştirici araçları ve mevcut sistemlerle güvenli API entegrasyonları tasarlar.',
-        activities: ['Bir belge kataloğuna LLM destekli arama ekleme', 'Örnek istemci ve API sözleşmesi hazırlama'],
-        serviceIds: ['svc-2', 'svc-3'] }
-    ],
+    units,
     announcements,
-    about: {
-      description: 'AI Agent Üretim Platformu, TBL303 kapsamında geliştirilen bir teknoloji ve yazılım projesidir. AI Agent geliştirme ana faaliyet alanımızdır. LLM tabanlı sistemler, AI destekli yazılımlar, akıllı otomasyon, geliştirici araçları ve yeni yazılım çözümleri de platformun kapsamına girer.',
-      mission: 'AI Agent ve LLM sistemlerini veri kaynaklarına, API’lere ve kullanıcıların günlük iş akışlarına bağlayan çözümler tasarlamak. Prototipleri açık kullanım senaryoları ve doğrulanabilir kabul ölçütleriyle değerlendirmek.',
-      vision: 'Yapay zekâ entegrasyonunun farklı yazılım ortamlarında erişilebilir, ölçülebilir ve sürdürülebilir olduğu bir geliştirme yaklaşımı oluşturmak. Yeniden kullanılabilir araçlarla yeni uygulamaların denenmesini ve geliştirilmesini kolaylaştırmak.'
-    },
+    about,
     statistics: {
       periods: ['2026-08', '2026-09', '2026-10', '2026-11'],
       series: [

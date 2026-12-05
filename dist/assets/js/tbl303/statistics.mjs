@@ -1,4 +1,4 @@
-import { CatalogFieldError, requiredText } from './catalog-content.mjs';
+import { CatalogFieldError, requiredText, statusLabels } from './catalog-content.mjs';
 import { isDate } from './content-schema.mjs';
 
 export const recordGroups = [
@@ -10,6 +10,12 @@ export function projectDistribution({ services, projects }) {
   const counts = new Map();
   for (const project of projects) counts.set(project.serviceId, (counts.get(project.serviceId) ?? 0) + 1);
   return services.map(service => ({ label: service.title, count: counts.get(service.id) ?? 0 }));
+}
+
+export function projectStatusDistribution({ projects }) {
+  const counts = new Map();
+  for (const { status } of projects) counts.set(status, (counts.get(status) ?? 0) + 1);
+  return Object.entries(statusLabels).map(([status, label]) => ({ label, count: counts.get(status) ?? 0 }));
 }
 
 export const maxExampleValue = 1000000;
