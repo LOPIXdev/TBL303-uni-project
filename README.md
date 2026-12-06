@@ -4,7 +4,7 @@
 
 **Kocaeli Üniversitesi · Teknoloji Fakültesi · Bilişim Sistemleri Mühendisliği**  
 **TBL303 — Web Tasarımı | 2026–2027 Güz Dönemi**  
-Geliştirici ve tasarımcı: **Bilal Berk Saçtı**
+Geliştirici ve tasarımcı: **B. Berk Saçtı**
 
 **[Canlı web sitesi](https://projects.lopix.dev/live/tbl303/)** · **[Demo yönetim paneli](https://projects.lopix.dev/live/tbl303/admin/)** · [LOPIX](https://lopix.dev) · [GitHub](https://github.com/LOPIXdev) · [LinkedIn](https://www.linkedin.com/in/berksacti/)
 
