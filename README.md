@@ -16,6 +16,9 @@ Platformdaki 12 çalışma, yaklaşık 40 projeden oluşan kişisel yazılım po
 
 Site, bu çalışmaları bir ürün ve Ar-Ge vitrini olarak bir araya getirir. Hizmet fiyatları ve bazı istatistik serileri akademik gösterim amacıyla temsilidir. Sergilenen Agent sistemlerinin kendileri bu web sitesinin içinde çalıştırılmaz.
 
+<img width="1897" height="916" alt="image (35)" src="https://github.com/user-attachments/assets/541c5d87-f586-4711-9041-c045f1a6f4f0" />
+
+
 ## Özellikler
 
 | Ziyaretçi sitesi | Demo yönetim paneli |
@@ -54,6 +57,9 @@ Projelerin geliştirme durumları birbirinden farklıdır: çalışan prototiple
 
 Hizmet kategorileri: **AI Agent ve LLM Sistemleri (6)**, **AI Destekli Yazılımlar (4)**, **Otomasyon ve Veri İşleme (2)**. Sayılar ortak içerik modelinden hesaplanır.
 
+<img width="1897" height="926" alt="image (32)" src="https://github.com/user-attachments/assets/3abb3076-4e04-4dff-af33-91a4edc58498" />
+
+
 ## Teknoloji ve mimari
 
 - **Arayüz:** Mantis Free Bootstrap Admin Template, Bootstrap 5, HTML5, SCSS/CSS, Feather Icons.
@@ -62,6 +68,9 @@ Hizmet kategorileri: **AI Agent ve LLM Sistemleri (6)**, **AI Destekli Yazılım
 - **Derleme:** Node.js, npm, Gulp, Sass ve yerel geliştirmede BrowserSync.
 - **Sürüm kontrolü:** Git, GitHub, `main` dalı.
 - **Yayın:** Cloudflare Pages, GitHub bağlantılı otomatik deployment ve özel domain üzerinden HTTPS.
+
+<img width="1900" height="923" alt="image (34)" src="https://github.com/user-attachments/assets/a183f755-6cae-49df-b8bc-6c26e1222036" />
+
 
 ```text
 src/
