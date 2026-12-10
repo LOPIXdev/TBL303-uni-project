@@ -71,7 +71,9 @@ test('seed has the expected schema, counts and independent records', () => {
   assert.match(seed.site.contact.address, /Umuttepe Yerleşkesi/);
   assert.deepEqual([seed.services.length, seed.projects.length, seed.units.length, seed.announcements.length], [3, 12, 3, 6]);
   assert.deepEqual(seed.home.featuredProjects, ['prj-clopai', 'prj-daymote', 'prj-luma']);
-  assert.deepEqual(seed.projects.filter(project => !project.images.length).map(project => project.slug), ['engram']);
+  assert.ok(seed.projects.every(project => project.images.length > 0));
+  assert.deepEqual(seed.projects.find(project => project.slug === 'engram').images,
+    [{ path: 'assets/images/tbl303/portfolio/og.png', alt: 'ENGRAM proje logosu.' }]);
   assert.ok(seed.projects.every(project => project.repoUrl === null));
   assert.equal(seed.projects.find(project => project.slug === 'vera').status, 'archived');
   seed.services[0].images[0].alt = 'Yerel değişiklik';
@@ -436,7 +438,7 @@ test('project editing supports no images and persists status, captions and local
   const engram = seed.projects.find(record => record.slug === 'engram');
   assert.equal(store.update(draft => saveCatalogRecord(draft, 'projects', engram, {
     ...values, ...engram, features: engram.features.join('\n'), technologies: engram.technologies.join('\n'),
-    videoPath: '', repoUrl: ''
+    images: [], videoPath: '', repoUrl: ''
   })), true);
   assert.deepEqual(store.read().projects.find(record => record.slug === engram.slug).images, []);
   assert.equal(store.reset(), true);

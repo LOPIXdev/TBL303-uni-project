@@ -119,7 +119,7 @@ const projects = [
         alt: 'C-LOPAI botunun uzman Agent ağını anlattığı Telegram konuşması.'
       },
       
-      { path: 'assets/images/tbl303/portfolio/IMG_7463.PNG', alt: '' }
+      { path: 'assets/images/tbl303/portfolio/IMG_7463.PNG', alt: 'C-LOPAI botunun Telegram konuşmasında Fixer, Minder, Forcer, Shaper ve Healer uzmanlarından oluşan Agent ağını listelemesi.' }
       
     ],
     repoUrl: null
@@ -359,7 +359,7 @@ const projects = [
       'uzun vadeli gelişim profili'
     ],
     technologies: ['ChatGPT Live', 'LLM', 'Notion', 'session protocol', 'evidence-based learning'],
-    images: [{ path: 'assets/images/tbl303/portfolio/og.png', alt: 'engram logo' }],
+    images: [{ path: 'assets/images/tbl303/portfolio/og.png', alt: 'ENGRAM proje logosu.' }],
     repoUrl: null
   },
   {

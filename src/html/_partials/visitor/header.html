@@ -1,16 +1,17 @@
 <a class="platform-skip" href="#main-content">Ana içeriğe geç</a>
-<header class="platform-header">
+<header class="platform-header lx-nav" data-lx-nav>
   <nav class="navbar navbar-expand-xl" aria-label="Ana menü">
-    <div class="container-xxl">
-      <a href="@@webRoot/index.html" class="navbar-brand platform-wordmark" data-brand-link>
-        <img class="platform-brand-icon" src="@@webRoot/assets/images/tbl303/portfolio/lopix-icon.png" alt="" width="40" height="40">
-        <span data-site-wordmark>LOPIX</span>
+    <div class="lx-nav__bar">
+      <a href="@@webRoot/index.html" class="navbar-brand platform-wordmark lx-nav__brand" data-brand-link>
+        <img class="platform-brand-icon" src="@@webRoot/assets/images/tbl303/portfolio/lopix-icon-dark.png" alt="" width="40" height="40">
+        <span data-site-wordmark>LOPIX</span><span class="lx-dot" aria-hidden="true"></span>
       </a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#platform-navigation" aria-controls="platform-navigation" aria-expanded="false" aria-label="Ana menüyü aç veya kapat">
-        <span class="navbar-toggler-icon" aria-hidden="true"></span>
+      <button class="navbar-toggler lx-nav__toggle" type="button" data-bs-toggle="collapse" data-bs-target="#platform-navigation" aria-controls="platform-navigation" aria-expanded="false" aria-label="Ana menüyü aç veya kapat">
+        <span class="lx-nav__toggle-open">Menü</span><span class="lx-nav__toggle-close">Kapat</span>
       </button>
-      <div class="collapse navbar-collapse" id="platform-navigation">
-        <ul class="navbar-nav ms-xl-auto" data-site-links="header"></ul>
+      <div class="collapse navbar-collapse lx-nav__panel" id="platform-navigation">
+        <ul class="navbar-nav lx-nav__links" data-site-links="header"></ul>
+        <p class="lx-nav__foot">TBL303 Web Tasarımı · Akademik demo</p>
       </div>
     </div>
   </nav>

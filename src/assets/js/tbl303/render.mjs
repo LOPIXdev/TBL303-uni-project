@@ -6,6 +6,8 @@ import { attachmentLabel } from './announcement-files.mjs';
 import { createFeedbackDraft, feedbackMailto, isFeedbackRecipient } from './feedback.mjs';
 import { catalogDetails as detailRoutes, legacyUnitSlugs, priceKindLabels, statusLabels } from './catalog-content.mjs';
 import { adminPath, homeAnnouncementIntroduction, siteNavigation } from './page-content.mjs';
+import { renderHomeSections } from './home-sections.mjs';
+import { serviceVisual } from './service-visuals.mjs';
 
 const siteRoot = new URL('../../../', import.meta.url);
 const store = createContentStore();
@@ -181,9 +183,10 @@ function renderHomeCarousel(services) {
     const link = routeLink('', detailRoutes.services, service.slug);
     link.className = 'platform-slide-link';
     const copy = element('div', '', 'platform-slide-copy');
-    copy.append(
+    copy.append(element('span', `${String(index + 1).padStart(2, '0')} / ${String(services.length).padStart(2, '0')}`, 'platform-slide-index'),
       element('h3', service.title, 'platform-slide-title'),
       element('p', service.summary ?? service.description, 'platform-slide-description'),
+      element('span', `${service.price.kind === 'verified' ? 'Ücret' : 'Temsili ücret'} · ${new Intl.NumberFormat('tr-TR').format(service.price.amount)} TL`, 'platform-slide-price'),
       element('span', 'Hizmet detayını incele', 'platform-slide-action')
     );
     const image = service.images[0] && catalogImage(service.images[0]);
@@ -283,27 +286,7 @@ function renderHome() {
 
   const services = home.slides.map(id => content.services.find(service => service.id === id));
   renderHomeCarousel(services);
-  const serviceGrid = document.querySelector('[data-home-services]');
-  for (const service of services) {
-    const column = element('div', '', 'col');
-    const card = element('article', '', 'card platform-catalog-card h-100 mb-0');
-    const body = element('div', '', 'card-body');
-    const title = element('h3', '', 'h5 mb-3');
-    title.append(routeLink(service.title, detailRoutes.services, service.slug));
-    body.append(title, service.features.length
-      ? detailList(service.features.slice(0, 2))
-      : element('p', service.summary ?? service.description, 'mb-0'));
-    card.append(body);
-    column.append(card);
-    serviceGrid.append(column);
-  }
-  serviceGrid.closest('section').hidden = services.length === 0;
-
-  const projects = home.featuredProjects.map(id => content.projects.find(project => project.id === id));
-  document.querySelector('[data-home-projects-section]').hidden = projects.length === 0;
-  renderCatalogCards(document.querySelector('[data-home-projects]'), 'projects', projects, {
-    heading: 'h3', describeImages: true
-  });
+  renderHomeSections(content, { element, routeLink, catalogImage, projectService });
   renderAnnouncements(document.querySelector('[data-home-announcements]'), 5);
 }
 
@@ -489,6 +472,12 @@ function renderAnnouncementDetail() {
 
 function catalogImage({ path, alt }) {
   if (!isImagePath(path)) return null;
+  // Default service illustrations are drawn as animated SVG; any other (admin-chosen) image renders as stored.
+  const visual = serviceVisual(path);
+  if (visual) {
+    visual.classList.add('platform-catalog-image');
+    return visual;
+  }
 
   const image = element('img', '', 'platform-catalog-image');
   image.src = new URL(path, siteRoot).href;
@@ -591,8 +580,8 @@ function detailList(entries) {
 
 function setDetailHeading(title, introduction) {
   document.title = `${title} | TBL303`;
-  outlet.parentElement.querySelector('h1').textContent = title;
-  outlet.parentElement.querySelector('.platform-lead').textContent = introduction;
+  document.querySelector('.platform-page h1').textContent = title;
+  document.querySelector('.platform-page .platform-lead').textContent = introduction;
 }
 
 function renderCatalogDetail(collection) {

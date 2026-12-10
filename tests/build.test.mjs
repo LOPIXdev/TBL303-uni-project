@@ -37,7 +37,7 @@ test('all generated routes have Turkish shells and working relative paths', () =
     }
   }
   assert.equal(existsSync(new URL('_partials/', dist)), false);
-  for (const stylesheet of ['style', 'style-preset', 'platform', 'landing']) {
+  for (const stylesheet of ['style', 'style-preset', 'platform', 'landing', 'lopix']) {
     const css = readFileSync(new URL(`assets/css/${stylesheet}.css`, dist), 'utf8');
     assert.doesNotMatch(css, /sourceMappingURL=data:/i);
   }
@@ -152,4 +152,41 @@ test('home build contains the Bootstrap carousel shell and resolves ordered feat
       assert.ok(existsSync(new URL(item.images[0].path, dist)));
     }
   }
+});
+
+test('v2 design system ships self-hosted fonts, scoped motion and section hooks without a motion library', () => {
+  const css = readFileSync(new URL('assets/css/lopix.css', dist), 'utf8');
+  const home = readFileSync(new URL('index.html', dist), 'utf8');
+  for (const font of ['gabarito-latin', 'gabarito-latin-ext', 'onest-latin', 'onest-latin-ext']) {
+    assert.ok(existsSync(new URL(`assets/fonts/lopix/${font}.woff2`, dist)), font);
+  }
+  assert.ok(existsSync(new URL('assets/fonts/lopix/OFL-Gabarito.txt', dist)) && existsSync(new URL('assets/fonts/lopix/OFL-Onest.txt', dist)));
+  assert.doesNotMatch(css, /fonts\.googleapis|fonts\.gstatic|@import\s+url\(\s*['"]?https?:/);
+  assert.match(css, /8bsite\/design-studio-website-template/);
+  // Scroll scenes are gated by the head script, so content is never hidden without support or JS.
+  assert.match(home, /data-lx-live/);
+  assert.doesNotMatch(css, /^\s*\.lx [^{]*\{[^}]*animation-timeline/m);
+  assert.match(css, /prefers-reduced-motion: reduce/);
+  assert.doesNotMatch(home, /gsap|lenis|ScrollTrigger/i);
+  for (const hook of ['data-home-projects', 'data-home-services', 'data-lx-ecosystem', 'data-lx-counts', 'data-lx-journal-frame', 'data-site-contact']) {
+    assert.ok(home.includes(hook), hook);
+  }
+  assert.equal((home.match(/class="lx-step"/g) || []).length, 4);
+  for (const route of admin) {
+    const html = readFileSync(new URL(`${route}/index.html`, dist), 'utf8');
+    assert.match(html, /assets\/css\/lopix\.css/, route);
+  }
+  // The shared footer loads the motion layer everywhere; it must stand down on admin pages.
+  const motion = readFileSync(new URL('assets/js/tbl303/lopix-motion.mjs', dist), 'utf8');
+  assert.match(motion, /const visitor = body\.dataset\.audience === 'visitor';/);
+  assert.match(motion, /if \(!visitor\) root\.removeAttribute\('data-lx-live'\);/);
+});
+
+test('service illustrations replace only the default service images', () => {
+  const source = readFileSync(new URL('../src/assets/js/tbl303/service-visuals.mjs', import.meta.url), 'utf8');
+  const seed = createDemoContent();
+  for (const service of seed.services) assert.ok(source.includes(`'${service.images[0].path}'`), service.slug);
+  assert.match(source, /pauseAnimations/);
+  assert.match(source, /prefers-reduced-motion: reduce/);
+  assert.doesNotMatch(source, /https?:\/\/(?!www\.w3\.org)/);
 });

@@ -1,83 +1,147 @@
-<section class="landing-hero" aria-labelledby="platform-title">
-  <div class="container-xxl">
-    <div class="row align-items-center gy-3 gy-lg-4 gx-lg-5">
-      <div class="col-lg-5">
-        <h1 id="platform-title" data-home-title>AI Agent Üretim Platformu</h1>
-        <p class="platform-lead" data-home-introduction></p>
-        <div class="platform-hero-actions d-flex flex-wrap gap-2">
-          <a class="btn btn-primary" href="@@webRoot/ziyaretci/hizmetler/index.html">Hizmetlerimizi İncele</a>
-          <a class="btn btn-outline-primary" href="@@webRoot/ziyaretci/projeler/index.html">Projeleri Keşfet</a>
-        </div>
+<section class="lx-hero" id="lx-hero" data-lx-section="hero" aria-labelledby="platform-title">
+  <div class="lx-hero__intro">
+    <p class="lx-kicker lx-kicker--light">LOPIX <span aria-hidden="true">·</span> TBL303 akademik demo</p>
+    <h1 id="platform-title" class="lx-hero__title" data-home-title>AI Agent Üretim Platformu</h1>
+    <p class="lx-hero__lead" data-home-introduction></p>
+    <div class="lx-hero__actions">
+      <a class="lx-btn" href="@@webRoot/ziyaretci/hizmetler/index.html"><span class="lx-btn__label">Hizmetlerimizi İncele</span></a>
+      <a class="lx-btn lx-btn--light" href="@@webRoot/ziyaretci/projeler/index.html"><span class="lx-btn__label">Projeleri Keşfet</span></a>
+    </div>
+  </div>
+  <p class="lx-hero__word" aria-hidden="true"><span class="lx-hero__mask"><span class="lx-hero__glyphs">LOPIX</span></span><span class="lx-hero__period"><span class="lx-hero__stage"><span class="lx-hero__aperture"><img class="lx-hero__mark" src="@@webRoot/assets/images/tbl303/portfolio/lopix-icon-dark.png" alt="" width="128" height="128"><span class="lx-hero__tint"></span></span><span class="lx-hero__orbit"><span class="lx-hero__moon"></span></span></span></span></p>
+  <a class="lx-hero__scroll" href="#home-slider-title"><span>Hizmet slaytlarına in</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v11M3.5 8.5 8 13l4.5-4.5"/></svg></a>
+</section>
+
+<section class="lx-slider-band" data-lx-section="slider" aria-labelledby="home-slider-title">
+  <div class="lx-wrap">
+    <div class="lx-band-head">
+      <h2 class="lx-display" id="home-slider-title">Hizmetlerimiz<span class="lx-dot" data-lx-handoff aria-hidden="true"></span></h2>
+      <p class="lx-band-head__lead">Üç hizmet alanı otomatik olarak döner. Bir slayta tıklayarak hizmetin özellikleri, açıklaması, temsili ücreti ve görselleriyle detay sayfasına gidin.</p>
+    </div>
+    <section class="card carousel slide platform-home-carousel lx-slider mb-0" id="home-services-slider"
+      aria-labelledby="home-slider-title" aria-roledescription="karusel">
+      <div class="platform-carousel-heading lx-slider__top">
+        <p class="lx-slider__label" aria-hidden="true">Hizmet slaytları</p>
+        <button class="platform-carousel-play lx-pill" type="button" aria-controls="home-slider-slides" data-carousel-play hidden></button>
       </div>
-      <div class="col-lg-7">
-        <section class="card carousel slide platform-home-carousel mb-0" id="home-services-slider"
-          aria-labelledby="home-slider-title" aria-roledescription="karusel">
-          <div class="platform-carousel-heading">
-            <h2 id="home-slider-title" class="h6 mb-0">Hizmetlerimiz</h2>
-            <button class="platform-carousel-play" type="button" aria-controls="home-slider-slides" data-carousel-play hidden></button>
-          </div>
-          <div class="carousel-inner" id="home-slider-slides"></div>
-          <div class="platform-carousel-controls" data-carousel-controls hidden>
-            <button class="platform-carousel-step" type="button" data-bs-target="#home-services-slider" data-bs-slide="prev" aria-label="Önceki slayt">
-              <i class="ti ti-chevron-left" aria-hidden="true"></i>
-            </button>
-            <div class="carousel-indicators"></div>
-            <button class="platform-carousel-step" type="button" data-bs-target="#home-services-slider" data-bs-slide="next" aria-label="Sonraki slayt">
-              <i class="ti ti-chevron-right" aria-hidden="true"></i>
-            </button>
-          </div>
-          <p class="visually-hidden" data-carousel-status aria-live="off" aria-atomic="true"></p>
-        </section>
+      <div class="carousel-inner" id="home-slider-slides"></div>
+      <div class="platform-carousel-controls lx-slider__controls" data-carousel-controls hidden>
+        <button class="platform-carousel-step lx-icon-btn" type="button" data-bs-target="#home-services-slider" data-bs-slide="prev" aria-label="Önceki slayt">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5"/></svg>
+        </button>
+        <div class="carousel-indicators"></div>
+        <button class="platform-carousel-step lx-icon-btn" type="button" data-bs-target="#home-services-slider" data-bs-slide="next" aria-label="Sonraki slayt">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 3l5 5-5 5"/></svg>
+        </button>
       </div>
-    </div>
+      <p class="visually-hidden" data-carousel-status aria-live="off" aria-atomic="true"></p>
+    </section>
   </div>
 </section>
-<section class="platform-solutions" aria-labelledby="solutions-title">
-  <div class="container-xxl">
-    <div class="platform-section-heading">
-      <h2 id="solutions-title">Çözüm alanları</h2>
-      <a href="@@webRoot/ziyaretci/hizmetler/index.html">Tüm hizmetler</a>
-    </div>
-    <div class="row row-cols-1 row-cols-md-3 g-3" data-home-services></div>
-  </div>
-</section>
-<section class="platform-home-projects" aria-labelledby="featured-projects-title" data-home-projects-section>
-  <div class="container-xxl">
-    <div class="platform-section-heading">
-      <h2 id="featured-projects-title">Öne çıkan projeler</h2>
-      <a href="@@webRoot/ziyaretci/projeler/index.html">Tüm projeler</a>
-    </div>
-    <div class="row row-cols-1 row-cols-md-2 row-cols-xl-3 g-4" data-home-projects></div>
-  </div>
-</section>
-<section class="platform-home-announcements" aria-labelledby="home-announcements-title">
-  <div class="container-xxl">
-    <div class="platform-section-heading">
+
+<section class="lx-statement" data-lx-section="statement" aria-labelledby="home-about-title">
+  <div class="lx-wrap">
+    <h2 class="lx-statement__title" id="home-about-title"><span class="lx-statement__line">Agent'lar, yazılımlar</span><span class="lx-statement__line">ve otomasyonlar<span class="lx-dot" aria-hidden="true"></span></span></h2>
+    <div class="lx-statement__body">
       <div>
-        <h2 id="home-announcements-title">Duyurular</h2>
-        <p class="platform-announcement-meta mb-0 mt-2" data-home-announcement-introduction>TBL303 demo platformundan güncellemeler.</p>
+        <p class="lx-statement__lead" data-home-about data-lx-motion="ink"></p>
+        <dl class="lx-counts" data-lx-counts data-lx-motion="arrive" aria-label="Platform kayıt sayıları"></dl>
       </div>
-      <a class="btn btn-outline-primary" href="@@webRoot/ziyaretci/duyurular/index.html">Daha Fazla</a>
+      <nav class="lx-index" aria-label="Bu sayfada" data-lx-motion="arrive">
+        <ul data-lx-items=":scope > li">
+          <li><a class="lx-link" href="#featured-projects-title"><span class="lx-link__label">Öne çıkan projeler</span><svg class="lx-link__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5"/></svg></a></li>
+          <li><a class="lx-link" href="#ecosystem-title"><span class="lx-link__label">Agent ekosistemi</span><svg class="lx-link__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5"/></svg></a></li>
+          <li><a class="lx-link" href="#process-title"><span class="lx-link__label">Geliştirme süreci</span><svg class="lx-link__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5"/></svg></a></li>
+          <li><a class="lx-link" href="@@webRoot/ziyaretci/hakkimizda/index.html"><span class="lx-link__label">Hakkımızda</span><svg class="lx-link__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5"/></svg></a></li>
+          <li><a class="lx-link" href="@@webRoot/ziyaretci/istatistikler/index.html"><span class="lx-link__label">Sayılarla Platform</span><svg class="lx-link__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5"/></svg></a></li>
+        </ul>
+      </nav>
     </div>
-    <div data-home-announcements></div>
   </div>
 </section>
-<section class="platform-home-about" aria-labelledby="home-about-title">
-  <div class="container-xxl">
-    <div class="row g-4 align-items-start">
-      <div class="col-lg-6">
-        <h2 id="home-about-title">Platform hakkında</h2>
-        <p class="platform-lead" data-home-about></p>
-        <a class="btn btn-outline-primary" href="@@webRoot/ziyaretci/hakkimizda/index.html">Hakkımızda</a>
+
+<section class="lx-work" id="lx-work" data-lx-section="work" aria-labelledby="featured-projects-title" data-home-projects-section>
+  <div class="lx-work__plate" aria-hidden="true"></div>
+  <div class="lx-work__stage">
+    <div class="lx-work__head">
+      <h2 class="lx-display" id="featured-projects-title">Öne çıkan projeler<span class="lx-dot" aria-hidden="true"></span></h2>
+      <a class="lx-link lx-link--light" href="@@webRoot/ziyaretci/projeler/index.html"><span class="lx-link__label">Tüm projeler</span><svg class="lx-link__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5"/></svg></a>
+    </div>
+    <div class="lx-work__window">
+      <ul class="lx-work__track" data-home-projects data-lx-items=":scope > .lx-case"></ul>
+    </div>
+  </div>
+</section>
+
+<section class="lx-wheel" id="lx-wheel" data-lx-section="wheel" aria-labelledby="ecosystem-title" data-lx-ecosystem-section>
+  <div class="lx-wheel__stage">
+    <div class="lx-wheel__head">
+      <h2 class="lx-display" id="ecosystem-title">Agent ekosistemi<span class="lx-dot" aria-hidden="true"></span></h2>
+      <p class="lx-wheel__lead" data-lx-ecosystem-lead></p>
+    </div>
+    <div class="lx-wheel__swing">
+      <ul class="lx-wheel__ring" data-lx-ecosystem data-lx-items=":scope > .lx-spoke"></ul>
+    </div>
+  </div>
+</section>
+
+<section class="lx-services" aria-labelledby="solutions-title">
+  <div class="lx-wrap">
+    <div class="lx-band-head">
+      <h2 class="lx-display" id="solutions-title" data-lx-motion="rise">Çözüm alanları<span class="lx-dot" aria-hidden="true"></span></h2>
+      <a class="lx-link lx-link--light" href="@@webRoot/ziyaretci/hizmetler/index.html"><span class="lx-link__label">Tüm hizmetler</span><svg class="lx-link__arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8h11M9 3.5 13.5 8 9 12.5"/></svg></a>
+    </div>
+    <ol class="lx-stack" data-home-services data-lx-items=":scope > .lx-service"></ol>
+  </div>
+</section>
+
+<section class="lx-method" aria-labelledby="process-title">
+  <div class="lx-wrap">
+    <div class="lx-method__head">
+      <h2 class="lx-display" id="process-title" data-lx-motion="rise">Geliştirme süreci<span class="lx-dot" aria-hidden="true"></span></h2>
+      <p class="lx-method__lead" data-lx-motion="ink">Platform dört fazda ve on dört ana adımda geliştirildi. Her fazdan sonra build, test ve manuel kontrollerle ilerlendi.</p>
+    </div>
+    <div class="lx-method__body">
+      <div class="lx-method__ring" aria-hidden="true">
+        <svg class="lx-method__svg" viewBox="0 0 100 100"><circle class="lx-method__track" cx="50" cy="50" r="42.5"/><circle class="lx-method__arc" cx="50" cy="50" r="42.5" pathLength="1"/></svg>
+        <span class="lx-method__arm"><span class="lx-method__runner"></span></span>
+        <span class="lx-method__stations" data-lx-stations></span>
       </div>
-      <div class="col-lg-6">
-        <section class="card platform-catalog-card h-100 mb-0">
-          <div class="card-body">
-            <h3 class="h6">Sayılarla Platform</h3>
-            <p class="mb-0">İçerik kayıtlarını ve dönemsel örnekleri inceleyin.</p>
-            <a class="d-inline-block mt-2" href="@@webRoot/ziyaretci/istatistikler/index.html">Sayılarla Platform sayfası</a>
-          </div>
-        </section>
+      <ol class="lx-method__steps" data-lx-items=":scope > .lx-step">
+        <li class="lx-step"><p class="lx-step__meta">Faz 1 · Adım 01–03 · v0.0.2–v0.1.0</p><h3 class="lx-step__title">Temel mimari</h3><p class="lx-step__text">Mantis çalışma ortamı ve build doğrulaması, ortak veri modeli, tasarım sistemi ve responsive sayfa iskeleti.</p></li>
+        <li class="lx-step"><p class="lx-step__meta">Faz 2 · Adım 04–07 · v0.2.0–v0.5.0</p><h3 class="lx-step__title">Ziyaretçi sitesi</h3><p class="lx-step__text">Hizmet ve proje katalogları, otomatik hizmet slider'ı, duyuru modalları ve kronolojik arşiv, kurumsal sayfalar ve iletişim altyapısı.</p></li>
+        <li class="lx-step"><p class="lx-step__meta">Faz 3 · Adım 08–11 · v0.6.0–v0.7.0</p><h3 class="lx-step__title">Yönetim ve istatistik</h3><p class="lx-step__text">Yönetim paneli ve dashboard; hizmet, proje, birim ve duyuru ekranları; Sayılarla Platform ve ApexCharts grafikleri.</p></li>
+        <li class="lx-step"><p class="lx-step__meta">Faz 4 · Adım 12–14 · v0.8.0–v1.0.0</p><h3 class="lx-step__title">Portföy, denetim ve yayın</h3><p class="lx-step__text">On iki kişisel projenin medya ile entegrasyonu, teknik denetim ve iyileştirmeler, canlı yayın ve akademik sürüm hazırlığı.</p></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section class="lx-journal platform-home-announcements" aria-labelledby="home-announcements-title">
+  <div class="lx-wrap">
+    <div class="lx-band-head lx-band-head--dark">
+      <div>
+        <h2 class="lx-display" id="home-announcements-title" data-lx-motion="rise">Duyurular<span class="lx-dot" aria-hidden="true"></span></h2>
+        <p class="lx-band-head__lead" data-home-announcement-introduction>TBL303 demo platformundan güncellemeler.</p>
+      </div>
+      <a class="lx-btn lx-btn--dark" href="@@webRoot/ziyaretci/duyurular/index.html">Daha Fazla</a>
+    </div>
+    <div class="lx-journal__body">
+      <div class="lx-journal__frame" data-lx-journal-frame aria-hidden="true"></div>
+      <div class="lx-journal__list" data-home-announcements></div>
+    </div>
+  </div>
+</section>
+
+<section class="lx-contact" aria-labelledby="home-contact-title">
+  <div class="lx-wrap">
+    <h2 class="lx-contact__title" id="home-contact-title"><span class="lx-contact__voice">Konuşalım</span><span class="lx-dot" aria-hidden="true"></span></h2>
+    <div class="lx-contact__grid">
+      <p class="lx-contact__lead">Bir proje, hizmet ya da öneri için iletişim sayfasındaki form bir e-posta taslağı hazırlar. Sunucuya kayıt yapılmaz.</p>
+      <div class="lx-contact__info">
+        <a class="lx-contact__mail" data-lx-contact-mail href="@@webRoot/ziyaretci/iletisim/index.html"><span>İletişim</span></a>
+        <dl class="lx-contact__places platform-contact" data-site-contact></dl>
+        <a class="lx-btn lx-btn--light" href="@@webRoot/ziyaretci/iletisim/index.html"><span class="lx-btn__label">Şikâyet ve öneri formu</span></a>
       </div>
     </div>
   </div>
