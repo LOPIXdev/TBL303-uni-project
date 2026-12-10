@@ -190,3 +190,14 @@ test('service illustrations replace only the default service images', () => {
   assert.match(source, /prefers-reduced-motion: reduce/);
   assert.doesNotMatch(source, /https?:\/\/(?!www\.w3\.org)/);
 });
+
+test('page transitions are visitor-only and respect reduced motion', () => {
+  const landing = readFileSync(new URL('assets/css/landing.css', dist), 'utf8');
+  assert.match(landing, /@media \(prefers-reduced-motion: ?no-preference\)\s*\{\s*@view-transition\s*\{\s*navigation: ?auto/);
+  for (const stylesheet of ['lopix', 'platform', 'style']) {
+    assert.doesNotMatch(readFileSync(new URL(`assets/css/${stylesheet}.css`, dist), 'utf8'), /@view-transition/, stylesheet);
+  }
+  for (const route of admin) {
+    assert.doesNotMatch(readFileSync(new URL(`${route}/index.html`, dist), 'utf8'), /landing\.css/, route);
+  }
+});

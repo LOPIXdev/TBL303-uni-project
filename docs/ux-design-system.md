@@ -54,4 +54,5 @@ Bootstrap değişkenleri (`--bs-primary`, `--bs-link-color`) ve eski `--platform
   - Sahne kapısı açılmaz.
   - Slider geçişi kaldırılır.
   - Yönetim geçişleri 0,01 ms'ye indirilir.
+- Sayfa geçişi: Ziyaretçi sayfaları arasında yerel cross-document View Transitions kullanılır (`landing.scss`). Eski sayfa 0,22 sn'de solup hafifçe yükselir, yenisi 0,2 sn sonra 0,5 sn içinde aşağıdan gelir. Üst menü sabit kalır (`view-transition-name: lx-nav`). Desteklemeyen tarayıcılarda normal geçiş olur; azaltılmış harekette ve yönetim panelinde geçiş yoktur.
 - Yönetim panelinde kaydırma efekti ve yumuşak kaydırma yoktur. Motion modülü `data-audience="admin"` gördüğünde çekilir.

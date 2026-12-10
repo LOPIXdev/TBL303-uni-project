@@ -52,7 +52,7 @@ Veri kilidi: 12 proje, 3 hizmet, 3 birim, 6 duyuru. Şema, CRUD, doğrulama, sı
 | Kontrol | Sonuç |
 | --- | --- |
 | `npm run build-prod` | Başarılı. Yalnızca autoprefixer'ın `end` → `flex-end` uyarıları var. |
-| `node --test tests/content.test.mjs tests/build.test.mjs` | 30/30 geçti. |
+| `node --test tests/content.test.mjs tests/build.test.mjs` | 31/31 geçti (sayfa geçişi testi dahil). |
 | `npm audit --omit=dev` | 0 açık. |
 | `git diff --check` | Temiz. Yalnızca LF→CRLF bilgilendirmesi çıktı. |
 | Tarayıcı regresyonu (`temp/v2/regress.mjs`) | 222/222 geçti. |
@@ -134,6 +134,7 @@ Hareket güvenceleri:
 - Azaltılmış harekette tüm sahneler statiktir ve SVG sabit karede kalır.
 - Modal, menü veya dialog açıkken yumuşak tekerlek devre dışıdır.
 - Yönetimde hareket yoktur.
+- Sayfa geçişi (View Transitions) tarayıcıda doğrulandı: ziyaretçi gezinmesinde `::view-transition-old/new(root)` çalışıyor, azaltılmış harekette ve yönetimde çalışmıyor. Firefox'ta test edilmedi; desteklemeyen tarayıcı normal gezinir.
 
 ## 6. Ekran görüntüleri (`temp/`, git dışında)
 

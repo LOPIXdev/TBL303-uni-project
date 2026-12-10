@@ -692,3 +692,33 @@ article.platform-catalog-card .platform-catalog-image {
   text-decoration: underline;
   text-underline-offset: 0.15em;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  .lx .lx-nav {
+    view-transition-name: lx-nav;
+  }
+  ::view-transition-group(lx-nav) {
+    animation: none;
+  }
+  ::view-transition-old(root) {
+    animation: lx-page-out 0.22s cubic-bezier(0.7, 0, 0.84, 0) both;
+  }
+  ::view-transition-new(root) {
+    animation: lx-page-in 0.5s 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+@keyframes lx-page-out {
+  to {
+    opacity: 0;
+    transform: translateY(-14px);
+  }
+}
+@keyframes lx-page-in {
+  from {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+}
